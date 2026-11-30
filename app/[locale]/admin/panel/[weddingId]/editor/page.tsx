@@ -9,7 +9,9 @@ import { startTrace } from '../../../../../../lib/analytics/perf';
 import { db } from '../../../../../../lib/firebase';
 import { WeddingData, AccommodationOption, GiftRegistryItem, FirebaseTableSeat } from '../../../../../../src/types/wedding';
 import EditorNotAvailablePanel from '../../../../../../components/admin/panel/EditorNotAvailablePanel';
-import { createInitialWeddingData } from '../../../../../../lib/wedding-defaults';
+import { createInitialEventData } from '../../../../../../lib/wedding-defaults';
+import { hasEventBasicInfo } from '../../../../../../lib/event-identity';
+import { getEventType } from '../../../../../../lib/event-types';
 import { AdminTopBar, AdminSidebarNavItem, AdminSectionChip, AdminButton, AiButton, AiBadge, manrope, displayFont } from '../../../../../../components/admin/ui';
 import { usePanelData } from '../../../../../../components/admin/panel/PanelDataContext';
 import { getEnglishProgress, resolveHasEnglish, setByPath } from '../../../../../../lib/wedding-language';
@@ -55,6 +57,8 @@ import { ALBUM_TIME_ZONE, isAlbumEnabled } from '../../../../../../lib/album';
 
 // Función para migrar/completar datos bilingües faltantes
 const migrateWeddingData = (data: Record<string, unknown>): WeddingData => {
+  // Spec 34 — parte de `{ ...data }` para conservar `eventType`, `honorees`, `hosts` y `family`.
+  // No cambiar a una lista de campos permitidos.
   const migrated = { ...data } as unknown as WeddingData;
   
   // Preservar keys personalizadas si existen
@@ -271,7 +275,8 @@ function WeddingEditorContent() {
     setAiUsage(flattenUsage(contextWeddingData.aiUsage));
 
     try {
-      const hasBasicInfo = contextWeddingData.couple?.bride?.name || contextWeddingData.couple?.groom?.name || contextWeddingData.event?.date;
+      // Spec 34 — para una boda es la misma expresión de siempre.
+      const hasBasicInfo = hasEventBasicInfo(contextWeddingData);
       const docRef = doc(db, 'weddings', weddingId);
 
       if (hasBasicInfo) {
@@ -280,7 +285,7 @@ function WeddingEditorContent() {
         savedSnapshot.current = serializeForDirty(migratedData);
         void saveWeddingDoc(docRef, migratedData);
       } else {
-        const initialData = createInitialWeddingData(weddingId);
+        const initialData = createInitialEventData(weddingId, getEventType(contextWeddingData));
         setWeddingData(initialData);
         savedSnapshot.current = serializeForDirty(initialData);
         void saveWeddingDoc(docRef, initialData);

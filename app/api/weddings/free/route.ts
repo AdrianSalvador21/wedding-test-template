@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate, countFreeWeddingsForEmail } from '../../../../lib/serverAuth';
-import { createInitialWeddingData, generateFreeWeddingId } from '../../../../lib/wedding-defaults';
+import { createInitialEventData, createInitialWeddingData, generateEventId, generateFreeWeddingId } from '../../../../lib/wedding-defaults';
+import { getEventProfile, isEventType, isEventTypeEnabled } from '../../../../lib/event-types';
+import type { EventType } from '../../../../src/types/wedding';
 import { isValidIsoDate } from '../../../../lib/admin-validation';
 
 export const runtime = 'nodejs';
@@ -25,6 +27,13 @@ export async function POST(request: NextRequest) {
     body = await request.json();
   } catch {
     return invalid('body');
+  }
+
+  // Spec 34 — sin `eventType` (o 'wedding') se sigue el camino de siempre, sin cambios. Otro tipo
+  // solo se acepta si su perfil está habilitado.
+  if (body.eventType !== undefined && body.eventType !== 'wedding') {
+    if (!isEventType(body.eventType) || !isEventTypeEnabled(body.eventType)) return invalid('eventType');
+    return createNonWeddingEvent(auth.user.email, body.eventType, body);
   }
 
   const bride = text(body.bride, 80);
@@ -66,6 +75,46 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ id: weddingId }, { status: 201 });
   } catch (error) {
     console.error('Error en POST /api/weddings/free:', error);
+    return NextResponse.json({ error: 'server_error' }, { status: 500 });
+  }
+}
+
+// Spec 34 — alta gratis de un evento que no es boda (XV, bautizo…). Mismas reglas que la boda:
+// `tier: 'free'`, límite de 3 por cuenta contando todos los tipos y dueño en `weddingOwners`.
+async function createNonWeddingEvent(email: string, eventType: EventType, body: Record<string, unknown>) {
+  const profile = getEventProfile(eventType);
+  const names = Array.isArray(body.honorees) ? body.honorees.map((n) => text(n, 80)).filter(Boolean) : [];
+  const date = text(body.date, 10);
+  if (names.length < profile.honorees.min || names.length > profile.honorees.max) return invalid('honorees');
+  if (!isValidIsoDate(date)) return invalid('date');
+
+  try {
+    const existing = await countFreeWeddingsForEmail(email);
+    if (existing >= FREE_WEDDING_LIMIT) {
+      return NextResponse.json({ error: 'free_limit_reached', limit: FREE_WEDDING_LIMIT }, { status: 409 });
+    }
+
+    const { getAdminDb } = await import('../../../../lib/firebase-admin');
+    const db = getAdminDb();
+    const id = await generateEventId(eventType, names, date, async (candidate) => {
+      const snap = await db.collection('weddings').doc(candidate).get();
+      return snap.exists;
+    });
+
+    const event = createInitialEventData(id, eventType);
+    event.honorees = names.map((name) => ({ name }));
+    event.event.date = `${date}T16:00:00.000Z`; // mismo formato que la boda
+    event.tier = 'free';
+    event.selectedGuestTickets = false;
+
+    const batch = db.batch();
+    batch.create(db.collection('weddings').doc(id), event as unknown as FirebaseFirestore.DocumentData);
+    batch.create(db.collection('weddingOwners').doc(id), { emails: [email] });
+    await batch.commit();
+
+    return NextResponse.json({ id }, { status: 201 });
+  } catch (error) {
+    console.error('Error en POST /api/weddings/free (evento):', error);
     return NextResponse.json({ error: 'server_error' }, { status: 500 });
   }
 }

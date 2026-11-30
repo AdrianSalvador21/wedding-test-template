@@ -418,8 +418,46 @@ export interface AlbumPhoto {
   createdAt: string;
 }
 
+// Spec 34 — tipo de evento. Ausente o desconocido = 'wedding' (ver `getEventType` en lib/event-types).
+// "Wedding" en nombres de colecciones, tipos y campos (`weddings`, `WeddingData`, `weddingId`) es un
+// término heredado que significa "evento"; no se renombra.
+export type EventType = 'wedding' | 'xv' | 'baptism' | 'baby_shower' | 'graduation';
+
+// Spec 34 — protagonista del evento (la quinceañera, el bebé, el graduado). No se usa en bodas:
+// la boda sigue con `couple`.
+export interface Honoree {
+  name: string; // nombre corto que se muestra: "Sofía"
+  fullName?: string; // "Sofía Ramírez López"
+  image?: string;
+}
+
+// Spec 34 — anfitrión o contacto (papás, quien organiza). En eventos que no son boda reemplaza a
+// bride/groom como contacto del Footer.
+export interface EventHost {
+  id: string;
+  name: string; // "Ana Ruiz"
+  role?: string; // "Mamá de la quinceañera"
+  phone?: string;
+  email?: string;
+  instagram?: string;
+  facebook?: string;
+}
+
+// Spec 34 — papás, padrinos y corte. Existe en todos los tipos, bodas incluidas.
+// Ausente o `enabled: false` = no se muestra (las bodas existentes quedan igual).
+export interface EventFamily {
+  enabled: boolean;
+  parents: { id: string; label: string; names: string }[]; // "Papás de la novia": "Roberto Pérez y Ana Ruiz"
+  sponsors: { id: string; role: string; names: string }[]; // "Padrinos de velación": "Luis y Carmen Soto"
+  court?: { id: string; group: string; names: string[] }[]; // "Chambelanes": ["Diego", "Mateo"]
+}
+
 // Tipo principal que contiene toda la información de la boda
 export interface WeddingData {
+  eventType?: EventType; // Spec 34 — ausente = 'wedding'
+  honorees?: Honoree[]; // Spec 34 — solo eventos que no son boda
+  hosts?: EventHost[]; // Spec 34 — solo eventos que no son boda
+  family?: EventFamily; // Spec 34 — todos los tipos; ausente = apagado
   id: string;
   couple: Couple;
   event: EventInfo;

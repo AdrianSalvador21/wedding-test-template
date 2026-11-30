@@ -4,7 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type Dispa
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../lib/firebase';
 import { saveWeddingDoc } from '../../../lib/weddingSave';
-import { createInitialWeddingData, isValidWeddingId } from '../../../lib/wedding-defaults';
+import { createInitialEventData, isValidWeddingId } from '../../../lib/wedding-defaults';
+import { hasEventBasicInfo } from '../../../lib/event-identity';
+import { getEventType } from '../../../lib/event-types';
 import { guestService, resolveGuestAttendance, getSeatedGuestCount } from '../../../services/guestService';
 import { tableService } from '../../../services/tableService';
 import { FirebaseGuest, FirebaseTable, WeddingData } from '../../../src/types/wedding';
@@ -14,6 +16,8 @@ import { FirebaseGuest, FirebaseTable, WeddingData } from '../../../src/types/we
 // porque el layout del panel nuevo hace el único fetch de `weddingData` para las 5
 // secciones, y debe dejar el documento en el mismo formato migrado que ya esperan.
 function migrateWeddingData(data: Record<string, unknown>): WeddingData {
+  // Spec 34 — parte de `{ ...data }` para conservar `eventType`, `honorees`, `hosts` y `family`.
+  // No cambiar a una lista de campos permitidos.
   const migrated = { ...data } as unknown as WeddingData;
 
   if (data.selectedGuestTickets !== undefined) migrated.selectedGuestTickets = data.selectedGuestTickets as boolean;
@@ -135,13 +139,15 @@ export function PanelDataProvider({ weddingId, children }: { weddingId: string; 
       }
 
       const data = docSnap.data() as WeddingData;
-      const hasBasicInfo = data.couple?.bride?.name || data.couple?.groom?.name || data.event?.date;
+      // Spec 34 — para una boda es la misma expresión de siempre; un evento de otro tipo sin
+      // datos se inicializa con su propio tipo y nunca se convierte en boda.
+      const hasBasicInfo = hasEventBasicInfo(data);
 
       let resolvedData: WeddingData;
       if (hasBasicInfo) {
         resolvedData = migrateWeddingData(data as unknown as Record<string, unknown>);
       } else {
-        resolvedData = createInitialWeddingData(weddingId);
+        resolvedData = createInitialEventData(weddingId, getEventType(data));
       }
       await saveWeddingDoc(docRef, resolvedData);
       setWeddingData(resolvedData);

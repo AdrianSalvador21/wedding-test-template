@@ -3,6 +3,7 @@ import { getMockWeddingData } from '../data/mockData';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { guestService } from '../../services/guestService';
+import { hasEventBasicInfo } from '../../lib/event-identity';
 
 // Configuración de la API
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
@@ -64,8 +65,8 @@ async function getWeddingFromFirebase(weddingId: string, guestId?: string): Prom
     if (docSnap.exists()) {
       const data = docSnap.data();
       
-      // Verificar si tiene información básica
-      const hasBasicInfo = data.couple?.bride?.name || data.couple?.groom?.name || data.event?.date;
+      // Verificar si tiene información básica (spec 34: para una boda es la misma expresión de siempre)
+      const hasBasicInfo = hasEventBasicInfo(data);
       
       if (hasBasicInfo) {
         // Obtener idioma del invitado si se proporciona guestId
