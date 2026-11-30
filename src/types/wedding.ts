@@ -14,6 +14,7 @@ export interface FirebaseRSVP {
   dietaryRestrictions?: string;
   dietaryRestriction?: string; // Campo específico para select de dieta
   message?: string;
+  song?: string; // Spec 37 — "una canción que no puede faltar" (XV)
   submittedAt: string; // ISO timestamp
   updatedAt: string; // ISO timestamp
 }
@@ -38,6 +39,7 @@ export interface FirebaseGuest {
     message?: string;
     dietaryRestrictions?: string;
     dietaryRestriction?: string; // Campo específico para select de dieta
+    song?: string; // Spec 37 — "una canción que no puede faltar" (XV)
     plusOne?: {
       attending: boolean;
       name?: string;
@@ -453,12 +455,27 @@ export interface EventFamily {
   court?: { id: string; group: string; names: string[] }[]; // "Chambelanes": ["Diego", "Mateo"]
 }
 
+// Spec 37 — lo que un XV necesita y la boda no tiene. Ausente = no se muestra.
+export interface XvDetails {
+  place?: string; // "Guadalajara · Jalisco" (portada y pie); si falta, saveTheDate.place
+  message?: {
+    quote?: { es: string; en: string }; // la frase grande de "Unas palabras de…"
+    paragraphs: { es: string; en: string }[];
+  };
+  reservedColor?: {
+    name: { es: string; en: string }; // "azul cielo"
+    hex: string; // "#BFD7EA"
+  };
+  songRequest?: boolean; // pedir la canción en el RSVP; ausente = sí
+}
+
 // Tipo principal que contiene toda la información de la boda
 export interface WeddingData {
   eventType?: EventType; // Spec 34 — ausente = 'wedding'
   honorees?: Honoree[]; // Spec 34 — solo eventos que no son boda
   hosts?: EventHost[]; // Spec 34 — solo eventos que no son boda
   family?: EventFamily; // Spec 34 — todos los tipos; ausente = apagado
+  xv?: XvDetails; // Spec 37 — solo XV
   id: string;
   couple: Couple;
   event: EventInfo;

@@ -11,6 +11,7 @@ import { SITE } from '../../lib/site';
 import type { EventDayPassData, EventDayPerson } from '../../hooks/useEventDayPass';
 import EventDayFloorPlan, { hasPlacedTables, type FloorPlanTheme } from './EventDayFloorPlan';
 import { EntryQrBlock } from '../checkIn/EntryQr';
+import EventDayPassMaison from '../xv-maison/screens/EventDayPassMaison';
 
 // Spec 32 — pase del invitado el día de la boda. Se abre ANTES de la invitación (encima de ella) y
 // "Ver invitación" lo cierra. Un estilo por template, tomado de SaveTheDate.tsx y albumThemes.ts;
@@ -105,7 +106,7 @@ function useLockBodyScroll() {
   }, []);
 }
 
-interface Props {
+export interface EventDayPassProps {
   wedding: WeddingData;
   guest: FirebaseGuest;
   guestUrlId: string; // el valor de ?guest= de la URL, para el link del álbum
@@ -115,7 +116,13 @@ interface Props {
   onClose: () => void;
 }
 
-export default function EventDayPass({ wedding, guest, guestUrlId, entryQrUrl = null, data, config, onClose }: Props) {
+// Spec 37 — los templates de XV tienen su propio pase; las bodas siguen con el de siempre.
+export default function EventDayPass(props: EventDayPassProps) {
+  if (props.wedding.template?.id === 'xv-maison') return <EventDayPassMaison {...props} />;
+  return <EventDayPassWedding {...props} />;
+}
+
+function EventDayPassWedding({ wedding, guest, guestUrlId, entryQrUrl = null, data, config, onClose }: EventDayPassProps) {
   const { t, currentLanguage } = useTranslations('eventDay');
   const { t: tAlbum } = useTranslations('album');
   const reduce = useReducedMotion();

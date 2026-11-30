@@ -25,6 +25,8 @@ export default function AlbumFab({ wedding, guestId }: { wedding: WeddingData; g
 
   const templateId = wedding.template?.id || 'template-01';
   if (templateId === 'template-02') return null;
+  // Spec 37 — Maison lleva el álbum en su sección propia.
+  if (templateId === 'xv-maison') return null;
   if (phase !== 'open' && phase !== 'closed') return null;
 
   const theme = getAlbumTheme(templateId);

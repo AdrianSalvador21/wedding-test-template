@@ -1,7 +1,7 @@
 'use client';
 
 import { eventPath } from '../../../lib/event-links';
-import type { EventType } from '../../../src/types/wedding';
+import type { EventType, WeddingData } from '../../../src/types/wedding';
 import React, { useEffect, useState } from 'react';
 import { Download, QrCode } from 'lucide-react';
 import { track } from '../../../lib/analytics/client';
@@ -252,8 +252,16 @@ export async function downloadAlbumQr(
   templateId: string | null | undefined,
   names: { bride: string; groom: string },
   language: string,
-  eventType?: EventType
+  eventType?: EventType,
+  event?: Partial<WeddingData> // Spec 37 — Maison dibuja con el nombre, la fecha y la foto del evento
 ) {
+  if (templateId === 'xv-maison' && event) {
+    const { renderMaisonQrPng } = await import('../../xv-maison/screens/albumCardMaison');
+    const blob = await renderMaisonQrPng({ ...event, id: weddingId }, albumPublicUrl(weddingId, language, eventType), language === 'en' ? 'en' : 'es');
+    saveBlob(blob, `qr-album-${weddingId}.png`);
+    track('album_qr_downloaded', { variant: 'design' });
+    return;
+  }
   const blob = await renderAlbumQrPng(templateId, names, albumPublicUrl(weddingId, language, eventType), {
     eyebrow: 'Álbum de la boda',
     line: 'Escanea y comparte tus fotos de la boda',
@@ -275,12 +283,14 @@ export default function AlbumQrCard({
   names,
   language,
   eventType,
+  event,
 }: {
   weddingId: string;
   templateId: string | null | undefined;
   names: { bride: string; groom: string };
   language: string;
   eventType?: EventType; // Spec 35 — ruta del QR según el tipo de evento; ausente = boda
+  event?: Partial<WeddingData>; // Spec 37 — datos para la tarjeta de Maison
 }) {
   const [preview, setPreview] = useState<string>('');
   const [busy, setBusy] = useState<'design' | 'plain' | null>(null);
@@ -301,7 +311,7 @@ export default function AlbumQrCard({
   const download = async (variant: 'design' | 'plain') => {
     setBusy(variant);
     try {
-      if (variant === 'design') await downloadAlbumQr(weddingId, templateId, names, language, eventType);
+      if (variant === 'design') await downloadAlbumQr(weddingId, templateId, names, language, eventType, event);
       else await downloadPlainAlbumQr(weddingId, language, eventType);
     } finally {
       setBusy(null);

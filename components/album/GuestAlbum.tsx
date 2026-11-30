@@ -9,6 +9,7 @@ import { SITE } from '../../lib/site';
 import { compressImage, UnsupportedImageError } from '../../lib/imageCompress';
 import { ALBUM_PHOTO_LIMIT, formatAlbumDate, formatAlbumTime, type AlbumMode, type AlbumPhase } from '../../lib/album';
 import { getAlbumTheme, type AlbumTheme } from './albumThemes';
+import AlbumMaison from '../xv-maison/screens/AlbumMaison';
 
 // Spec 29 — página pública del álbum (/[locale]/wedding/[id]/fotos), pintada con el estilo del
 // template de la boda. El invitado entra con su link personal (?guest=) o con el QR general
@@ -28,6 +29,7 @@ interface AlbumData {
   phase: AlbumPhase;
   mode: AlbumMode;
   names: { bride: string; groom: string };
+  honoree?: string; // Spec 37 — eventos que no son boda
   templateId: string | null;
   opensAt: string | null;
   closesAt: string | null;
@@ -378,6 +380,9 @@ export default function GuestAlbum({ weddingId, locale, guestId }: { weddingId: 
       const qs = new URLSearchParams();
       if (guestId) qs.set('guest', guestId);
       else if (deviceId) qs.set('device', deviceId);
+      // Spec 37 — vista previa de fases en las demos de XV (el servidor solo la respeta en desarrollo).
+      const previewPhase = new URLSearchParams(window.location.search).get('preview-phase');
+      if (previewPhase) qs.set('preview-phase', previewPhase);
       const res = await fetch(`/api/album/${encodeURIComponent(weddingId)}?${qs.toString()}`, { cache: 'no-store' });
       if (res.status === 404) {
         setData({ phase: 'disabled', mode: 'open', names: { bride: '', groom: '' }, templateId: null, opensAt: null, closesAt: null, revealAt: null, expiresAt: null, guestName: null, remaining: 0, photos: [], total: 0 });
@@ -539,6 +544,101 @@ export default function GuestAlbum({ weddingId, locale, guestId }: { weddingId: 
     );
   }
 
+  // Hoja de subida y visor: los mismos para todos los diseños (spec 37 los comparte con Maison).
+  const renderSheet = () => {
+    const doneCount = items.filter((it) => it.status === 'done').length;
+    const activeIndex = items.findIndex((it) => it.status === 'uploading');
+    const finished = items.length > 0 && items.every((it) => it.status === 'done' || it.status === 'failed' || it.status === 'unsupported');
+    const limitReached = data.remaining <= 0;
+    return (
+        <div className="ga-sheet-wrap" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', ['--ga-modal-radius' as string]: theme.button.borderRadius === 0 ? '0px' : '18px' }}>
+          <div className="ga-backdrop" style={{ flex: 1, background: 'rgba(31,26,23,0.45)' }} onClick={finished ? closeSheet : undefined} aria-hidden="true" />
+          <section className="ga-sheet" role="dialog" aria-modal="true" aria-label={t('upload')} style={{ background: '#FFFFFF', color: '#1F1A17', borderRadius: '22px 22px 0 0', padding: '12px 20px 28px', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '80dvh', overflowY: 'auto', fontFamily: theme.fontFamily, width: '100%', maxWidth: 480, margin: '0 auto', boxSizing: 'border-box' }}>
+            <div className="ga-sheet-handle" style={{ width: 40, height: 4, borderRadius: 99, background: '#D9D0C4', alignSelf: 'center' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
+                {finished ? fill(t('doneTitle'), { n: doneCount }) : fill(t('uploadingTitle'), { i: Math.max(1, (activeIndex >= 0 ? activeIndex : doneCount) + 1), n: items.length })}
+              </h2>
+              {!finished && <span style={{ fontSize: 13, color: '#6B625A' }}>{t('uploadingHint')}</span>}
+            </div>
+            <div style={{ height: 6, borderRadius: 99, background: '#E7E0D6', overflow: 'hidden' }}>
+              <div style={{ width: `${items.length ? (doneCount / items.length) * 100 : 0}%`, height: '100%', background: theme.fill }} />
+            </div>
+            {tooManyNotice && (
+              <div role="status" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#FBF3EC', border: '1px solid #EBD3C2', borderRadius: 12, padding: '10px 12px', fontSize: 13, lineHeight: 1.4, color: '#5B3A26' }}>
+                {tooManyNotice}
+              </div>
+            )}
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {items.map((it) => {
+                const label =
+                  it.status === 'done' ? t('statusDone') : it.status === 'uploading' ? fill(t('statusUploading'), { p: it.progress }) : it.status === 'waiting' ? t('statusWaiting') : it.status === 'unsupported' ? t('statusUnsupported') : t('statusFailed');
+                const color = it.status === 'done' ? '#15803D' : it.status === 'failed' || it.status === 'unsupported' ? '#B91C1C' : '#6B625A';
+                return (
+                  <li key={it.key} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={it.preview} alt="" style={{ width: 48, height: 48, borderRadius: 8, objectFit: 'cover', flexShrink: 0, background: '#E7E0D6' }} />
+                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.file.name}</span>
+                      <span style={{ fontSize: 12, color }}>{label}</span>
+                    </div>
+                    {it.status === 'failed' && !limitReached && (
+                      <button type="button" onClick={() => retry(it.key)} style={{ height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid #D9D0C4', background: '#FFFFFF', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: '#1F1A17', cursor: 'pointer' }}>
+                        {t('retry')}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {finished && (
+              <button type="button" onClick={closeSheet} style={{ ...theme.button, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', cursor: 'pointer' }}>
+                {t('close')}
+              </button>
+            )}
+          </section>
+        </div>
+    );
+  };
+  const renderViewer = () =>
+    viewerIndex === null ? null : (
+        <Viewer
+          photos={data.photos}
+          index={viewerIndex}
+          locale={locale}
+          guestLabel={guestLabel}
+          labels={{ close: t('close'), prev: t('prev'), next: t('next'), today: t('today'), count: fill(t('viewerCount'), { i: viewerIndex + 1, n: data.photos.length }) }}
+          onClose={() => setViewerIndex(null)}
+          onMove={setViewerIndex}
+        />
+    );
+
+  // Spec 37 — el álbum de Maison tiene su propio diseño; la lógica de subida y el visor son los mismos.
+  if (data.templateId === 'xv-maison') {
+    const isOpen = phase === 'open';
+    const isRevealed = data.revealed ?? true;
+    return (
+      <AlbumMaison
+        weddingId={weddingId}
+        locale={locale}
+        data={data}
+        isGuestLink={isGuestLink}
+        name={name}
+        onName={setName}
+        onUpload={() => inputRef.current?.click()}
+        limitReached={data.remaining <= 0}
+        notice={tooManyNotice && !sheetOpen ? tooManyNotice : null}
+        revealed={isRevealed}
+        onOpenPhoto={setViewerIndex}
+      >
+        {isOpen && <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onPick(e.target.files); e.target.value = ''; }} />}
+        {sheetOpen && layoutStyle}
+        {sheetOpen && renderSheet()}
+        {viewerIndex !== null && renderViewer()}
+      </AlbumMaison>
+    );
+  }
+
   const header = (
     <AlbumHeader
       theme={theme}
@@ -574,10 +674,6 @@ export default function GuestAlbum({ weddingId, locale, guestId }: { weddingId: 
   const used = ALBUM_PHOTO_LIMIT - data.remaining;
   const limitReached = data.remaining <= 0;
   const gridTitle = !isOpenPhase ? t('closedGridTitle') : revealed ? t('allPhotos') : t('yourPhotos');
-  const doneCount = items.filter((it) => it.status === 'done').length;
-  const activeIndex = items.findIndex((it) => it.status === 'uploading');
-  const finished = items.length > 0 && items.every((it) => it.status === 'done' || it.status === 'failed' || it.status === 'unsupported');
-
   return (
     <div style={rootStyle}>
       {layoutStyle}
@@ -694,67 +790,9 @@ export default function GuestAlbum({ weddingId, locale, guestId }: { weddingId: 
         </section>
       </div>
 
-      {sheetOpen && (
-        <div className="ga-sheet-wrap" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', ['--ga-modal-radius' as string]: theme.button.borderRadius === 0 ? '0px' : '18px' }}>
-          <div className="ga-backdrop" style={{ flex: 1, background: 'rgba(31,26,23,0.45)' }} onClick={finished ? closeSheet : undefined} aria-hidden="true" />
-          <section className="ga-sheet" role="dialog" aria-modal="true" aria-label={t('upload')} style={{ background: '#FFFFFF', color: '#1F1A17', borderRadius: '22px 22px 0 0', padding: '12px 20px 28px', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '80dvh', overflowY: 'auto', fontFamily: theme.fontFamily, width: '100%', maxWidth: 480, margin: '0 auto', boxSizing: 'border-box' }}>
-            <div className="ga-sheet-handle" style={{ width: 40, height: 4, borderRadius: 99, background: '#D9D0C4', alignSelf: 'center' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
-                {finished ? fill(t('doneTitle'), { n: doneCount }) : fill(t('uploadingTitle'), { i: Math.max(1, (activeIndex >= 0 ? activeIndex : doneCount) + 1), n: items.length })}
-              </h2>
-              {!finished && <span style={{ fontSize: 13, color: '#6B625A' }}>{t('uploadingHint')}</span>}
-            </div>
-            <div style={{ height: 6, borderRadius: 99, background: '#E7E0D6', overflow: 'hidden' }}>
-              <div style={{ width: `${items.length ? (doneCount / items.length) * 100 : 0}%`, height: '100%', background: theme.fill }} />
-            </div>
-            {tooManyNotice && (
-              <div role="status" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#FBF3EC', border: '1px solid #EBD3C2', borderRadius: 12, padding: '10px 12px', fontSize: 13, lineHeight: 1.4, color: '#5B3A26' }}>
-                {tooManyNotice}
-              </div>
-            )}
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {items.map((it) => {
-                const label =
-                  it.status === 'done' ? t('statusDone') : it.status === 'uploading' ? fill(t('statusUploading'), { p: it.progress }) : it.status === 'waiting' ? t('statusWaiting') : it.status === 'unsupported' ? t('statusUnsupported') : t('statusFailed');
-                const color = it.status === 'done' ? '#15803D' : it.status === 'failed' || it.status === 'unsupported' ? '#B91C1C' : '#6B625A';
-                return (
-                  <li key={it.key} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48 }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={it.preview} alt="" style={{ width: 48, height: 48, borderRadius: 8, objectFit: 'cover', flexShrink: 0, background: '#E7E0D6' }} />
-                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.file.name}</span>
-                      <span style={{ fontSize: 12, color }}>{label}</span>
-                    </div>
-                    {it.status === 'failed' && !limitReached && (
-                      <button type="button" onClick={() => retry(it.key)} style={{ height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid #D9D0C4', background: '#FFFFFF', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: '#1F1A17', cursor: 'pointer' }}>
-                        {t('retry')}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            {finished && (
-              <button type="button" onClick={closeSheet} style={{ ...theme.button, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', cursor: 'pointer' }}>
-                {t('close')}
-              </button>
-            )}
-          </section>
-        </div>
-      )}
+      {sheetOpen && renderSheet()}
 
-      {viewerIndex !== null && (
-        <Viewer
-          photos={data.photos}
-          index={viewerIndex}
-          locale={locale}
-          guestLabel={guestLabel}
-          labels={{ close: t('close'), prev: t('prev'), next: t('next'), today: t('today'), count: fill(t('viewerCount'), { i: viewerIndex + 1, n: data.photos.length }) }}
-          onClose={() => setViewerIndex(null)}
-          onMove={setViewerIndex}
-        />
-      )}
+      {viewerIndex !== null && renderViewer()}
     </div>
   );
 }

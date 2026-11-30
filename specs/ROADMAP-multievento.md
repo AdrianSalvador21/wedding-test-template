@@ -42,7 +42,7 @@ Fase A · Cimientos (bodas sin cambio visible)
   09  Reglas de Firestore (pendiente, transversal) ───────────────┐
   34  Motor multievento ──┬─ 35  Links por tipo de evento          │
                           ├─ 36  Textos por tipo de evento         │
-                          ├─ 37  Secciones genéricas ──┐           │
+                          ├─ 37  XV Maison (37b-d: Gala, Romance, Celestial) ─┐           │
                           ├─ 38  Panel y editor ───────┤           │
                           └─ 39  IA multievento        │           │
 Fase B · Lanzamiento XV años                           │           │
@@ -131,9 +131,35 @@ Al terminar la Fase A el motor ya acepta un XV, aunque todavía no haya diseño 
 
 **No incluye:** los textos del panel (spec 38) ni la landing (spec 42).
 
-### 37 — Secciones genéricas: protagonistas, familia y padrinos, mensaje y política de niños · L
+### 37 — XV Maison: base de XV, secciones y pantallas propias · L
 
-> **Ajuste del 2026-11-29:** XV tendrá templates propios (spec 41), así que este spec se reduce a lo que necesitan los cuatro estilos de boda: helper de identidad, sección opcional de padrinos y política de niños. Las secciones de XV (corte, carta, álbum) viven en sus propios templates.
+> **Cambio de enfoque del 2026-11-30 (reemplaza todo lo que sigue en esta sección).** Regla del usuario: **cada tipo de evento y cada template tiene diseño propio en todas sus pantallas**. Se reutilizan componentes y lógica, nunca el diseño. Por eso ya no se adaptan las pantallas de boda a un solo nombre.
+>
+> El 37 se divide en un spec por template de XV (decisión del usuario, 2026-11-30):
+>
+> | Spec | Template | Estado del diseño |
+> |---|---|---|
+> | **37** | **Maison**: base de XV, sus 16 secciones y sus 5 pantallas propias | Aprobado. Invitación: https://claude.ai/artifact/4gVRzLH5RQ7p14SYFMXxRT · Pantallas: https://claude.ai/artifact/4g1EY9Fnkdcvk2Uj564vnR |
+> | 37b | Gala | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/Pibc8qNL4dBZdgpUq5APhz |
+> | 37c | Romance | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/9gfWmNUgm4Rznw4NgfQhrL |
+> | 37d | Celestial | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/RWVuV3RQs3PiNC1iJTnjrd |
+>
+> Las 5 pantallas propias de cada template son: bienvenida, aparta la fecha, álbum público (antes, la noche y después), pase del día y tarjeta QR del álbum.
+>
+> **Spec 37 (Maison) incluye:**
+> - **Base de XV**, que reutilizan 37b-d:
+>   - template `xv-maison` elegido por `template.id`;
+>   - datos opcionales del XV: mensaje de la quinceañera, papás y padrinos con rol, corte de honor, itinerario, nota sobre niños y color reservado;
+>   - guardar la canción del RSVP;
+>   - pieza común de efectos de entrada.
+> - **Las 16 secciones** como componentes nuevos, fieles al prototipo. Por dentro reutilizan RSVP, cuenta regresiva, calendario, regalos, mapas y música.
+> - **Las 5 pantallas:** una rama `xv-maison` en `InvitationOverlay`, `SaveTheDate`, `albumThemes`/`GuestAlbum`, `EventDayPass` y `renderAlbumQrPng`. Los layouts de boda no se tocan.
+> - **Demo con datos de prueba** (`xv-maison-demo`) y fotos con recorte horizontal y vertical.
+> - **No incluye:** el editor del panel (38), la landing y los precios (42-43), ni los otros templates.
+>
+> **En paralelo:** sesiones de diseño de los templates de bautizo, graduación y baby shower (antes de sus specs 46-48), con la misma regla.
+>
+> **Para bodas:** la sección "Familia y padrinos" y la "Política de niños" quedan como spec aparte, con diseño previo en los 4 estilos de boda.
 
 **Objetivo.** Que los 4 estilos de diseño sirvan para 1 o 2 protagonistas y tengan las secciones que un XV o un bautizo necesitan, sin inventar adornos (memoria: diseños fieles a producción).
 
@@ -222,8 +248,8 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
 |---|---|---|---|
 | **Maison** | Aprobado | https://claude.ai/artifact/4gVRzLH5RQ7p14SYFMXxRT | Editorial de lujo; blanco hueso y negro; Bodoni Moda + Manrope; foto a sangre; asimétrico |
 | **Gala** | Aprobado | https://claude.ai/artifact/JXacifnDVgdSPAHqmpdaPD | Neo Deco; esmeralda y dorado mate; Italiana + Josefin Sans; simétrico; ramas doradas de línea fina |
-| **Romance** | Aprobado provisional | https://claude.ai/artifact/P4N3LJRzrkoXtPSNqaTEZ2 | Papelería crema sobre rosa empolvado; Pinyon Script + Cormorant + EB Garamond; sello de lacre; R.S.V.P. |
-| **Celestial** | Aprobado provisional | https://claude.ai/artifact/6UnNj3rsoACGj2NitacAQj | Azul medianoche con estrellas tenues; Gilda Display + Jost; retratos circulares; itinerario en constelación |
+| **Romance** | Aprobado (v2, 2026-11-30) | https://claude.ai/artifact/P4N3LJRzrkoXtPSNqaTEZ2 | Papelería crema sobre rosa empolvado; Pinyon Script + Cormorant + EB Garamond; sello de lacre; R.S.V.P. |
+| **Celestial** | Aprobado (v2, 2026-11-30) | https://claude.ai/artifact/6UnNj3rsoACGj2NitacAQj | Azul medianoche con estrellas tenues; Gilda Display + Jost; retratos circulares; itinerario en constelación |
 
 **Orden recomendado:** lanzar con **Maison y Gala**. Romance y Celestial se rediseñaron en versión 2 (foto a sangre, retícula editorial, sin tarjetas ni círculos) y están pendientes de la opinión del usuario.
 

@@ -197,6 +197,8 @@ export default function PhotosPage() {
 
   // Diseño del QR y del álbum: el estilo elegido (boda gratis) o el template de la invitación.
   const albumStyle = album?.style ?? weddingData?.template?.id;
+  // Spec 37 — Maison tiene su propia tarjeta QR; las bodas siguen con el estilo de su álbum.
+  const qrTemplate = weddingData?.template?.id === 'xv-maison' ? 'xv-maison' : albumStyle;
 
   const openZip = () => {
     if (!album) return;
@@ -208,7 +210,7 @@ export default function PhotosPage() {
   const downloadQr = async () => {
     setQrBusy(true);
     try {
-      await downloadAlbumQr(weddingId, albumStyle, names, language, weddingData?.eventType);
+      await downloadAlbumQr(weddingId, qrTemplate, names, language, weddingData?.eventType, weddingData ?? undefined);
     } finally {
       setQrBusy(false);
     }
@@ -376,7 +378,7 @@ export default function PhotosPage() {
 
           {/* En celular el QR ya está en el botón "QR" de la barra superior. */}
           <div className="hidden lg:flex lg:flex-col [&>section]:flex-1">
-            <AlbumQrCard weddingId={weddingId} templateId={albumStyle} names={names} language={language} eventType={weddingData.eventType} />
+            <AlbumQrCard weddingId={weddingId} templateId={qrTemplate} names={names} language={language} eventType={weddingData.eventType} event={weddingData} />
           </div>
         </div>
 

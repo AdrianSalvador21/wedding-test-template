@@ -2,6 +2,33 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+// Spec 37 — fotos con nombre por sección (templates de XV). Cada una es opcional: sin archivo,
+// el slot no aparece y la sección usa su variante sin foto. Las bodas no las usan.
+const SLOT_FILES = {
+  hero: 'hero',
+  heroMobile: 'hero-mobile',
+  message: 'message',
+  celebration: 'celebration',
+  itinerary: 'itinerary',
+  album: 'album',
+  closing: 'closing',
+  closingMobile: 'closing-mobile',
+  welcome: 'welcome',
+  pass: 'pass',
+  card: 'card',
+} as const;
+const SLOT_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+
+function findSlots(basePath: string, weddingId: string): Record<string, string> {
+  const slots: Record<string, string> = {};
+  if (!fs.existsSync(basePath)) return slots;
+  for (const [slot, name] of Object.entries(SLOT_FILES)) {
+    const ext = SLOT_EXTENSIONS.find((e) => fs.existsSync(path.join(basePath, `${name}${e}`)));
+    if (ext) slots[slot] = `/assets/wedding-images/${weddingId}/${name}${ext}`;
+  }
+  return slots;
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: { weddingId: string } }
@@ -42,7 +69,8 @@ export async function GET(
       return NextResponse.json({ 
         heroImage: null,
         coupleImage: null,
-        galleryImages: [] 
+        galleryImages: [],
+        slots: findSlots(basePath, weddingId),
       });
     }
 
@@ -99,7 +127,8 @@ export async function GET(
     return NextResponse.json({
       heroImage,
       coupleImage,
-      galleryImages: galleryImages.sort() // Ordenar alfabéticamente
+      galleryImages: galleryImages.sort(), // Ordenar alfabéticamente
+      slots: findSlots(basePath, weddingId),
     });
 
   } catch (error) {

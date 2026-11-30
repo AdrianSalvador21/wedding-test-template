@@ -1,0 +1,141 @@
+/* Spec 37 — reglas de Maison que el prototipo no necesitaba porque siempre tenía todas sus fotos:
+   variantes sin foto (cuando falta el archivo con nombre de la sección) y galerías de 1 a 20 fotos.
+   Mismos tokens y medidas del prototipo. Todo bajo .xvm-inv. */
+
+/* Sin foto: el texto toma el centro de la retícula */
+.xvm-inv .hero .img-mob.xvm-centered { object-position: 50% 40%; }
+.xvm-inv .msg-grid.xvm-nophoto { margin-top: 32px; }
+.xvm-inv .msg-grid.xvm-nophoto .msg-text { margin-inline: auto; text-align: center; align-items: center; }
+.xvm-inv .album.xvm-nophoto .album-grid { display: block; }
+.xvm-inv .album.xvm-nophoto .stack { align-items: center; text-align: center; }
+.xvm-inv .album.xvm-nophoto .stack > div { align-self: center !important; }
+.xvm-inv .closing.xvm-nophoto { min-height: 360px; }
+@container inv (min-width: 900px) {
+  .xvm-inv .msg-grid.xvm-nophoto { display: flex; }
+  .xvm-inv .msg-grid.xvm-nophoto .msg-text { grid-column: auto; }
+  .xvm-inv .spread.xvm-nophoto .stack { grid-column: 3 / span 8; }
+  .xvm-inv .itin.xvm-nophoto .stack { grid-column: 3 / span 8; }
+  .xvm-inv .album.xvm-nophoto .stack { padding: 120px 56px; max-width: 760px; margin-inline: auto; }
+  .xvm-inv .closing.xvm-nophoto { min-height: 520px; }
+}
+
+/* Galería: bloques que siguen al primero, y bloques de 1 a 5 fotos */
+.xvm-inv .gallery + .gallery { margin-top: 8px; }
+@container inv (min-width: 900px) {
+  .xvm-inv .gallery + .gallery { margin-top: 16px; }
+  .xvm-inv .gallery.xvm-g1,
+  .xvm-inv .gallery.xvm-g2,
+  .xvm-inv .gallery.xvm-g3,
+  .xvm-inv .gallery.xvm-g4,
+  .xvm-inv .gallery.xvm-g5 { grid-template-rows: none; }
+  .xvm-inv .gallery.xvm-g1 .xvm-i1 { grid-column: 1 / -1; height: 640px; }
+  .xvm-inv .gallery.xvm-g2 figure { grid-column: span 6; height: 720px; }
+  .xvm-inv .gallery.xvm-g3 { grid-template-rows: repeat(2, 320px); }
+  .xvm-inv .gallery.xvm-g3 .xvm-i1 { grid-column: 1 / 8; grid-row: 1 / 3; }
+  .xvm-inv .gallery.xvm-g3 .xvm-i2 { grid-column: 8 / 13; grid-row: 1 / 2; }
+  .xvm-inv .gallery.xvm-g3 .xvm-i3 { grid-column: 8 / 13; grid-row: 2 / 3; }
+  .xvm-inv .gallery.xvm-g4 figure { grid-column: span 3; height: 480px; }
+  .xvm-inv .gallery.xvm-g5 { grid-template-rows: repeat(2, 300px); }
+  .xvm-inv .gallery.xvm-g5 .xvm-i1 { grid-column: 1 / 7; grid-row: 1 / 3; }
+  .xvm-inv .gallery.xvm-g5 .xvm-i2 { grid-column: 7 / 10; grid-row: 1 / 2; }
+  .xvm-inv .gallery.xvm-g5 .xvm-i3 { grid-column: 10 / 13; grid-row: 1 / 2; }
+  .xvm-inv .gallery.xvm-g5 .xvm-i4 { grid-column: 7 / 10; grid-row: 2 / 3; }
+  .xvm-inv .gallery.xvm-g5 .xvm-i5 { grid-column: 10 / 13; grid-row: 2 / 3; }
+}
+
+/* ===== Pantallas ===== */
+.xvm-scr .btn.ghost-dark { background: transparent; color: var(--black); }
+.xvm-scr .btn.ghost-dark:hover { background: var(--black); color: var(--white); }
+.xvm-scr .btn:disabled { opacity: .6; cursor: default; }
+.xvm-scr .xvm-actions { display: flex; flex-direction: column; gap: 12px; }
+.xvm-scr .xvm-actions .btn { width: 100%; }
+.xvm-scr .cover.xvm-nophoto { grid-template-rows: none; grid-template-columns: none; align-content: center; justify-items: center; }
+.xvm-scr .cover.xvm-nophoto .panel { width: 100%; max-width: 640px; }
+@container inv (min-width: 900px) {
+  .xvm-scr .xvm-actions { flex-direction: row; align-items: center; align-self: flex-start; }
+  .xvm-scr .xvm-actions .btn { width: auto; }
+}
+
+/* Aparta la fecha: foto horizontal en escritorio y vertical en móvil; hoja fija a la pantalla */
+.xvm-scr .std .photo .xvm-d { display: none; }
+.xvm-scr.xvm-page .sheet-bg { position: fixed; z-index: 80; }
+.xvm-scr .sheet a.opt { color: inherit; text-decoration: none; }
+.xvm-scr .std.xvm-nophoto { grid-template-rows: none; grid-template-columns: none; align-content: center; }
+.xvm-scr .std.xvm-nophoto .left { display: flex; flex-direction: column; gap: 14px; }
+.xvm-scr .std.xvm-nophoto .body { max-width: 760px; width: 100%; margin-inline: auto; }
+@container inv (min-width: 900px) {
+  .xvm-scr .std .photo .xvm-d { display: block; }
+  .xvm-scr .std .photo .xvm-m { display: none; }
+}
+
+/* Pase del día */
+.xvm-scr .dpass .xvm-pass-actions { display: flex; flex-direction: column; gap: 12px; }
+.xvm-scr .dpass .xvm-pass-actions .btn { width: 100%; }
+.xvm-scr .dpass.xvm-nophoto { grid-template-rows: none; grid-template-columns: none; }
+.xvm-scr .dpass.xvm-nophoto > div:first-child { display: none; }
+.xvm-scr .dpass.xvm-nophoto .body { padding-top: 48px; }
+@container inv (min-width: 900px) {
+  .xvm-scr .dpass .xvm-pass-actions { flex-direction: row; }
+  .xvm-scr .dpass .xvm-pass-actions .btn { width: auto; }
+  .xvm-scr .dpass.xvm-nophoto .body { max-width: 1100px; margin-inline: auto; width: 100%; }
+}
+
+/* En el sitio, <body> tiene overflow-x: hidden y eso anula position: sticky (el prototipo no lo
+   tenía). La nav y la barra móvil van fijas a la ventana, como las barras de las bodas. */
+.xvm-inv .nav { position: fixed; left: 0; right: 0; top: 0; margin-bottom: 0; }
+.xvm-inv .mbar { position: fixed; left: 0; right: 0; bottom: 0; }
+
+/* Botón flotante de música (spec 37: el de siempre). En móvil sube para no tapar la barra "Confirmar". */
+@media (max-width: 899px) {
+  .xvm-music { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* Álbum: "Nombre XV" cabe en una línea en la columna de texto (nombres de hasta ~10 letras). */
+.xvm-scr .album-top h1 { font-size: clamp(44px, 13cqi, 132px); }
+@container inv (min-width: 900px) {
+  .xvm-scr .album-top h1 { font-size: min(104px, 5.6cqi); }
+}
+
+/* La clase .grid del prototipo choca con la utilidad .grid de Tailwind (display: grid), que anula las
+   columnas. Dentro de Maison la cuadrícula de fotos es un bloque de columnas, como en el diseño. */
+.xvm-scr .grid { display: block; }
+.xvm-scr .dpass .table { display: block; }
+
+/* Aparta la fecha: hora y lugar nunca se parten a media palabra; si no caben, el lugar baja completo. */
+.xvm-scr .std .place { flex-wrap: wrap; gap: 6px 16px; }
+.xvm-scr .std .place .caps { white-space: nowrap; }
+
+/* Bienvenida: al abrir, la tarjeta completa (foto y panel) se desvanece en su lugar con una
+   ampliación mínima y deja ver la portada. Nada cambia de posición, así ninguna mitad se desfasa. */
+.xvm-scr .cover { transition: opacity .9s cubic-bezier(.4, 0, .2, 1), transform 1.2s cubic-bezier(.16, 1, .3, 1); will-change: opacity, transform; }
+.xvm-scr .cover.lift { opacity: 0; transform: scale(1.015); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .xvm-scr .cover { transition: opacity .3s ease; } .xvm-scr .cover.lift { transform: none; } }
+
+/* Álbum: portada del alto de la pantalla en escritorio (la foto la llena completa) y, junto al
+   nombre, lo propio de cada momento (antes, la noche, después) para que se vea al abrir. */
+.xvm-scr .xvm-album-hero .txt { gap: 32px; padding-bottom: 32px; }
+.xvm-scr .xvm-album-name { display: flex; flex-direction: column; gap: 14px; }
+.xvm-scr .xvm-phase { display: flex; flex-direction: column; gap: 18px; padding-top: 28px; border-top: 1px solid var(--black); }
+.xvm-scr .xvm-phase-title { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 7cqi, 34px); line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
+.xvm-scr .xvm-phase-quote { font-family: var(--serif); font-size: clamp(22px, 6cqi, 30px); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+.xvm-scr .xvm-phase .sign { font-family: var(--serif); font-style: italic; font-size: 22px; }
+.xvm-scr .xvm-phase .btn { width: 100%; }
+.xvm-scr .xvm-phase .meta { display: flex; flex-direction: column; gap: 6px; }
+.xvm-scr .xvm-name-field { display: flex; flex-direction: column; gap: 4px; }
+.xvm-scr .xvm-count { display: flex; gap: 28px; }
+.xvm-scr .xvm-count strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.xvm-scr .xvm-album-hero + .album-foot { margin-top: 48px; }
+@container inv (min-width: 900px) {
+  .xvm-scr .album-top.xvm-album-hero { height: auto; min-height: 100svh; align-items: stretch; }
+  .xvm-scr .xvm-album-hero .photo { height: auto; min-height: 100svh; position: relative; }
+  .xvm-scr .xvm-album-hero .photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .xvm-scr .xvm-album-hero .txt { justify-content: center; gap: 40px; padding: 72px clamp(40px, 4.5cqi, 72px); }
+  .xvm-scr .xvm-phase { max-width: 460px; }
+  .xvm-scr .xvm-phase .btn { width: auto; align-self: flex-start; }
+  .xvm-scr .xvm-album-hero.xvm-nophoto { grid-template-columns: none; min-height: auto; }
+  .xvm-scr .xvm-album-hero.xvm-nophoto .txt { max-width: 760px; margin-inline: auto; padding-block: 120px 72px; }
+  .xvm-scr .xvm-album-hero + .album-foot { margin-top: 0; }
+}
+.xvm-scr .xvm-name-field input { width: 100%; max-width: 360px; font: inherit; font-size: 16px; color: var(--black); background: transparent; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; padding: 10px 0; }
+.xvm-scr .xvm-name-field input:focus { outline: none; border-bottom-color: var(--black); }
+.xvm-scr .xvm-name-field input::placeholder { color: #A9A49D; }

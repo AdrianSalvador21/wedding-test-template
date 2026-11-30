@@ -1,4 +1,5 @@
 import { SAVE_THE_DATE_DEMOS } from '../../lib/save-the-date-demos';
+import { mockXvMaisonDemo } from './xvMaisonDemo';
 import { WeddingData } from '../types/wedding';
 
 // Datos de prueba para María & Carlos
@@ -2827,6 +2828,7 @@ export const mockWeddings: Record<string, WeddingData> = {
   'template-01-demo': mockWeddingTemplate01Demo,
   'template-02-demo': mockWeddingTemplate02Demo,
   'template-04-demo': mockWeddingTemplate04Demo,
+  'xv-maison-demo': mockXvMaisonDemo, // Spec 37
   'friends-test': mockWeddingFriendsTest,
   'valentina-mateo-2026': mockWeddingValentinaMateo
 };

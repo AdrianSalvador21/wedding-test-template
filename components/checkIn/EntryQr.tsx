@@ -20,7 +20,8 @@ export function guestInvitationUrl(weddingId: string, language: string, guestUrl
   return eventUrl(origin, { eventType, id: weddingId, locale: language, prefix: 'always', guestId: guestUrlId });
 }
 
-function useQrDataUrl(text: string, dark: string, light: string): string | null {
+// Spec 37 — exportado para el pase de Maison (mismo QR, otros colores).
+export function useQrDataUrl(text: string, dark: string, light: string): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
