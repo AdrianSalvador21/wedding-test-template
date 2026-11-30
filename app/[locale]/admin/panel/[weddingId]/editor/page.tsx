@@ -12,6 +12,7 @@ import EditorNotAvailablePanel from '../../../../../../components/admin/panel/Ed
 import { createInitialEventData } from '../../../../../../lib/wedding-defaults';
 import { hasEventBasicInfo } from '../../../../../../lib/event-identity';
 import { getEventType } from '../../../../../../lib/event-types';
+import { eventPath } from '../../../../../../lib/event-links';
 import { AdminTopBar, AdminSidebarNavItem, AdminSectionChip, AdminButton, AiButton, AiBadge, manrope, displayFont } from '../../../../../../components/admin/ui';
 import { usePanelData } from '../../../../../../components/admin/panel/PanelDataContext';
 import { getEnglishProgress, resolveHasEnglish, setByPath } from '../../../../../../lib/wedding-language';
@@ -2538,7 +2539,7 @@ function SaveTheDateSection({
     }
     setMsgLoading(false);
   };
-  const publicUrl = `/${locale}/wedding/${weddingId}`;
+  const publicUrl = eventPath({ eventType: data?.eventType, id: weddingId, locale });
   const card = (active: boolean) =>
     `flex-1 basis-[260px] flex flex-col gap-2 rounded-xl p-4 ${
       active ? 'border-[1.5px] border-[#AE5730] bg-[rgba(198,102,60,0.05)]' : 'border border-[rgba(0,0,0,0.1)] bg-[#FAFAFA]'
@@ -2779,7 +2780,7 @@ function EventDaySection({
   const [previewGuestId, setPreviewGuestId] = useState('');
   const selected = previewGuests.find((g) => g.id === previewGuestId) || previewGuests[0];
   const previewUrl = selected
-    ? `/${selected.language || locale}/wedding/${weddingId}?guest=${encodeURIComponent(selected.guestId as string)}&preview=event-day`
+    ? eventPath({ eventType: data?.eventType, id: weddingId, locale: selected.language || locale, guestId: selected.guestId as string, query: { preview: 'event-day' } })
     : '';
 
   const toggle = (on: boolean, label: string, onClick: () => void, size: 'lg' | 'sm' = 'sm', disabled = false) => (

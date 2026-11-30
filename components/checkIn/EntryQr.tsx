@@ -4,6 +4,8 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from '../../lib/translations';
 import { SITE } from '../../lib/site';
+import { eventUrl } from '../../lib/event-links';
+import type { EventType } from '../../src/types/wedding';
 
 // Spec 33 — QR de entrada del invitado: su link personal (con la cámara normal solo abre su
 // invitación). Con "Día del evento" va dentro del pase (EntryQrBlock); sin él, en una hoja que abre
@@ -12,10 +14,10 @@ import { SITE } from '../../lib/site';
 type TemplateKey = 'template-01' | 'template-02' | 'template-03' | 'template-04';
 
 // Mismo dominio donde se abrió la invitación (producción, preview o local); si no hay ventana, el canónico.
-export function guestInvitationUrl(weddingId: string, language: string, guestUrlId: string): string {
-  const lang = language === 'en' ? 'en' : 'es';
+// Spec 35 — la ruta depende del tipo de evento; sin tipo = boda, igual que antes.
+export function guestInvitationUrl(weddingId: string, language: string, guestUrlId: string, eventType?: EventType): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : SITE.url;
-  return `${origin}/${lang}/wedding/${encodeURIComponent(weddingId)}?guest=${encodeURIComponent(guestUrlId)}`;
+  return eventUrl(origin, { eventType, id: weddingId, locale: language, prefix: 'always', guestId: guestUrlId });
 }
 
 function useQrDataUrl(text: string, dark: string, light: string): string | null {

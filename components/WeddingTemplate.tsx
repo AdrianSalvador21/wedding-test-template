@@ -17,6 +17,7 @@ import InvitationNotActivated from './InvitationNotActivated';
 import SaveTheDate from './SaveTheDate';
 import InvitationLoading from './InvitationLoading';
 import SaveTheDatePreviewBar from './SaveTheDatePreviewBar';
+import { eventPath } from '../lib/event-links';
 import { useCanPreviewFull } from '../hooks/useCanPreviewFull';
 import InvitationOverlay from './InvitationOverlay';
 import MusicPlayer from './MusicPlayer';
@@ -101,7 +102,13 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
             const query = new URLSearchParams(window.location.search);
             const previewParam = query.has('preview') ? 'preview' : query.has('vista') ? 'vista' : null;
             const previewValue = previewParam ? query.get(previewParam) : null;
-            const correctUrl = `/${guest.language}/wedding/${currentWedding.id}?guest=${guestId}${previewParam && previewValue ? `&${previewParam}=${encodeURIComponent(previewValue)}` : ''}`;
+            const correctUrl = eventPath({
+              eventType: currentWedding.eventType,
+              id: currentWedding.id,
+              locale: guest.language,
+              guestId,
+              query: previewParam && previewValue ? { [previewParam]: previewValue } : undefined,
+            });
             router.replace(correctUrl);
             return;
           }
@@ -178,7 +185,9 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   const checkInOn = currentWedding?.checkIn?.enabled === true;
   const inWindow = useMemo(() => !!currentWedding && isInEventDayWindow(currentWedding), [currentWedding]);
   const entryQrUrl =
-    checkInOn && guestInfo && guestId && currentWedding ? guestInvitationUrl(currentWedding.id, guestInfo.language || currentLocale, guestId) : null;
+    checkInOn && guestInfo && guestId && currentWedding
+      ? guestInvitationUrl(currentWedding.id, guestInfo.language || currentLocale, guestId, currentWedding.eventType)
+      : null;
   const qrOnlyEligible =
     !!entryQrUrl && !passEligible && !isFreeWedding && !showsSaveTheDate && guestInfo?.rsvpStatus !== 'declined' && inWindow;
   const [qrSheetOpen, setQrSheetOpen] = useState(false);
@@ -261,7 +270,7 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
     <ThemeProvider weddingTheme={weddingTheme}>
       <MusicControlProvider>
       <EventDayContext.Provider value={reopenValue}>
-      {saveTheDateOn && canPreviewFull && <SaveTheDatePreviewBar weddingId={currentWedding.id} />}
+      {saveTheDateOn && canPreviewFull && <SaveTheDatePreviewBar weddingId={currentWedding.id} eventType={currentWedding.eventType} />}
       <main className="min-h-screen">
         {(() => {
           // Spec 32 — durante la ventana del día del evento no hay overlay de bienvenida: lo

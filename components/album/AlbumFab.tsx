@@ -3,16 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from '../../lib/translations';
 import { albumPhase } from '../../lib/album';
-import type { WeddingData } from '../../src/types/wedding';
+import type { EventType, WeddingData } from '../../src/types/wedding';
+import { eventPath } from '../../lib/event-links';
 import { getAlbumTheme } from './albumThemes';
 
 // Spec 29 — botón flotante "Comparte tus fotos" de los templates 01, 03 y 04 (el 02 lo lleva en
 // StickyConfirmBarV2). Solo existe con el álbum activado y en la fase 'open' o 'closed'; sin eso,
 // la invitación queda exactamente como antes. Va abajo a la izquierda porque la música está a la derecha.
-export function albumHref(weddingId: string, language: string, guestId?: string | null): string {
-  const prefix = language === 'en' ? '/en' : '/es';
-  const qs = guestId ? `?guest=${encodeURIComponent(guestId)}` : '';
-  return `${prefix}/wedding/${encodeURIComponent(weddingId)}/fotos${qs}`;
+// Spec 35 — la ruta depende del tipo de evento; sin tipo = boda, igual que antes.
+export function albumHref(weddingId: string, language: string, guestId?: string | null, eventType?: EventType): string {
+  return eventPath({ eventType, id: weddingId, locale: language, prefix: 'always', sub: 'fotos', guestId });
 }
 
 export default function AlbumFab({ wedding, guestId }: { wedding: WeddingData; guestId?: string | null }) {
@@ -31,7 +31,7 @@ export default function AlbumFab({ wedding, guestId }: { wedding: WeddingData; g
   return (
     <a
       data-track-action="album_open"
-      href={albumHref(wedding.id, currentLanguage, guestId)}
+      href={albumHref(wedding.id, currentLanguage, guestId, wedding.eventType)}
       style={{
         position: 'fixed',
         left: 16,

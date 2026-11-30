@@ -12,4 +12,6 @@ export const xvProfile: EventTypeProfile = {
   },
   idStrategy: 'name-year',
   sponsorRoles: ['Velación', 'Tiara', 'Anillo', 'Zapatillas', 'Ramo', 'Última muñeca', 'Cojín', 'Medalla', 'Libro y rosario'],
+  routeSegment: 'xv',
+  metaTitle: { es: 'XV años de {names}', en: "{names}'s Quinceañera" },
 };

@@ -1,7 +1,6 @@
-import { generateWeddingMetadata, renderWeddingPage, type WeddingPageProps } from './wedding-page';
+import { invitationRoute } from './event-routes';
 
-export const generateMetadata = generateWeddingMetadata;
-
-export default function WeddingPage({ params, searchParams }: WeddingPageProps) {
-  return renderWeddingPage(params, searchParams, false);
-}
+// Invitación de boda: /[locale]/wedding/[id]. Spec 35 — misma página para todos los tipos de evento.
+const route = invitationRoute('wedding');
+export const generateMetadata = route.generateMetadata;
+export default route.Page;

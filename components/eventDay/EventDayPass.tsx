@@ -159,7 +159,7 @@ export default function EventDayPass({ wedding, guest, guestUrlId, entryQrUrl = 
   const showPlan = config.showFloorPlan && !data.loading && hasPlacedTables(data.tables, data.highlightedTableIds);
   const showAlbum = config.showAlbum && (phase === 'open' || phase === 'closed');
   const albumLabel = phase === 'open' ? tAlbum('shareCta') : tAlbum('viewAlbumCta');
-  const albumLink = albumHref(wedding.id, locale, guestUrlId);
+  const albumLink = albumHref(wedding.id, locale, guestUrlId, wedding.eventType);
   const personLabel = (p: EventDayPerson) => p.name || fill(t('companion'), { n: p.seatIndex });
   const brandHref = `${SITE.url}/?src=invitacion`;
 

@@ -26,8 +26,9 @@ function trimTrailingSlash(path: string): string {
   return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
 }
 
-// `/wedding/<id>`, `/wedding/<id>/aparta-la-fecha` y `/wedding/<id>/fotos`.
-const WEDDING_PATH = /^\/wedding\/([^/]+)(?:\/(aparta-la-fecha|fotos))?\/?$/;
+// `/wedding/<id>`, `/wedding/<id>/aparta-la-fecha` y `/wedding/<id>/fotos`. Spec 35 — también los
+// segmentos de los demás tipos de evento (`/xv/<id>`…).
+const WEDDING_PATH = /^\/(?:wedding|xv|baptism|baby-shower|graduation)\/([^/]+)(?:\/(aparta-la-fecha|fotos))?\/?$/;
 
 type WeddingSubpage = 'invitation' | 'save_the_date' | 'album';
 
@@ -97,7 +98,7 @@ export function pageTitleFor(pathname: string, scope: TrackingScope): string | n
 //   `/es/admin/panel/karen-y-juan/guests` -> `/admin/panel/:weddingId/guests`
 //   `/en/wedding/karen-y-juan/fotos`      -> `/en/wedding/:weddingId/fotos` (las demos se conservan)
 const ADMIN_WEDDING_PATH = /(?:\/(?:es|en))?\/admin\/panel\/[^/?#\s]+/g;
-const WEDDING_ID_PATH = /\/wedding\/([^/?#\s]+)/g;
+const WEDDING_ID_PATH = /\/(wedding|xv|baptism|baby-shower|graduation)\/([^/?#\s]+)/g;
 // Spec 33 — el código secreto del link de hostess nunca sale del navegador.
 const CHECK_IN_CODE_PATH = /\/check-in\/[^/?#\s]+/g;
 
@@ -119,7 +120,7 @@ export function sanitizePath(pathname: string): string {
   return pathname
     .replace(ADMIN_WEDDING_PATH, '/admin/panel/:weddingId')
     .replace(CHECK_IN_CODE_PATH, '/check-in/:code')
-    .replace(WEDDING_ID_PATH, (match, id: string) => (isDemoId(id) ? match : '/wedding/:weddingId'));
+    .replace(WEDDING_ID_PATH, (match, segment: string, id: string) => (isDemoId(id) ? match : `/${segment}/:weddingId`));
 }
 
 // Funciona con rutas (`/wedding/x?guest=1`) y con URLs absolutas. Otros textos se devuelven igual.

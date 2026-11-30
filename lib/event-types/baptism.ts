@@ -12,4 +12,6 @@ export const baptismProfile: EventTypeProfile = {
   },
   idStrategy: 'name-year',
   sponsorRoles: ['Padrinos de bautizo'],
+  routeSegment: 'baptism',
+  metaTitle: { es: 'Bautizo de {names}', en: "{names}'s Baptism" },
 };

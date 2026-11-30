@@ -13,4 +13,6 @@ export const babyShowerProfile: EventTypeProfile = {
   },
   idStrategy: 'name-year',
   sponsorRoles: [],
+  routeSegment: 'baby-shower',
+  metaTitle: { es: 'Baby shower de {names}', en: "{names}'s Baby Shower" },
 };

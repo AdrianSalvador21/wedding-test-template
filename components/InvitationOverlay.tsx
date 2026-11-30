@@ -129,7 +129,7 @@ const InvitationOverlay: React.FC<InvitationOverlayProps> = ({ guestId, weddingI
     const phase = albumPhase(currentWedding);
     if (phase !== 'open' && phase !== 'closed') return;
     setAlbumCta({
-      href: albumHref(currentWedding.id, currentLocale, guestId),
+      href: albumHref(currentWedding.id, currentLocale, guestId, currentWedding.eventType),
       label: phase === 'open' ? tAlbum('shareCta') : tAlbum('viewAlbumCta'),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -6,6 +6,7 @@ import { Camera, Check, Copy, Info, Loader2, MessageCircle, Trash2, X } from 'lu
 import { AdminToggle, manrope } from './ui';
 import { useAuth, type LinkedWedding } from '../../lib/auth-context';
 import { isValidWeddingId, slugifyWeddingNames } from '../../lib/wedding-defaults';
+import { eventUrl } from '../../lib/event-links';
 import { EMAIL_RE, MAX_OWNER_EMAILS, TEMPLATE_OPTIONS, isValidEmail, isValidIsoDate, type TemplateId } from '../../lib/admin-validation';
 import { ALBUM_PRICE } from '../../lib/marketing-content';
 
@@ -284,13 +285,13 @@ export function NewWeddingModal({ onClose, onCreated }: { onClose: () => void; o
 
   if (created) {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const inviteUrl = `${origin}/es/wedding/${created.id}`;
+    const inviteUrl = eventUrl(origin, { eventType: undefined, id: created.id, locale: 'es' });
     const loginUrl = `${origin}/login`;
     // Spec 17 — sin nombres de pareja (boda creada solo con el correo del planner), el
     // mensaje se dirige al planner en vez de "Hola {bride} y {groom}...".
     const hasCouple = !!(created.bride || created.groom);
     const emailsText = created.emails.length > 1 ? `${created.emails[0]} (o ${created.emails[1]})` : created.emails[0];
-    const albumUrl = `${origin}/wedding/${created.id}/fotos`;
+    const albumUrl = eventUrl(origin, { eventType: undefined, id: created.id, prefix: 'none', sub: 'fotos' });
     const albumMessage = `Hola${hasCouple ? ` ${created.bride} y ${created.groom}` : ''}, ya está listo el álbum de fotos de su boda en Invyta.\n\nPara administrarlo:\n1. Entren a ${loginUrl}\n2. Creen su cuenta con este correo: ${emailsText} y verifíquenlo desde el mensaje que les llega.\n3. Al entrar, vayan a la sección Fotos: ahí eligen el estilo del álbum, descargan el QR para las mesas y mandan a cada invitado su link.\n\nSi algo no funciona, respóndanme por aquí.`;
     const message = created.albumOnly
       ? albumMessage

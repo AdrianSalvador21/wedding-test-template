@@ -14,4 +14,10 @@ export interface EventTypeProfile {
   };
   idStrategy: 'couple' | 'name-year';
   sponsorRoles: string[]; // sugerencias para el editor (spec 38)
+  // Spec 35 — segmento de la ruta pública (`/xv/{id}`) y plantilla del título al compartir.
+  // `{names}` se reemplaza por el título de `getEventIdentity` ("Karen & Juan", "Sofía").
+  routeSegment: EventRouteSegment;
+  metaTitle: { es: string; en: string };
 }
+
+export type EventRouteSegment = 'wedding' | 'xv' | 'baptism' | 'baby-shower' | 'graduation';

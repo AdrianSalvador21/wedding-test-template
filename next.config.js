@@ -6,6 +6,15 @@ const withNextIntl = require('next-intl/plugin')('./i18n.ts');
 const NOINDEX_SOURCES = [
   '/:locale(es|en)/wedding/:path*',
   '/wedding/:path*',
+  // Spec 35 — rutas públicas de los demás tipos de evento
+  '/:locale(es|en)/xv/:path*',
+  '/xv/:path*',
+  '/:locale(es|en)/baptism/:path*',
+  '/baptism/:path*',
+  '/:locale(es|en)/baby-shower/:path*',
+  '/baby-shower/:path*',
+  '/:locale(es|en)/graduation/:path*',
+  '/graduation/:path*',
   '/:locale(es|en)/admin/:path*',
   '/admin/:path*',
   '/:locale(es|en)/login',

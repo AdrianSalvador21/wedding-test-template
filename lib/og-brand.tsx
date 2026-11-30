@@ -8,7 +8,7 @@ import { SITE } from './site';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-async function loadFonts() {
+export async function loadFonts() {
   // Las rutas que usan esto corren en runtime edge (ver export const runtime):
   // en Node, @vercel/og falla en Windows al resolver sus propios archivos.
   const data = await fetch(new URL('../app/_fonts/Fraunces-SemiBold.woff', import.meta.url)).then((res) =>

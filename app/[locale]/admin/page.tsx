@@ -30,6 +30,7 @@ import {
 import { NewWeddingModal, OwnersModal, SettingsModal } from '../../../components/admin/OperatorTools';
 import { FreeWeddingModal } from '../../../components/admin/FreeWeddingTools';
 import { useAuth, type LinkedWedding } from '../../../lib/auth-context';
+import { eventPath } from '../../../lib/event-links';
 import BrandWordmark from '../../../components/BrandWordmark';
 
 // Display del template Moderno (spec 25); la fuente ya se carga para todo app/[locale]
@@ -300,7 +301,7 @@ function FeaturedWeddingCard({ wedding, locale }: { wedding: LinkedWedding; loca
         <div className="md:border-t md:border-[rgba(0,0,0,0.06)] md:pt-5 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-1 md:gap-3">
           {tier !== 'free' ? (
             <a
-              href={`/${locale}/wedding/${wedding.id}`}
+              href={eventPath({ eventType: wedding.eventType, id: wedding.id, locale })}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] text-[13px] md:text-sm font-semibold text-[#3F3F46] hover:text-[#0A0A0A]"

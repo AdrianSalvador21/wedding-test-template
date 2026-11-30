@@ -6,7 +6,7 @@ import { baptismProfile } from './baptism';
 import { babyShowerProfile } from './babyShower';
 import { graduationProfile } from './graduation';
 
-export type { EventTypeProfile } from './types';
+export type { EventTypeProfile, EventRouteSegment } from './types';
 
 // Spec 34 — una sola fuente de verdad por tipo de evento.
 export const EVENT_TYPES: Record<EventType, EventTypeProfile> = {
@@ -33,4 +33,12 @@ export function getEventProfile(type: EventType): EventTypeProfile {
 
 export function isEventTypeEnabled(type: EventType): boolean {
   return EVENT_TYPES[type].enabled;
+}
+
+// Spec 35 — segmentos de ruta pública, en el orden de EVENT_TYPES ('wedding' primero).
+export const EVENT_SEGMENTS: readonly string[] = Object.values(EVENT_TYPES).map((p) => p.routeSegment);
+
+export function segmentToEventType(segment: string): EventType | null {
+  const found = Object.values(EVENT_TYPES).find((p) => p.routeSegment === segment);
+  return found ? found.type : null;
 }

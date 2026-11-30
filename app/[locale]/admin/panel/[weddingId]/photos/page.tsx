@@ -208,7 +208,7 @@ export default function PhotosPage() {
   const downloadQr = async () => {
     setQrBusy(true);
     try {
-      await downloadAlbumQr(weddingId, albumStyle, names, language);
+      await downloadAlbumQr(weddingId, albumStyle, names, language, weddingData?.eventType);
     } finally {
       setQrBusy(false);
     }
@@ -297,7 +297,7 @@ export default function PhotosPage() {
         )}
 
         {album?.standalone && (
-          <AlbumStyleCard style={album.style} names={names} albumHref={albumPath(weddingId, language)} disabled={album.phase === 'expired'} onChange={changeStyle} />
+          <AlbumStyleCard style={album.style} names={names} albumHref={albumPath(weddingId, language, weddingData.eventType)} disabled={album.phase === 'expired'} onChange={changeStyle} />
         )}
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -314,8 +314,8 @@ export default function PhotosPage() {
 
         {album && (
           <AlbumShareCard
-            url={albumPublicUrl(weddingId, language)}
-            openHref={albumPath(weddingId, language)}
+            url={albumPublicUrl(weddingId, language, weddingData.eventType)}
+            openHref={albumPath(weddingId, language, weddingData.eventType)}
             phase={album.phase}
             mode={album.mode}
             uploadsClosed={album.uploadsClosed}
@@ -376,7 +376,7 @@ export default function PhotosPage() {
 
           {/* En celular el QR ya está en el botón "QR" de la barra superior. */}
           <div className="hidden lg:flex lg:flex-col [&>section]:flex-1">
-            <AlbumQrCard weddingId={weddingId} templateId={albumStyle} names={names} language={language} />
+            <AlbumQrCard weddingId={weddingId} templateId={albumStyle} names={names} language={language} eventType={weddingData.eventType} />
           </div>
         </div>
 

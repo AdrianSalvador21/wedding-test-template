@@ -1,5 +1,7 @@
 // Spec 28 — mensaje prearmado de WhatsApp y link `wa.me`. Se abre el WhatsApp de la pareja con
 // el texto escrito; la pareja pulsa enviar desde su número (sin WhatsApp Business API).
+import { eventUrl } from './event-links';
+import type { EventType } from '../src/types/wedding';
 import type { FirebaseGuest, WeddingData } from '../src/types/wedding';
 import { normalizePhone } from './phone';
 import { resolveHasEnglish } from './wedding-language';
@@ -28,14 +30,20 @@ const TEMPLATES: Record<'es' | 'en', Record<WhatsAppMessageKind, string>> = {
 };
 
 // Mismo link que copia `handleCopyLink` en la Lista de invitados.
-export function buildGuestInvitationUrl(origin: string, weddingId: string, guest: Pick<FirebaseGuest, 'guestId' | 'language'>): string {
-  return `${origin}/${guest.language || 'es'}/wedding/${weddingId}?guest=${guest.guestId}`;
+// Spec 35 — la ruta depende del tipo de evento (`/wedding/`, `/xv/`…); sin tipo = boda, igual que antes.
+export function buildGuestInvitationUrl(
+  origin: string,
+  weddingId: string,
+  guest: Pick<FirebaseGuest, 'guestId' | 'language'>,
+  eventType?: EventType
+): string {
+  return eventUrl(origin, { eventType, id: weddingId, locale: guest.language || 'es', prefix: 'always', guestId: guest.guestId });
 }
 
 // Spec 30 — link personal del álbum (`/fotos?guest=`), siempre con el dominio de producción.
 // En español va sin prefijo de idioma (/es/... redirige ahí).
-export function buildGuestAlbumUrl(weddingId: string, guest: Pick<FirebaseGuest, 'guestId' | 'language'>): string {
-  return `${SITE.url}${guest.language === 'en' ? '/en' : ''}/wedding/${encodeURIComponent(weddingId)}/fotos?guest=${guest.guestId}`;
+export function buildGuestAlbumUrl(weddingId: string, guest: Pick<FirebaseGuest, 'guestId' | 'language'>, eventType?: EventType): string {
+  return eventUrl(SITE.url, { eventType, id: weddingId, locale: guest.language, prefix: 'as-needed', sub: 'fotos', guestId: guest.guestId });
 }
 
 // "14 de marzo de 2027" / "March 14, 2027". Vacío si la boda no tiene fecha válida.
