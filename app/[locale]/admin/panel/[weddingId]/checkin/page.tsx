@@ -1,5 +1,6 @@
 'use client';
 
+import { getEventProfile, getEventType } from '../../../../../../lib/event-types';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -199,7 +200,12 @@ export default function CheckInPanelPage() {
   const eventDayOn = weddingData?.eventDay?.enabled === true;
   const isFree = weddingData?.tier === 'free';
   const ago = updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : null;
-  const waText = link ? `Hola, este es el link para el check-in de la boda de ${snapshot?.wedding.bride || ''} y ${snapshot?.wedding.groom || ''}. Ábrelo en Safari o Chrome: ${link}` : '';
+  // Spec 36 — boda: el mismo texto de siempre; otros tipos: "…check-in de los XV años de Sofía".
+  const waText = link
+    ? getEventType(snapshot?.wedding) === 'wedding'
+      ? `Hola, este es el link para el check-in de la boda de ${snapshot?.wedding.bride || ''} y ${snapshot?.wedding.groom || ''}. Ábrelo en Safari o Chrome: ${link}`
+      : `Hola, este es el link para el check-in de ${getEventProfile(getEventType(snapshot?.wedding)).staffLabels.the} de ${snapshot?.wedding.title || ''}. Ábrelo en Safari o Chrome: ${link}`
+    : '';
 
   if (!data && !error) {
     return (

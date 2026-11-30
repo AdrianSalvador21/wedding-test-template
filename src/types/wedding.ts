@@ -379,7 +379,8 @@ export interface CheckInSnapshotGuest {
 // Foto de la boda para la hostess: solo lo necesario para recibir gente (sin teléfonos, correos,
 // mensajes ni dietas).
 export interface CheckInSnapshot {
-  wedding: { id: string; bride: string; groom: string; date: string | null; tier: 'free' | 'template' };
+  // Spec 36 — `eventType` y `title` ("Karen & Juan" / "Sofía") para los textos del personal.
+  wedding: { id: string; bride: string; groom: string; date: string | null; tier: 'free' | 'template'; eventType: EventType; title: string };
   tables: Pick<FirebaseTable, 'id' | 'name' | 'capacity' | 'shape' | 'posX' | 'posY'>[];
   fixtures: Pick<FirebaseVenueFixture, 'id' | 'type' | 'label' | 'posX' | 'posY' | 'width' | 'height'>[];
   guests: CheckInSnapshotGuest[];

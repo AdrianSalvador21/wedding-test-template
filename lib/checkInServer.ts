@@ -15,6 +15,8 @@ import type {
 } from '../src/types/wedding';
 import { checkInDocId, checkInKey, guestUrlId, isCheckInEnded, personLabel, walkInDocId } from './checkIn';
 import type { AlbumWeddingLike } from './album';
+import { getEventType } from './event-types';
+import { getEventIdentity } from './event-identity';
 
 type Db = FirebaseFirestore.Firestore;
 
@@ -24,6 +26,8 @@ const ACTIVITY = 'checkInActivity';
 
 export type CheckInWedding = AlbumWeddingLike & {
   couple?: { bride?: { name?: string }; groom?: { name?: string } };
+  eventType?: string; // Spec 36
+  honorees?: { name?: string }[]; // Spec 36
   defaultLanguage?: string;
   checkIn?: { enabled?: boolean; enabledAt?: string };
 };
@@ -160,6 +164,9 @@ export async function buildSnapshot(db: Db, weddingId: string, wedding: CheckInW
       groom: wedding.couple?.groom?.name || '',
       date: typeof wedding.event?.date === 'string' ? wedding.event.date : null,
       tier: (wedding.tier === 'free' ? 'free' : 'template') as 'free' | 'template',
+      // Spec 36 — para los textos del personal ("Check-in de Sofía", "estos XV años").
+      eventType: getEventType(wedding),
+      title: getEventIdentity(wedding as Parameters<typeof getEventIdentity>[0]).title,
     },
     tables: tables.map((t) => ({ id: t.id, name: t.name, capacity: t.capacity, shape: t.shape, posX: t.posX, posY: t.posY })),
     fixtures: fixtures.map((f) => ({ id: f.id, type: f.type, label: f.label, posX: f.posX, posY: f.posY, width: f.width, height: f.height })),

@@ -16,4 +16,5 @@ export const weddingProfile: EventTypeProfile = {
   sponsorRoles: ['Velación', 'Lazo', 'Arras', 'Anillos', 'Biblia y rosario', 'Cojines', 'Ramo'],
   routeSegment: 'wedding',
   metaTitle: { es: 'Boda de {names}', en: "{names}'s Wedding" },
+  staffLabels: { the: 'la boda', this: 'esta boda', other: 'otra boda' },
 };

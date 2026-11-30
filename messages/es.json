@@ -629,5 +629,67 @@
     "close": "Cerrar",
     "onePerson": "1 persona",
     "entryQrAria": "QR de entrada de {name}"
+  },
+  "events": {
+    "xv": {
+      "hero": {
+        "subtitle": "Mis XV años",
+        "ourWedding": "MIS XV AÑOS"
+      },
+      "invitationOverlay": {
+        "ourWedding": "Mis XV años"
+      },
+      "about": {
+        "title": "Unas palabras mías"
+      },
+      "parents": {
+        "title": "Mis padres"
+      },
+      "rsvp": {
+        "form": {
+          "messageForCouple": "Mensaje para la quinceañera",
+          "guestCountDisclaimer": "¿Necesitas más lugares? Escríbeme o déjame un mensaje."
+        }
+      },
+      "dressCode": {
+        "additionalInfo": {
+          "occasion": {
+            "description": "Celebración formal de XV años"
+          }
+        }
+      },
+      "template02": {
+        "hero": {
+          "weWed": "Mis XV años"
+        },
+        "about": {
+          "title": "Unas palabras mías"
+        },
+        "rsvp": {
+          "message": "Mensaje para la quinceañera"
+        },
+        "countdown": {
+          "passedText": "Gracias por ser parte de esta noche."
+        }
+      },
+      "saveTheDate": {
+        "calendar": {
+          "title": "XV años de {names}",
+          "filename": "xv-{names}"
+        }
+      },
+      "eventDay": {
+        "weddingOf": "XV años de {couple}"
+      },
+      "album": {
+        "eyebrow": "Álbum de mis XV años",
+        "noDate": "La fecha de los XV años aún no está definida.",
+        "beforeTitle": "El álbum se abre el día de mis XV años",
+        "albumFull": "El álbum ya está lleno. ¡Gracias por compartir tus fotos!",
+        "privacy": "Al subir fotos, la quinceañera y su familia podrán verlas y descargarlas.",
+        "closedMessage": "Estos son los momentos de mis XV años, vistos a través de tus ojos. Gracias por compartirlos: los guardaré siempre.",
+        "unavailableHint": "Si crees que es un error, pregúntale a la familia de la quinceañera."
+      }
+    }
   }
 }

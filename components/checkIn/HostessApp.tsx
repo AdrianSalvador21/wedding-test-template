@@ -1,5 +1,6 @@
 'use client';
 
+import { getEventProfile, getEventType } from '../../lib/event-types';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, Clock, Info, Link2, Loader2, ScanLine, Search, TriangleAlert, Undo2, UserPlus, WifiOff, Check, Users } from 'lucide-react';
 import type { CheckInOp, CheckInSnapshot, CheckInSnapshotGuest } from '../../src/types/wedding';
@@ -12,6 +13,15 @@ import MoveTableSheet from './MoveTableSheet';
 import WalkInSheet from './WalkInSheet';
 import QrScannerSheet from './QrScannerSheet';
 import { BTN_PRIMARY, BTN_SECONDARY, Badge, CARD, Overlay, StatusCircle, guestBadges, seatsSummary, tableNamesOf, time } from './ui';
+
+// Spec 36 — textos del personal según el tipo de evento. Una foto guardada antes de este spec no trae
+// `eventType` ni `title`: se resuelve como boda y con "Novia & Novio", igual que antes.
+function staffText(view: CheckInSnapshot | null) {
+  const labels = getEventProfile(getEventType(view?.wedding)).staffLabels;
+  const w = view?.wedding;
+  const title = w ? w.title ?? [w.bride, w.groom].filter(Boolean).join(' & ') : '';
+  return { ...labels, title };
+}
 
 // Spec 33 — modo hostess (`/check-in/[código]`). Tablet horizontal: lista a la izquierda y ficha o
 // escáner a la derecha. Celular y tablet vertical: lista a pantalla completa; la ficha y el escáner
@@ -133,10 +143,11 @@ function StateCard({ icon, title, text, children }: { icon: ReactNode; title: st
 }
 
 function AccessScreen({ error, view, queue }: { error: AccessError; view: CheckInSnapshot | null; queue: CheckInOp[] }) {
+  const staff = staffText(view);
   const copy = {
-    invalid: { icon: <Link2 className="h-7 w-7 text-[#71717A]" />, title: 'Este link ya no funciona', text: 'Pide el link nuevo a quien organiza la boda.' },
-    disabled: { icon: <Info className="h-7 w-7 text-[#71717A]" />, title: 'El check-in de esta boda está desactivado', text: 'Cuando lo activen, este mismo link volverá a funcionar.' },
-    ended: { icon: <Clock className="h-7 w-7 text-[#71717A]" />, title: 'El check-in de esta boda ya terminó', text: 'Los resultados quedaron guardados en el panel de la boda.' },
+    invalid: { icon: <Link2 className="h-7 w-7 text-[#71717A]" />, title: 'Este link ya no funciona', text: `Pide el link nuevo a quien organiza ${staff.the}.` },
+    disabled: { icon: <Info className="h-7 w-7 text-[#71717A]" />, title: `El check-in de ${staff.this} está desactivado`, text: 'Cuando lo activen, este mismo link volverá a funcionar.' },
+    ended: { icon: <Clock className="h-7 w-7 text-[#71717A]" />, title: `El check-in de ${staff.this} ya terminó`, text: `Los resultados quedaron guardados en el panel de ${staff.the}.` },
   }[error || 'invalid'];
   const names = view && queue.length ? opsAffectedNames(view, queue) : [];
   return (
@@ -177,7 +188,7 @@ function NameScreen({ view, initial, onDone }: { view: CheckInSnapshot; initial:
         <div className="flex flex-col gap-2">
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#AE5730]">Modo hostess</span>
           <h1 className="m-0 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[#0A0A0A]">
-            Check-in de {view.wedding.bride} &amp; {view.wedding.groom}
+            Check-in de {staffText(view).title}
           </h1>
           {date && <p className="m-0 text-[15px] capitalize text-[#3F3F46]">{date}</p>}
         </div>
@@ -329,6 +340,7 @@ function HostessMain({ sync, view, name, onChangeName }: { sync: ReturnType<type
     <ScanResultCard
       result={scanResult}
       names={names}
+      staff={staffText(view)}
       onUndo={(g) => {
         undo(g, 0);
         setScanResult(null);
@@ -382,7 +394,7 @@ function HostessMain({ sync, view, name, onChangeName }: { sync: ReturnType<type
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">Check-in</span>
         <span className="truncate text-base font-semibold text-[#0A0A0A] md:text-[17px]">
-          {view.wedding.bride} &amp; {view.wedding.groom}
+          {staffText(view).title}
         </span>
       </div>
       <div className="order-3 flex w-full items-center gap-3.5 md:order-none md:w-auto md:max-w-[520px] md:flex-1">
@@ -555,12 +567,14 @@ function HostessMain({ sync, view, name, onChangeName }: { sync: ReturnType<type
 function ScanResultCard({
   result,
   names,
+  staff,
   onUndo,
   onOpen,
   onDismiss,
 }: {
   result: ScanResult;
   names: Map<string, string>;
+  staff: ReturnType<typeof staffText>; // Spec 36
   onUndo: (g: CheckInSnapshotGuest) => void;
   onOpen: (g: CheckInSnapshotGuest) => void;
   onDismiss: () => void;
@@ -619,8 +633,8 @@ function ScanResultCard({
     <section role="alert" className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-3 text-sm font-semibold text-[#78350F]">
       <TriangleAlert className="h-[18px] w-[18px] flex-shrink-0 text-[#B45309]" />
       <span className="flex flex-col gap-0.5">
-        {result.kind === 'other_wedding' ? 'Este QR es de otra boda' : 'No encontramos esta invitación'}
-        <span className="text-[13px] font-medium">{result.kind === 'other_wedding' ? 'Pide al invitado el pase de esta boda o búscalo por nombre.' : 'Búscala por nombre en la lista.'}</span>
+        {result.kind === 'other_wedding' ? `Este QR es de ${staff.other}` : 'No encontramos esta invitación'}
+        <span className="text-[13px] font-medium">{result.kind === 'other_wedding' ? `Pide al invitado el pase de ${staff.this} o búscalo por nombre.` : 'Búscala por nombre en la lista.'}</span>
       </span>
     </section>
   );

@@ -1,5 +1,17 @@
 import type { WeddingData } from '../src/types/wedding';
 import { getTranslation, type Language } from './translations';
+import { getEventType } from './event-types';
+import { getEventIdentity } from './event-identity';
+
+// Spec 36 — valores para el título y el nombre del archivo: `{bride}`/`{groom}` (textos de boda,
+// sin cambios) y `{names}` (textos de los demás tipos: "Sofía").
+function nameVars(wedding: WeddingData): Record<string, string> {
+  return {
+    bride: wedding.couple?.bride?.name ?? '',
+    groom: wedding.couple?.groom?.name ?? '',
+    names: getEventIdentity(wedding).title,
+  };
+}
 
 // "Agregar al calendario" (spec 25; compartido por el save the date, spec 27). Solo lee datos que ya existen: el instante
 // es el mismo que usa la cuenta regresiva (`new Date(event.date)`), con duración fija de 6 h
@@ -45,10 +57,7 @@ export function getWeddingCalendarLocation(wedding: WeddingData, locale: Languag
 export function buildWeddingIcs(wedding: WeddingData, locale: Language): string {
   const start = new Date(wedding.event.date);
   const end = new Date(start.getTime() + EVENT_DURATION_HOURS * 60 * 60 * 1000);
-  const title = fill(getTranslation('saveTheDate.calendar.title', locale), {
-    bride: wedding.couple.bride.name,
-    groom: wedding.couple.groom.name,
-  });
+  const title = fill(getTranslation('saveTheDate.calendar.title', locale, getEventType(wedding)), nameVars(wedding));
   const location = getWeddingCalendarLocation(wedding, locale);
 
   const lines = [
@@ -76,15 +85,12 @@ export function buildWeddingIcs(wedding: WeddingData, locale: Language): string 
 export function buildGoogleCalendarUrl(wedding: WeddingData, locale: Language, invitationUrl: string): string {
   const start = new Date(wedding.event.date);
   const end = new Date(start.getTime() + EVENT_DURATION_HOURS * 60 * 60 * 1000);
-  const title = fill(getTranslation('saveTheDate.calendar.title', locale), {
-    bride: wedding.couple.bride.name,
-    groom: wedding.couple.groom.name,
-  });
+  const title = fill(getTranslation('saveTheDate.calendar.title', locale, getEventType(wedding)), nameVars(wedding));
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
     dates: `${toIcsUtc(start)}/${toIcsUtc(end)}`,
-    details: fill(getTranslation('saveTheDate.calendar.details', locale), { url: invitationUrl }),
+    details: fill(getTranslation('saveTheDate.calendar.details', locale, getEventType(wedding)), { url: invitationUrl }),
   });
   const location = getWeddingCalendarLocation(wedding, locale);
   if (location) params.set('location', location);
@@ -92,17 +98,15 @@ export function buildGoogleCalendarUrl(wedding: WeddingData, locale: Language, i
 }
 
 export function getWeddingIcsFilename(wedding: WeddingData, locale: Language): string {
-  const base = fill(getTranslation('saveTheDate.calendar.filename', locale), {
-    bride: wedding.couple.bride.name,
-    groom: wedding.couple.groom.name,
-  });
+  const base = fill(getTranslation('saveTheDate.calendar.filename', locale, getEventType(wedding)), nameVars(wedding));
   const slug = base
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return `${slug || 'boda'}.ics`;
+  // Spec 36 — sin nombres, un respaldo neutro para cualquier tipo de evento.
+  return `${slug || 'invitacion'}.ics`;
 }
 
 export function downloadIcs(filename: string, ics: string): void {

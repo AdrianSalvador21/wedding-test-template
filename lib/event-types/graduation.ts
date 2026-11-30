@@ -14,4 +14,5 @@ export const graduationProfile: EventTypeProfile = {
   sponsorRoles: ['Padrinos de generación'],
   routeSegment: 'graduation',
   metaTitle: { es: 'Graduación de {names}', en: "{names}'s Graduation" },
+  staffLabels: { the: 'el evento', this: 'este evento', other: 'otro evento' },
 };

@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion, type TargetAndTransition } from 'framer-motion';
 import type { EventDayConfig, FirebaseGuest, WeddingData } from '../../src/types/wedding';
 import { useTranslations } from '../../lib/translations';
+import { getEventIdentity } from '../../lib/event-identity';
 import { albumPhase, ALBUM_TIME_ZONE } from '../../lib/album';
 import { albumHref } from '../album/AlbumFab';
 import { SITE } from '../../lib/site';
@@ -314,7 +315,7 @@ export default function EventDayPass({ wedding, guest, guestUrlId, entryQrUrl = 
             <div className="flex flex-col gap-2.5 lg:gap-3">
               <motion.h1 {...mask(0.25)} className="m-0 break-words text-[58px] font-normal leading-[0.92] tracking-[-0.045em] lg:text-[84px] lg:leading-[0.9]" style={{ fontFamily: bricolage }}>{greeting}</motion.h1>
               <motion.p {...up(3)} className="m-0 text-sm lg:text-base" style={{ color: C.graphite }}>
-                {fill(t('weddingOf'), { couple: `${bride} & ${groom}` })}{shortDate ? ` · ${shortDate}` : ''}
+                {fill(t('weddingOf'), { couple: getEventIdentity(wedding).title })}{shortDate ? ` · ${shortDate}` : ''}
               </motion.p>
             </div>
             {showTable && (

@@ -18,6 +18,8 @@ export interface EventTypeProfile {
   // `{names}` se reemplaza por el título de `getEventIdentity` ("Karen & Juan", "Sofía").
   routeSegment: EventRouteSegment;
   metaTitle: { es: string; en: string };
+  // Spec 36 — artículos para las pantallas del personal (modo hostess, lista impresa), solo español.
+  staffLabels: { the: string; this: string; other: string };
 }
 
 export type EventRouteSegment = 'wedding' | 'xv' | 'baptism' | 'baby-shower' | 'graduation';

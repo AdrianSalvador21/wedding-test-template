@@ -4,6 +4,7 @@
 import GuestAlbum from '../../../../components/album/GuestAlbum';
 import type { EventRouteSegment } from '../../../../lib/event-types';
 import { getEventSummary } from '../../../../lib/event-server';
+import { EventTypeProvider } from '../../../../lib/translations';
 import { eventMetadataFor, redirectIfWrongSegment, renderWeddingPage, type WeddingPageProps } from './wedding-page';
 
 type AlbumProps = {
@@ -37,9 +38,15 @@ export function albumRoute(segment: EventRouteSegment) {
   return {
     generateMetadata: eventMetadataFor('fotos', segment),
     Page: async function EventAlbumPage({ params, searchParams }: AlbumProps) {
-      redirectIfWrongSegment(await getEventSummary(params.id, params.locale), segment, params, searchParams, 'fotos');
+      const summary = await getEventSummary(params.id, params.locale);
+      redirectIfWrongSegment(summary, segment, params, searchParams, 'fotos');
       const guest = typeof searchParams.guest === 'string' && searchParams.guest.trim() ? searchParams.guest.trim() : null;
-      return <GuestAlbum weddingId={params.id} locale={params.locale === 'en' ? 'en' : 'es'} guestId={guest} />;
+      // Spec 36 — los textos del álbum ("Álbum de mis XV años"…) toman el tipo del evento.
+      return (
+        <EventTypeProvider eventType={summary.eventType}>
+          <GuestAlbum weddingId={params.id} locale={params.locale === 'en' ? 'en' : 'es'} guestId={guest} />
+        </EventTypeProvider>
+      );
     },
   };
 }

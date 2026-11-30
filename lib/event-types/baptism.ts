@@ -14,4 +14,5 @@ export const baptismProfile: EventTypeProfile = {
   sponsorRoles: ['Padrinos de bautizo'],
   routeSegment: 'baptism',
   metaTitle: { es: 'Bautizo de {names}', en: "{names}'s Baptism" },
+  staffLabels: { the: 'el evento', this: 'este evento', other: 'otro evento' },
 };

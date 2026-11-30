@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { useWedding } from '../src/store/hooks';
-import { useTranslations } from '../lib/translations';
+import { EventTypeProvider, useTranslations } from '../lib/translations';
 import { ThemeProvider } from '../lib/theme-context';
 import { createWeddingTheme } from '../lib/theme-utils';
 import { guestService } from '../services/guestService';
@@ -18,6 +18,7 @@ import SaveTheDate from './SaveTheDate';
 import InvitationLoading from './InvitationLoading';
 import SaveTheDatePreviewBar from './SaveTheDatePreviewBar';
 import { eventPath } from '../lib/event-links';
+import { getEventIdentity } from '../lib/event-identity';
 import { useCanPreviewFull } from '../hooks/useCanPreviewFull';
 import InvitationOverlay from './InvitationOverlay';
 import MusicPlayer from './MusicPlayer';
@@ -245,16 +246,19 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   // Spec 16 — una boda 'free' nunca tiene plantilla que renderizar: sin este corte, caía en
   // Template01 vacío (currentWedding.template?.id || 'template-01') sin ningún aviso.
   if ((currentWedding.tier ?? 'template') === 'free') {
-    const bride = currentWedding.couple?.bride?.name;
-    const groom = currentWedding.couple?.groom?.name;
-    const coupleNames = bride && groom ? `${bride} y ${groom}` : undefined;
+    // Spec 36 — el nombre sale de la identidad ("Karen & Juan", "Sofía").
+    const coupleNames = getEventIdentity(currentWedding).title || undefined;
     return <InvitationNotActivated coupleNames={coupleNames} weddingId={currentWedding.id} />;
   }
 
   // Spec 27 — modo "Aparta la fecha": el mismo link (con o sin ?guest=) muestra solo el save the
   // date, sin overlay de bienvenida, overlay de demo ni música.
   if (showsSaveTheDate) {
-    return <SaveTheDate wedding={currentWedding} guestName={guestInfo?.name || demoGuestName || null} />;
+    return (
+      <EventTypeProvider eventType={currentWedding.eventType}>
+        <SaveTheDate wedding={currentWedding} guestName={guestInfo?.name || demoGuestName || null} />
+      </EventTypeProvider>
+    );
   }
 
   // Crear tema basado en los datos del servicio
@@ -265,8 +269,9 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
 
   const templateId = currentWedding.template?.id || 'template-01';
 
-  // Renderizar la invitación completa
+  // Renderizar la invitación completa. Spec 36 — el tipo de evento llega a todos los textos.
   return (
+    <EventTypeProvider eventType={currentWedding.eventType}>
     <ThemeProvider weddingTheme={weddingTheme}>
       <MusicControlProvider>
       <EventDayContext.Provider value={reopenValue}>
@@ -379,5 +384,6 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
         </div>
       </footer>
     </ThemeProvider>
+    </EventTypeProvider>
   );
 }
