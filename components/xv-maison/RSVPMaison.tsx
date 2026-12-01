@@ -1,134 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { guestService } from '../../services/guestService';
-import { isDemoId } from '../../lib/analytics/demos';
-import { track } from '../../lib/analytics/client';
-import { startTrace } from '../../lib/analytics/perf';
-import type { FirebaseGuest } from '../../src/types/wedding';
+import { useXvRsvp } from '../../hooks/useXvRsvp';
 import { XvReveal } from '../xv/Reveal';
 import { fill } from './copy';
 import { Arrow } from './sections';
 import { dayMonth, eventDate, fullDate, honoreeName, maisonCopy, useMaison } from './useMaison';
 
-// Spec 37 — confirmación de Maison. El guardado es el mismo de RSVPV2 (guestService.updateGuest con
-// rsvpStatus + rsvpConfirmation, y modo demo sin escritura en las demos oficiales), más la canción.
-// Se duplica la lógica en vez de extraerla de RSVPV2 para no tocar las bodas.
-
-type Attend = 'yes' | 'no';
+// Spec 37 — confirmación de Maison. Spec 38 — la lógica (cargar al invitado, modo demo, guardar con
+// canción) vive en useXvRsvp, compartida por los templates de XV; aquí solo se pinta el formulario.
+// Las bodas siguen con RSVPV2.
 
 export default function RSVPMaison() {
   const { wedding, lang } = useMaison();
   const c = maisonCopy(lang);
-  const searchParams = useSearchParams();
-  const guestId = searchParams.get('guest');
-  const weddingId = wedding.id;
-  const isDemoMode = !guestId && isDemoId(weddingId);
   const name = honoreeName(wedding);
-
-  const [guest, setGuest] = useState<FirebaseGuest | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [attend, setAttend] = useState<Attend>('yes');
-  const [people, setPeople] = useState(1);
-  const [diet, setDiet] = useState('');
-  const [song, setSong] = useState('');
-  const [note, setNote] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ attending: boolean; count: number; demo: boolean } | null>(null);
-
-  const askSong = wedding.xv?.songRequest !== false;
-  const showCount = !!wedding.selectedGuestTickets && wedding.showGuestsInput !== false;
-  const maxSeats = Math.max(1, guest?.guestCount ?? wedding.rsvp?.maxGuests ?? 1);
-  const deadline = wedding.event?.rsvpDeadline ? new Date(wedding.event.rsvpDeadline) : null;
   const date = eventDate(wedding);
-
-  useEffect(() => {
-    let alive = true;
-    if (isDemoMode) {
-      setPeople(Math.max(1, wedding.rsvp?.maxGuests ?? 1));
-      setLoading(false);
-      return;
-    }
-    if (!guestId) {
-      setLoading(false);
-      return;
-    }
-    (async () => {
-      try {
-        const g = await guestService.getGuestByGuestId(guestId, weddingId);
-        if (!alive) return;
-        if (g) {
-          setGuest(g);
-          setPeople(Math.max(1, g.guestCount));
-          const r = g.rsvpConfirmation;
-          if (r) {
-            setAttend(r.attending ? 'yes' : 'no');
-            if (r.guestCount) setPeople(r.guestCount);
-            setDiet(r.dietaryRestrictions || '');
-            setSong(r.song || '');
-            setNote(r.message || '');
-            setDone({ attending: r.attending, count: r.guestCount ?? g.guestCount, demo: false });
-          }
-        }
-      } catch (err) {
-        console.error('Error verificando RSVP existente:', err);
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [isDemoMode, guestId, weddingId, wedding.rsvp?.maxGuests]);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const attending = attend === 'yes';
-    const count = showCount ? people : guest?.guestCount ?? 1;
-    if (isDemoMode) {
-      setSubmitting(true);
-      setError(null);
-      await new Promise((r) => setTimeout(r, 500));
-      track('rsvp_submitted', { attending: attending ? 'yes' : 'no', guest_count: count });
-      setDone({ attending, count, demo: true });
-      setSubmitting(false);
-      return;
-    }
-    if (!guestId || !guest) {
-      setError(c.rsvp.noGuest);
-      return;
-    }
-    setSubmitting(true);
-    setError(null);
-    const trace = startTrace('rsvp_submit');
-    try {
-      const rsvpConfirmation: NonNullable<FirebaseGuest['rsvpConfirmation']> = {
-        attending,
-        submittedAt: new Date().toISOString(),
-      };
-      if (attending && showCount) rsvpConfirmation.guestCount = people;
-      if (note.trim()) rsvpConfirmation.message = note.trim();
-      if (attending && diet.trim()) rsvpConfirmation.dietaryRestrictions = diet.trim();
-      if (attending && askSong && song.trim()) rsvpConfirmation.song = song.trim();
-      await guestService.updateGuest(guest.id, { rsvpStatus: attending ? 'confirmed' : 'declined', rsvpConfirmation });
-      trace.stop('ok', { template_id: 'xv-maison' });
-      track('rsvp_submitted', { attending: attending ? 'yes' : 'no', guest_count: count });
-      setDone({ attending, count, demo: false });
-    } catch (err) {
-      trace.stop('error', { template_id: 'xv-maison' });
-      console.error('❌ Error guardando RSVP:', err);
-      setError(c.rsvp.error);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const {
+    guest,
+    loading,
+    isDemoMode,
+    canAnswer,
+    attend,
+    setAttend,
+    people,
+    setPeople,
+    diet,
+    setDiet,
+    song,
+    setSong,
+    note,
+    setNote,
+    submitting,
+    error,
+    done,
+    setDone,
+    submit,
+    askSong,
+    showCount,
+    maxSeats,
+    deadline,
+  } = useXvRsvp(wedding, 'xv-maison', { noGuest: c.rsvp.noGuest, error: c.rsvp.error });
 
   const seatsLabel = (n: number) => (n === 1 ? c.rsvp.seat : fill(c.rsvp.seats, { n }));
   const placesLabel = (n: number) => (n === 1 ? c.rsvp.onePlace : fill(c.rsvp.places, { n }));
   const passName = guest?.name || (isDemoMode ? c.welcome.demoGuest : '');
-  const canAnswer = isDemoMode || !!guest;
 
   return (
     <section className="rsvp" id="confirmar" aria-labelledby="rsvp-title">

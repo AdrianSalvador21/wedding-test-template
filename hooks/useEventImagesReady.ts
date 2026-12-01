@@ -8,7 +8,7 @@ import { fetchEventImages, type EventImageSlot, type EventImages } from './useEv
 // `eventId` vacío no espera nada. Si una foto falla o tarda más de `timeoutMs`, se sigue sin ella.
 const decoded = new Set<string>();
 
-function preload(src: string): Promise<void> {
+export function preloadImage(src: string): Promise<void> {
   if (decoded.has(src)) return Promise.resolve();
   return new Promise((resolve) => {
     const img = new Image();
@@ -43,7 +43,7 @@ export function useEventImagesReady(
       .then((images) => {
         const wide = window.matchMedia('(min-width: 900px)').matches;
         const urls = pick(images, wide).filter((u): u is string => !!u);
-        return Promise.all(urls.map(preload));
+        return Promise.all(urls.map(preloadImage));
       })
       .then(markReady);
     return () => {

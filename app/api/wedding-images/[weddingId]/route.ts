@@ -16,6 +16,9 @@ const SLOT_FILES = {
   welcome: 'welcome',
   pass: 'pass',
   card: 'card',
+  // Spec 38 — bandas a sangre entre secciones (Romance)
+  band: 'band',
+  note: 'note',
 } as const;
 const SLOT_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 

@@ -11,7 +11,8 @@ import { SITE } from '../lib/site';
 import { isDemoId } from '../lib/analytics/demos';
 import { imageSourceId } from '../lib/save-the-date-demos';
 import InvitationLoading from './InvitationLoading';
-import SaveTheDateMaison from './xv-maison/screens/SaveTheDateMaison';
+import { isXvTemplate } from '../lib/xv/templates';
+import { XvSaveTheDateScreen } from './xv/screens';
 
 // Spec 27 — pantalla "Aparta la fecha". Un solo componente con 4 estilos (uno por template); el
 // diseño de referencia es el canvas https://claude.ai/artifact/LiEhf11s8WD9GUVYbMsM2M. Solo muestra
@@ -327,7 +328,8 @@ function CalendarPicker({
 
 // Spec 37 — los templates de XV tienen su propia pantalla; las bodas siguen con la de siempre.
 export default function SaveTheDate(props: SaveTheDateProps) {
-  if (props.wedding.template?.id === 'xv-maison') return <SaveTheDateMaison wedding={props.wedding} guestName={props.guestName ?? null} />;
+  const xvId = props.wedding.template?.id;
+  if (isXvTemplate(xvId)) return <XvSaveTheDateScreen templateId={xvId} wedding={props.wedding} guestName={props.guestName ?? null} />;
   return <SaveTheDateWedding {...props} />;
 }
 

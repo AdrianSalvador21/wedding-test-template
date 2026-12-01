@@ -98,7 +98,7 @@
 
 /* La clase .grid del prototipo choca con la utilidad .grid de Tailwind (display: grid), que anula las
    columnas. Dentro de Maison la cuadrícula de fotos es un bloque de columnas, como en el diseño. */
-.xvm-scr .grid { display: block; }
+.xvm-scr .album-body .grid { display: block; }
 .xvm-scr .dpass .table { display: block; }
 
 /* Aparta la fecha: hora y lugar nunca se parten a media palabra; si no caben, el lugar baja completo. */

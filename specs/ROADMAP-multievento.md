@@ -33,7 +33,7 @@ Que invyta.me deje de ser solo para bodas y venda invitaciones premium para XV a
    - itinerario sugerido, contexto para la IA, paletas permitidas, paquete de precios y landing.
 4. **Identidad genérica con adaptador.** Se agrega `honorees[]` (protagonistas), `hosts[]` (papás o anfitriones, con contacto y redes) y `sponsors[]` (padrinos o corte, con rol). Un helper `getEventIdentity(data)` devuelve nombres, título ("XV años de Sofía", "Karen & Juan"), monograma y contactos. Para las bodas se calcula desde `couple`, sin migrar nada. **Todo el render pasa por el helper**, nunca lee `couple.bride` directo.
 5. **Textos por tipo de evento con respaldo.** `t('hero.subtitle')` busca primero `events.xv.hero.subtitle` y, si no existe, usa el texto base. Los placeholders `{bride}` / `{groom}` se cambian por `{names}` / `{title}`.
-6. **Seguridad antes de escalar.** Las reglas de Firestore siguen con `allow write: if true` en `weddings`, `guests`, `tables`, `rsvp` y otras colecciones (spec 09 pendiente). Más eventos y más tráfico pagado vuelven esto urgente: **el spec 09 debe cerrarse antes del lanzamiento público de XV (spec 42).**
+6. **Seguridad antes de escalar.** Las reglas de Firestore siguen con `allow write: if true` en `weddings`, `guests`, `tables`, `rsvp` y otras colecciones (spec 09 pendiente). Más eventos y más tráfico pagado vuelven esto urgente: **el spec 09 debe cerrarse antes del lanzamiento público de XV (spec 43).**
 
 ## Mapa de specs
 
@@ -43,22 +43,23 @@ Fase A · Cimientos (bodas sin cambio visible)
   34  Motor multievento ──┬─ 35  Links por tipo de evento          │
                           ├─ 36  Textos por tipo de evento         │
                           ├─ 37  XV Maison (37b-d: Gala, Romance, Celestial) ─┐           │
-                          ├─ 38  Panel y editor ───────┤           │
-                          └─ 39  IA multievento        │           │
+                          ├─ 38  XV Gala, Romance y Celestial ─┤     │
+                          ├─ 39  Panel y editor ───────┤           │
+                          └─ 40  IA multievento        │           │
 Fase B · Lanzamiento XV años                           │           │
-  40  Capa de evento: paletas y motivos ───────────────┤           │
-  41  XV años: diseños, campos y demo ◄────────────────┘           │
-  42  Landing paraguas + /bodas + /xv-anos ◄───────────────────────┘
-  43  Paquetes y precios por evento
-  44  Pie "Invitación por Invyta" y bucle de referidos
-  45  Aliados con código de referido
+  41  Capa de evento: paletas y motivos ───────────────┤           │
+  42  XV años: diseños, campos y demo ◄────────────────┘           │
+  43  Landing paraguas + /bodas + /xv-anos ◄───────────────────────┘
+  44  Paquetes y precios por evento
+  45  Pie "Invitación por Invyta" y bucle de referidos
+  46  Aliados con código de referido
 Fase C · Más eventos
-  46  Bautizo          47  Graduación individual       48  Baby shower
+  47  Bautizo          48  Graduación individual       49  Baby shower
 Fase D · Escala
-  49  Estilo madre Deco   50  Graduación de generación   51  Captura guiada
+  50  Estilo madre Deco   51  Graduación de generación   52  Captura guiada
 ```
 
-**Orden sugerido de implementación:** 34 → 35 → 36 → 37 → 38 → 39 → 40 → 41 → (09) → 42 → 43 → 44 → 45 → 46 → 47 → 48 → 49 → 50 → 51. Los specs 39, 44 y 45 son chicos y pueden adelantarse si conviene.
+**Orden sugerido de implementación:** 34 → 35 → 36 → 37 → 38 → 39 → 40 → 41 → 42 → (09) → 43 → 44 → 45 → 46 → 47 → 48 → 49 → 50 → 51 → 52. Los specs 40, 45 y 46 son chicos y pueden adelantarse si conviene.
 
 **Tamaño:** S = 1-2 días, M = 3-5 días, L = 1-2 semanas, XL = más de 2 semanas.
 
@@ -129,25 +130,25 @@ Al terminar la Fase A el motor ya acepta un XV, aunque todavía no haya diseño 
   - textos de `fotos/page.tsx` ("Álbum de la boda");
   - `InvitationNotActivated` y `WeddingNotFound`.
 
-**No incluye:** los textos del panel (spec 38) ni la landing (spec 42).
+**No incluye:** los textos del panel (spec 39) ni la landing (spec 43).
 
 ### 37 — XV Maison: base de XV, secciones y pantallas propias · L
 
 > **Cambio de enfoque del 2026-11-30 (reemplaza todo lo que sigue en esta sección).** Regla del usuario: **cada tipo de evento y cada template tiene diseño propio en todas sus pantallas**. Se reutilizan componentes y lógica, nunca el diseño. Por eso ya no se adaptan las pantallas de boda a un solo nombre.
 >
-> El 37 se divide en un spec por template de XV (decisión del usuario, 2026-11-30):
+> El 37 es Maison; Gala, Romance y Celestial van juntos en el spec 38 (decisión del usuario, 2026-11-30):
 >
 > | Spec | Template | Estado del diseño |
 > |---|---|---|
 > | **37** | **Maison**: base de XV, sus 16 secciones y sus 5 pantallas propias | Aprobado. Invitación: https://claude.ai/artifact/4gVRzLH5RQ7p14SYFMXxRT · Pantallas: https://claude.ai/artifact/4g1EY9Fnkdcvk2Uj564vnR |
-> | 37b | Gala | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/Pibc8qNL4dBZdgpUq5APhz |
-> | 37c | Romance | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/9gfWmNUgm4Rznw4NgfQhrL |
-> | 37d | Celestial | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/RWVuV3RQs3PiNC1iJTnjrd |
+> | 38 | Gala | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/Pibc8qNL4dBZdgpUq5APhz |
+> | 38 | Romance | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/9gfWmNUgm4Rznw4NgfQhrL |
+> | 38 | Celestial | Invitación aprobada · Pantallas en revisión: https://claude.ai/artifact/RWVuV3RQs3PiNC1iJTnjrd |
 >
 > Las 5 pantallas propias de cada template son: bienvenida, aparta la fecha, álbum público (antes, la noche y después), pase del día y tarjeta QR del álbum.
 >
 > **Spec 37 (Maison) incluye:**
-> - **Base de XV**, que reutilizan 37b-d:
+> - **Base de XV**, que reutiliza el spec 38:
 >   - template `xv-maison` elegido por `template.id`;
 >   - datos opcionales del XV: mensaje de la quinceañera, papás y padrinos con rol, corte de honor, itinerario, nota sobre niños y color reservado;
 >   - guardar la canción del RSVP;
@@ -155,9 +156,9 @@ Al terminar la Fase A el motor ya acepta un XV, aunque todavía no haya diseño 
 > - **Las 16 secciones** como componentes nuevos, fieles al prototipo. Por dentro reutilizan RSVP, cuenta regresiva, calendario, regalos, mapas y música.
 > - **Las 5 pantallas:** una rama `xv-maison` en `InvitationOverlay`, `SaveTheDate`, `albumThemes`/`GuestAlbum`, `EventDayPass` y `renderAlbumQrPng`. Los layouts de boda no se tocan.
 > - **Demo con datos de prueba** (`xv-maison-demo`) y fotos con recorte horizontal y vertical.
-> - **No incluye:** el editor del panel (38), la landing y los precios (42-43), ni los otros templates.
+> - **No incluye:** el editor del panel (39), la landing y los precios (43-44), ni los otros templates.
 >
-> **En paralelo:** sesiones de diseño de los templates de bautizo, graduación y baby shower (antes de sus specs 46-48), con la misma regla.
+> **En paralelo:** sesiones de diseño de los templates de bautizo, graduación y baby shower (antes de sus specs 47-49), con la misma regla.
 >
 > **Para bodas:** la sección "Familia y padrinos" y la "Política de niños" quedan como spec aparte, con diseño previo en los 4 estilos de boda.
 
@@ -179,7 +180,15 @@ Al terminar la Fase A el motor ya acepta un XV, aunque todavía no haya diseño 
 
 **Criterio de terminado:** una boda se ve pixel-idéntica. Un XV con datos de prueba se ve completo en los 4 estilos, sin huecos ni textos de boda.
 
-### 38 — Panel y editor multievento · L
+### 38 — XV Gala, Romance y Celestial · L
+
+Spec: `specs/38-xv-gala-romance-celestial.md`. Los tres templates de XV que faltan, sobre la base del spec 37, en un solo spec con un punto de control por template:
+- **Base compartida:** registro de templates de XV (`components/xv/registry.ts`), `useXvRsvp` y vistas previas `/dev/xv/{template}/pase` y `/qr`.
+- **Gala** (demo de Isabella; tarjeta QR en marfil) → revisión del usuario.
+- **Ronda de diseño de Romance** → aprobación → **Romance** (demo de Ximena) → revisión.
+- **Ronda de diseño de Celestial** → aprobación → **Celestial** (demo de Regina) → revisión.
+
+### 39 — Panel y editor multievento · L
 
 **Objetivo.** Que crear y editar un XV en el panel se sienta hecho para XV.
 
@@ -206,7 +215,7 @@ Al terminar la Fase A el motor ya acepta un XV, aunque todavía no haya diseño 
 
 **No incluye:** pasar el panel a i18n. Sigue solo en español y los textos vienen del perfil.
 
-### 39 — IA multievento · S
+### 40 — IA multievento · S
 
 **Objetivo.** Que las ayudas de IA del editor (spec 07) escriban para el evento correcto.
 
@@ -225,7 +234,7 @@ Al terminar la Fase A el motor ya acepta un XV, aunque todavía no haya diseño 
 
 Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, precio y canal de crecimiento.
 
-### 40 — Capa de evento en el sistema de diseño: paletas curadas y motivos · M
+### 41 — Capa de evento en el sistema de diseño: paletas curadas y motivos · M
 
 **Objetivo.** Que un evento cambie de paleta y de motivo dentro de cada estilo madre sin perder elegancia.
 
@@ -238,7 +247,9 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
 
 **Decisiones abiertas:** las paletas exactas se aprueban en canvas/Figma antes de codificar, igual que el rediseño del Clásico.
 
-### 41 — XV años: diseños, campos propios y demo · L
+### 42 — XV años: diseños, campos propios y demo · L
+
+> **Nota del 2026-11-30:** los cuatro templates de XV con sus pantallas y demos locales ya los cubren los specs 37 (Maison) y 38 (Gala, Romance y Celestial). Este spec queda para lo que falta: encender el perfil `xv`, las demos públicas en Firestore y la prueba de punta a punta con el editor (39).
 
 **Objetivo.** Tener el primer producto nuevo vendible.
 
@@ -286,7 +297,7 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
 
 **Incluye:**
 - **Perfil `xv` completo y `enabled: true`.**
-- **Templates de XV** `xv-maison` y `xv-gala` como componentes nuevos, a partir de los prototipos. Sus paletas son fijas: el ajuste de paleta del spec 40 aplica primero a los estilos de boda.
+- **Templates de XV** `xv-maison` y `xv-gala` como componentes nuevos, a partir de los prototipos. Sus paletas son fijas: el ajuste de paleta del spec 41 aplica primero a los estilos de boda.
 - **Campos propios del XV:**
   - corte de honor;
   - padrinos con roles típicos (velación, anillo, última muñeca, cojín…);
@@ -303,7 +314,7 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
   - crear el XV gratis → invitados → WhatsApp → RSVP;
   - mesas → día del evento → check-in → álbum.
 
-### 42 — Landing paraguas, /bodas y /xv-anos · L
+### 43 — Landing paraguas, /bodas y /xv-anos · L
 
 **Prerrequisito:** spec 09 (reglas de Firestore) cerrado.
 
@@ -335,7 +346,7 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
 
 **Decisiones abiertas:** si `/` conserva parte del contenido de bodas mientras XV no tenga tracción.
 
-### 43 — Paquetes y precios por evento · M
+### 44 — Paquetes y precios por evento · M
 
 **Objetivo.** Una sola escalera de planes (Esencial · Recepción · Lujo) con precio de referencia distinto por evento.
 
@@ -348,14 +359,14 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
   - entrega urgente en 48 h;
   - invitados adicionales;
   - cambios después de la entrega;
-  - quitar el pie de marca (spec 44).
+  - quitar el pie de marca (spec 45).
 - **Política de cobro:** anticipo + resto al entregar solo en pedidos de $1,000 o más; en Esencial se cobra completo.
 
 **Decisiones abiertas:**
 - Precios definitivos.
 - Si Esencial es lo mismo que la línea que se vende en Mercado Libre y Etsy.
 
-### 44 — Pie "Invitación por Invyta" y bucle de referidos · S
+### 45 — Pie "Invitación por Invyta" y bucle de referidos · S
 
 **Objetivo.** Que cada invitación entregada venda la siguiente (una boda de 150 invitados llega a gente que pronto tendrá un XV o un bautizo).
 
@@ -366,7 +377,7 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
 - **"¿Cómo nos conociste?"** en el onboarding, guardado en el documento y en la analítica.
 - **El pie nunca aparece** en el modo hostess ni en pantallas operativas.
 
-### 45 — Aliados con código de referido · M
+### 46 — Aliados con código de referido · M
 
 **Objetivo.** Abrir el canal de planners de XV, fotógrafos, salones y tiendas de vestidos, que ven a la familia meses antes.
 
@@ -385,9 +396,9 @@ Al terminar la Fase B se puede vender un XV completo: diseño, demo, landing, pr
 
 ## Fase C · Más eventos
 
-Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los precios (43) y la landing (42). **Lo que agrega cada uno:** perfil, paletas, campos propios, demo, landing y precios de ese evento.
+Cada uno de estos specs reusa el motor (34-40), la capa de diseño (41), los precios (44) y la landing (43). **Lo que agrega cada uno:** perfil, paletas, campos propios, demo, landing y precios de ese evento.
 
-### 46 — Bautizo (y primera comunión como variante) · M
+### 47 — Bautizo (y primera comunión como variante) · M
 
 - **Perfil:**
   - bebé o bebés como protagonistas;
@@ -401,7 +412,7 @@ Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los pre
 - **Entregables:** demo, `/bautizo` y precios (~$590 / ~$990 / ~$1,590).
 - **Decisión abierta:** si primera comunión es otro `eventType` o una variante del perfil de bautizo.
 
-### 47 — Graduación individual · M
+### 48 — Graduación individual · M
 
 - **Perfil:**
   - graduado o graduada como protagonista;
@@ -415,7 +426,7 @@ Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los pre
 - **Entregables:** demo, `/graduacion` y precios.
 - **Temporada:** lanzar antes de mayo a julio; confirmar con Google Trends.
 
-### 48 — Baby shower: revelación de sexo y mesa de regalos protagonista · L
+### 49 — Baby shower: revelación de sexo y mesa de regalos protagonista · L
 
 - **Perfil:**
   - papás como anfitriones;
@@ -434,13 +445,13 @@ Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los pre
 
 ## Fase D · Escala
 
-### 49 — Estilo madre Deco (Template 05) · L
+### 50 — Estilo madre Deco (Template 05) · L
 
 - **Uso:** el XV de fiesta y la graduación, con la tendencia Neodeco de Pinterest 2026.
 - **Estructura:** sigue la misma estructura de secciones (`sections-v5`) y entra a todos los perfiles.
 - **Diseño:** se aprueba en canvas antes de codificar.
 
-### 50 — Graduación de generación (evento padre + sub-anfitriones) · XL
+### 51 — Graduación de generación (evento padre + sub-anfitriones) · XL
 
 - **Objetivo:** venderle al comité de una generación: una plantilla común y un link por graduado, cada uno con su propia lista de invitados y sus pases.
 - **El único cambio de fondo al motor:**
@@ -448,9 +459,9 @@ Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los pre
   - aquí hace falta un evento padre (diseño, fecha y lugares compartidos) y eventos hijos (graduado, invitados, pases);
   - el check-in tiene que poder ser compartido en el auditorio.
 - **Panel del comité:** alta de graduados, avance de cada uno y cobro por graduado o por paquete.
-- **Prerrequisitos:** 47 en producción y al menos una conversación real con un comité.
+- **Prerrequisitos:** 48 en producción y al menos una conversación real con un comité.
 
-### 51 — Captura guiada para el cliente · L
+### 52 — Captura guiada para el cliente · L
 
 - **Objetivo:** pasar del servicio puro a "el cliente llena un formulario guiado y nosotros revisamos y publicamos". Se activa cuando el volumen supere unos 15-25 pedidos al mes, que es el tope estimado para un fundador solo.
 - **Formulario por tipo de evento:** sale del perfil; reemplaza `CUESTIONARIO-CLIENTE.md`.
@@ -462,9 +473,9 @@ Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los pre
 
 | Spec | Por qué importa para multievento | Cuándo |
 |---|---|---|
-| **09 — Reglas de Firestore** (pendiente) | Hoy cualquiera puede escribir en `weddings`, `guests`, `tables`, `tableSeats`, `venueFixtures`, `rsvp`, `activityLog` y `analytics`. Con anuncios pagados y más eventos, el riesgo sube. | Antes del spec 42 |
+| **09 — Reglas de Firestore** (pendiente) | Hoy cualquiera puede escribir en `weddings`, `guests`, `tables`, `tableSeats`, `venueFixtures`, `rsvp`, `activityLog` y `analytics`. Con anuncios pagados y más eventos, el riesgo sube. | Antes del spec 43 |
 | Bug `rsvp` vs `rsvps` | Las reglas usan `rsvp` y `services/rsvpService.ts` usa `rsvps`. | Dentro del 09 |
-| Pruebas visuales de regresión | Capturas de las bodas demo antes de la Fase A y comparación después de cada spec (34-41). | Inicio de la Fase A |
+| Pruebas visuales de regresión | Capturas de las bodas demo antes de la Fase A y comparación después de cada spec (34-42). | Inicio de la Fase A |
 
 ## Lo que no cambia
 
@@ -478,6 +489,6 @@ Cada uno de estos specs reusa el motor (34-39), la capa de diseño (40), los pre
 
 1. **Romper bodas existentes o links ya enviados.** Se mitiga con el adaptador de identidad, `eventType` ausente = boda, redirecciones permanentes y pruebas visuales en cada spec de la Fase A.
 2. **QR impresos con `/wedding/`.** Las bodas conservan `/wedding/`, así que sus QR no cambian. El escaneo debe aceptar además los segmentos nuevos (spec 35).
-3. **El editor de 2,965 líneas.** El spec 38 es el más propenso a regresiones. Se recomienda partirlo en componentes por pestaña como parte del mismo spec.
-4. **Diluir el premium.** La lista roja y las paletas curadas (spec 40) son el freno. Ningún evento sale sin demo real (regla del reporte).
+3. **El editor de 2,965 líneas.** El spec 39 es el más propenso a regresiones. Se recomienda partirlo en componentes por pestaña como parte del mismo spec.
+4. **Diluir el premium.** La lista roja y las paletas curadas (spec 41) son el freno. Ningún evento sale sin demo real (regla del reporte).
 5. **Tiempo antes de vender.** La Fase A no se ve desde fuera. Mientras tanto, Mercado Libre y Etsy siguen siendo el canal para medir la demanda.

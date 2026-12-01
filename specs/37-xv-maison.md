@@ -319,6 +319,6 @@ Cada paso deja el proyecto compilando, las bodas iguales y, a partir del paso 3,
 ## Siguientes pasos (roadmap)
 
 1. Revisar este spec, marcarlo como Approved y correr `/spec-impl 37-xv-maison`.
-2. Diseñar en canvas las 5 pantallas de Gala, Romance y Celestial, y luego hacer los specs 37b-d.
-3. Spec 38: el panel y el editor del XV.
+2. Gala, Romance y Celestial: spec 38 (`specs/38-xv-gala-romance-celestial.md`).
+3. Spec 39: el panel y el editor del XV (renumerado del 38 el 2026-11-30).
 4. En paralelo: sesiones de diseño de bautizo, graduación y baby shower.

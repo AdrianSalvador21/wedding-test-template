@@ -11,7 +11,8 @@ import { SITE } from '../../lib/site';
 import type { EventDayPassData, EventDayPerson } from '../../hooks/useEventDayPass';
 import EventDayFloorPlan, { hasPlacedTables, type FloorPlanTheme } from './EventDayFloorPlan';
 import { EntryQrBlock } from '../checkIn/EntryQr';
-import EventDayPassMaison from '../xv-maison/screens/EventDayPassMaison';
+import { isXvTemplate } from '../../lib/xv/templates';
+import { XvPassScreen } from '../xv/screens';
 
 // Spec 32 — pase del invitado el día de la boda. Se abre ANTES de la invitación (encima de ella) y
 // "Ver invitación" lo cierra. Un estilo por template, tomado de SaveTheDate.tsx y albumThemes.ts;
@@ -118,7 +119,8 @@ export interface EventDayPassProps {
 
 // Spec 37 — los templates de XV tienen su propio pase; las bodas siguen con el de siempre.
 export default function EventDayPass(props: EventDayPassProps) {
-  if (props.wedding.template?.id === 'xv-maison') return <EventDayPassMaison {...props} />;
+  const xvId = props.wedding.template?.id;
+  if (isXvTemplate(xvId)) return <XvPassScreen templateId={xvId} {...props} />;
   return <EventDayPassWedding {...props} />;
 }
 

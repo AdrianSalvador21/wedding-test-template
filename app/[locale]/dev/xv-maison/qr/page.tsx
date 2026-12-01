@@ -1,9 +1,8 @@
-import { notFound } from 'next/navigation';
-import QrPreview from './QrPreview';
+import { notFound, redirect } from 'next/navigation';
 
-// Spec 37 — vista previa de la tarjeta QR del álbum de Maison (el PNG de 1200 × 1600 que se descarga
-// desde el panel). Solo existe en desarrollo: la demo no es un evento de Firestore.
+// Spec 38 — las vistas previas de Maison ahora viven en /dev/xv/maison/qr (todas las de XV en un
+// solo lugar). Se conserva la ruta anterior como redirección. Solo en desarrollo.
 export default function Page() {
   if (process.env.NODE_ENV !== 'development') notFound();
-  return <QrPreview />;
+  redirect('/dev/xv/maison/qr');
 }

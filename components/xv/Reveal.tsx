@@ -44,6 +44,7 @@ type Props = {
   href?: string;
   target?: string;
   rel?: string;
+  noValidate?: boolean;
 } & Omit<React.HTMLAttributes<HTMLElement>, 'children' | 'className' | 'style' | 'id' | 'onAnimationStart' | 'onDrag' | 'onDragStart' | 'onDragEnd'>;
 
 export function XvReveal({ children, as = 'div', className, style, delay = 0, ...rest }: Props) {

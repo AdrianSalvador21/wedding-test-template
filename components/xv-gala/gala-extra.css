@@ -1,0 +1,56 @@
+/* Spec 38 — reglas de Gala que el prototipo no necesitaba (mismas lecciones que Maison, spec 37):
+   barras fijas (el <body> del sitio tiene overflow-x: hidden y anula sticky), clases que chocan con
+   Tailwind, variantes sin foto y galería de 1 a 20 fotos. Todo bajo .xvg-inv / .xvg-scr. */
+
+/* Raíz: el prototipo ponía color y tipografía en <body>, que el portado omite */
+.xvg-inv, .xvg-scr { color: var(--ivory); font-family: var(--sans); font-size: 16px; line-height: 1.75; font-weight: 400; }
+.xvg-inv { background: var(--night); }
+.xvg-scr.xvg-page { background: var(--night); }
+
+/* Nav y barra móvil fijas a la ventana */
+.xvg-inv .nav { position: fixed; left: 0; right: 0; top: 0; margin-bottom: 0; }
+.xvg-inv .mbar { position: fixed; left: 0; right: 0; bottom: 0; }
+
+/* En Gala la cuadrícula del álbum sí es display: grid (igual que la utilidad .grid de Tailwind), así
+   que no hace falta neutralizarla como en Maison. */
+
+/* Sin foto: el texto toma el centro */
+.xvg-inv .msg-grid.xvg-nophoto { display: flex; margin-top: 40px; }
+.xvg-inv .msg-grid.xvg-nophoto .letter { text-align: center; margin-inline: auto; }
+.xvg-inv .itin-grid.xvg-nophoto { display: flex; }
+.xvg-inv .album.xvg-nophoto .album-grid { display: block; }
+.xvg-inv .album.xvg-nophoto .album-body { padding-block: 104px; }
+.xvg-inv .closing.xvg-nophoto { min-height: 420px; }
+@container inv (min-width: 900px) {
+  .xvg-inv .album.xvg-nophoto .album-body { padding-block: 152px; }
+  .xvg-inv .closing.xvg-nophoto { min-height: 560px; }
+}
+
+/* Galería: arcos de dos en dos y panorámicas a todo lo ancho, para cualquier cantidad */
+.xvg-inv .gallery .wide img { height: 100%; }
+
+/* Botón flotante de música: en móvil sube para no tapar la barra "Confirmar" */
+@media (max-width: 899px) {
+  .xvg-music { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* Álbum: campo "Tu nombre" con la línea dorada de los formularios de Gala */
+.xvg-scr .xvg-name-field { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; max-width: 360px; }
+.xvg-scr .xvg-name-field input { width: 100%; font: inherit; font-size: 16px; color: var(--ivory); background: transparent; border: 0; border-bottom: 1px solid var(--gold-soft); border-radius: 0; padding: 10px 0; text-align: center; }
+.xvg-scr .xvg-name-field input:focus { outline: none; border-bottom-color: var(--gold); }
+.xvg-scr .xvg-name-field input::placeholder { color: #6F857C; }
+.xvg-scr .btn svg { width: 18px; height: 18px; flex: none; }
+
+/* Bienvenida en móvil: el arco quedaba aplastado (la tarjeta deja poca altura a la foto). En móvil la
+   foto es una banda a todo el ancho arriba, recortada sobre la quinceañera, y la tarjeta va abajo más
+   compacta (sin el abanico). En escritorio siguen los dos arcos del diseño aprobado. */
+@container inv (max-width: 899px) {
+  .xvg-scr .wcontent { grid-template-rows: minmax(150px, 1fr) auto; padding: 0 16px 16px; gap: 14px; }
+  .xvg-scr .warch { width: calc(100% + 32px); max-width: none; margin-inline: -16px; height: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--gold-line); border-radius: 0; position: relative; overflow: hidden; }
+  .xvg-scr .warch img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; aspect-ratio: auto; object-position: 50% 66% !important; }
+  .xvg-scr .warch::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,29,25,.35) 0%, rgba(11,29,25,0) 30%, rgba(11,29,25,0) 70%, rgba(11,29,25,.55) 100%); }
+  .xvg-scr .wcard .in { gap: 8px; padding: 16px 14px 16px; }
+  .xvg-scr .wcard .fan { display: none; }
+  .xvg-scr .wcard h1 { font-size: clamp(28px, 8.4cqi, 40px); }
+  .xvg-scr .wcard .note { font-size: 14px; line-height: 1.5; }
+}

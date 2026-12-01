@@ -7,6 +7,7 @@ import { Download, QrCode } from 'lucide-react';
 import { track } from '../../../lib/analytics/client';
 import { SITE } from '../../../lib/site';
 import { getAlbumTheme, type AlbumTheme } from '../../album/albumThemes';
+import { isXvTemplate } from '../../../lib/xv/templates';
 
 // Spec 29 — QR imprimible para las mesas: PNG de 1200 × 1600 px con el estilo del template de la
 // boda, "Álbum de la boda", los nombres, el QR del link general (/[idioma]/wedding/[id]/fotos, sin
@@ -253,11 +254,12 @@ export async function downloadAlbumQr(
   names: { bride: string; groom: string },
   language: string,
   eventType?: EventType,
-  event?: Partial<WeddingData> // Spec 37 — Maison dibuja con el nombre, la fecha y la foto del evento
+  event?: Partial<WeddingData> // Spec 37/38 — los templates de XV dibujan con el nombre, la fecha y la foto del evento
 ) {
-  if (templateId === 'xv-maison' && event) {
-    const { renderMaisonQrPng } = await import('../../xv-maison/screens/albumCardMaison');
-    const blob = await renderMaisonQrPng({ ...event, id: weddingId }, albumPublicUrl(weddingId, language, eventType), language === 'en' ? 'en' : 'es');
+  if (isXvTemplate(templateId) && event) {
+    const { loadXvTemplate } = await import('../../xv/registry');
+    const mod = await loadXvTemplate(templateId);
+    const blob = await mod.renderQrPng({ ...event, id: weddingId }, albumPublicUrl(weddingId, language, eventType), language === 'en' ? 'en' : 'es');
     saveBlob(blob, `qr-album-${weddingId}.png`);
     track('album_qr_downloaded', { variant: 'design' });
     return;
@@ -290,7 +292,7 @@ export default function AlbumQrCard({
   names: { bride: string; groom: string };
   language: string;
   eventType?: EventType; // Spec 35 — ruta del QR según el tipo de evento; ausente = boda
-  event?: Partial<WeddingData>; // Spec 37 — datos para la tarjeta de Maison
+  event?: Partial<WeddingData>; // Spec 37/38 — datos para la tarjeta de los templates de XV
 }) {
   const [preview, setPreview] = useState<string>('');
   const [busy, setBusy] = useState<'design' | 'plain' | null>(null);

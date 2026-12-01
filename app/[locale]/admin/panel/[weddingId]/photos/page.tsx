@@ -8,6 +8,7 @@ import { AdminButton, AdminStatCard, AdminStatusPill, AdminTopBar, manrope } fro
 import { useAuth } from '../../../../../../lib/auth-context';
 import { ALBUM_WEDDING_LIMIT, formatAlbumDate, formatAlbumTime, photoFileName, type AlbumMode, type AlbumPhase, type AlbumStyleId } from '../../../../../../lib/album';
 import AlbumQrCard, { albumPath, albumPublicUrl, downloadAlbumQr } from '../../../../../../components/admin/album/AlbumQrCard';
+import { isXvTemplate } from '../../../../../../lib/xv/templates';
 import AlbumShareCard from '../../../../../../components/admin/album/AlbumShareCard';
 import DeletePhotoModal from '../../../../../../components/admin/album/DeletePhotoModal';
 import AlbumZipModal, { type ZipPhoto } from '../../../../../../components/admin/album/AlbumZipModal';
@@ -197,8 +198,8 @@ export default function PhotosPage() {
 
   // Diseño del QR y del álbum: el estilo elegido (boda gratis) o el template de la invitación.
   const albumStyle = album?.style ?? weddingData?.template?.id;
-  // Spec 37 — Maison tiene su propia tarjeta QR; las bodas siguen con el estilo de su álbum.
-  const qrTemplate = weddingData?.template?.id === 'xv-maison' ? 'xv-maison' : albumStyle;
+  // Spec 37/38 — cada template de XV tiene su propia tarjeta QR; las bodas siguen con el estilo de su álbum.
+  const qrTemplate = isXvTemplate(weddingData?.template?.id) ? weddingData?.template?.id : albumStyle;
 
   const openZip = () => {
     if (!album) return;

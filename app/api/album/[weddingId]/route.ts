@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { ALBUM_PHOTO_LIMIT, ALBUM_WEDDING_LIMIT, albumStyleId, isUuid, isWeddingIdFormat } from '../../../../lib/album';
 import { isDemoId } from '../../../../lib/analytics/demos';
+import { isXvTemplate } from '../../../../lib/xv/templates';
 import { getMockWeddingData } from '../../../../src/data/mockData';
 import {
   albumDates,
@@ -36,9 +37,10 @@ function honoreeOf(wedding: object): { honoree?: string } {
   return doc.eventType && doc.eventType !== 'wedding' ? { honoree: doc.honorees?.[0]?.name ?? '' } : {};
 }
 
-// Spec 37 — el álbum de Maison tiene su propio diseño; el resto, el estilo de siempre.
+// Spec 37/38 — cada template de XV tiene su álbum propio; el resto, el estilo de siempre.
 function albumThemeId(wedding: Parameters<typeof albumStyleId>[0]): string {
-  return wedding.template?.id === 'xv-maison' ? 'xv-maison' : albumStyleId(wedding);
+  const id = wedding.template?.id;
+  return isXvTemplate(id) ? id : albumStyleId(wedding);
 }
 
 // Spec 37 — solo en desarrollo: ?preview-phase=open|closed en una demo de XV, con las fotos de su

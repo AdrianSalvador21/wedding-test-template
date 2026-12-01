@@ -17,7 +17,9 @@ export type EventImageSlot =
   | 'closingMobile'
   | 'welcome'
   | 'pass'
-  | 'card';
+  | 'card'
+  | 'band' // Spec 38 — banda a sangre entre secciones (Romance)
+  | 'note'; // Spec 38 — foto de la nota sobre niños (Romance)
 
 export interface EventImages {
   loaded: boolean;

@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import EventDayPass from '../../../../../components/eventDay/EventDayPass';
-import { mockXvMaisonDemo } from '../../../../../src/data/xvMaisonDemo';
-import type { FirebaseGuest, FirebaseTable, FirebaseVenueFixture } from '../../../../../src/types/wedding';
+import EventDayPass from '../../../../../../components/eventDay/EventDayPass';
+import { XV_DEMOS } from '../../../../../../src/data/xvDemos';
+import type { FirebaseGuest, FirebaseTable, FirebaseVenueFixture } from '../../../../../../src/types/wedding';
 
-// Spec 37 — datos de ejemplo del pase (los mismos del diseño aprobado): Ana, mesa 12, 4 personas y
+// Spec 37/38 — datos de ejemplo del pase (los mismos del diseño aprobado): Ana, mesa 12, 4 personas y
 // un salón de 16 mesas alrededor de la pista.
 const now = new Date().toISOString();
 const tables: FirebaseTable[] = Array.from({ length: 16 }, (_, i) => ({
@@ -35,7 +35,8 @@ const guest = {
   updatedAt: now,
 } as FirebaseGuest;
 
-export default function PassPreview() {
+export default function PassPreview({ templateId }: { templateId: string }) {
+  const demo = XV_DEMOS[templateId];
   const [open, setOpen] = useState(true);
   if (!open) {
     return (
@@ -48,7 +49,7 @@ export default function PassPreview() {
   }
   return (
     <EventDayPass
-      wedding={mockXvMaisonDemo}
+      wedding={demo}
       guest={guest}
       guestUrlId="ana"
       entryQrUrl="https://invyta.me/xv/xv-maison-demo?guest=ana"

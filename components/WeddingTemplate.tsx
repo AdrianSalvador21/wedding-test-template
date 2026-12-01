@@ -27,7 +27,6 @@ import Template01 from './templates/Template01';
 import Template02 from './templates/Template02';
 import Template03 from './templates/Template03';
 import Template04 from './templates/Template04';
-import TemplateXvMaison from './templates/TemplateXvMaison';
 import AlbumFab from './album/AlbumFab';
 import EventDayPass from './eventDay/EventDayPass';
 import EventDayReopenButton from './eventDay/EventDayReopenButton';
@@ -36,7 +35,9 @@ import { useEventDayPass } from '../hooks/useEventDayPass';
 import { eventDayConfig, isEventDayActive, isInEventDayWindow } from '../lib/eventDay';
 import { EntryQrSheet, guestInvitationUrl } from './checkIn/EntryQr';
 import { getSeatedGuestCount } from '../services/guestService';
-import { maisonOpeningImages, useEventImagesReady } from '../hooks/useEventImagesReady';
+import { isXvTemplate, XV_FOOTER_BG } from '../lib/xv/templates';
+import { useXvReady, useXvTemplate } from './xv/registry';
+import { XvTemplateView } from './xv/screens';
 
 interface WeddingTemplateProps {
   guestId?: string | null;
@@ -54,9 +55,9 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   const [guestInfo, setGuestInfo] = useState<FirebaseGuest | null>(null);
   const [guestLoading, setGuestLoading] = useState(!!guestId);
   const [showDemoOverlay, setShowDemoOverlay] = useState(false);
-  // Spec 37 — en la demo de Maison la bienvenida es lo primero que se ve (sin el segundo de espera de
+  // Spec 37/38 — en las demos de XV la bienvenida es lo primero que se ve (sin el segundo de espera de
   // las demos de boda): la invitación queda tapada y hace su entrada al cerrar la tarjeta.
-  const [maisonDemoClosed, setMaisonDemoClosed] = useState(false);
+  const [xvDemoClosed, setXvDemoClosed] = useState(false);
   
   // Hook de música dinámico - debe estar antes de cualquier return condicional
   // Usar weddingId de props o currentWedding como fallback
@@ -215,14 +216,15 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
       : null
   );
 
-  // Spec 37 — en Maison la carga sigue hasta tener la portada y la foto de la bienvenida listas (en
-  // aparta la fecha espera su propia pantalla). En las bodas no espera nada.
-  const isMaison = currentWedding?.template?.id === 'xv-maison';
-  const maisonImagesReady = useEventImagesReady(isMaison && !showsSaveTheDate ? currentWedding?.id : undefined, maisonOpeningImages);
+  // Spec 37/38 — en un XV la carga sigue hasta tener el módulo de su template, la portada y la foto de
+  // la bienvenida (en aparta la fecha espera su propia pantalla). En las bodas no espera nada.
+  const xvTemplateId = isXvTemplate(currentWedding?.template?.id) ? currentWedding?.template?.id : null;
+  const xvReady = useXvReady(xvTemplateId && !showsSaveTheDate ? xvTemplateId : null, currentWedding?.id);
+  const xvModule = useXvTemplate(xvTemplateId);
 
   // Estado de carga
   // Spec 32 — con el pase en pantalla, la carga sigue hasta tener sus mesas: así se pinta completo.
-  if (!initialized || loading || guestLoading || checkingPreview || checkingEventDayPreview || (showPass && passData.loading) || !maisonImagesReady) {
+  if (!initialized || loading || guestLoading || checkingPreview || checkingEventDayPreview || (showPass && passData.loading) || !xvReady) {
     return <InvitationLoading message={guestLoading ? 'Cargando información del invitado...' : t('loading')} />;
   }
 
@@ -278,7 +280,8 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   console.log('🎨 Tema creado para boda:', currentWedding.id, 'tema:', weddingTheme.id, weddingTheme.name);
 
   const templateId = currentWedding.template?.id || 'template-01';
-  const maisonDemoOverlay = templateId === 'xv-maison' && !guestId && isDemoId(currentWedding.id) && !maisonDemoClosed;
+  const xvFooterBg = isXvTemplate(templateId) ? XV_FOOTER_BG[templateId] : null;
+  const xvDemoOverlay = isXvTemplate(templateId) && !guestId && isDemoId(currentWedding.id) && !xvDemoClosed;
 
   // Renderizar la invitación completa. Spec 36 — el tipo de evento llega a todos los textos.
   return (
@@ -292,11 +295,11 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
           // Spec 32 — durante la ventana del día del evento no hay overlay de bienvenida: lo
           // reemplaza el pase. Mientras el pase está abierto cuenta como overlay, así el Hero espera
           // y hace su animación de entrada al pulsar "Ver invitación", como al cerrar la bienvenida.
-          const overlayVisible = (showOverlay && !passEligible) || showDemoOverlay || maisonDemoOverlay || showPass;
+          const overlayVisible = (showOverlay && !passEligible) || showDemoOverlay || xvDemoOverlay || showPass;
 
-          // Spec 37 — template de XV Maison (los de boda siguen igual abajo).
-          if (templateId === 'xv-maison') {
-            return <TemplateXvMaison overlayVisible={overlayVisible} />;
+          // Spec 37/38 — templates de XV (registro); los de boda siguen igual abajo.
+          if (isXvTemplate(templateId)) {
+            return <XvTemplateView templateId={templateId} overlayVisible={overlayVisible} />;
           }
           if (templateId === 'template-04') {
             return <Template04 overlayVisible={overlayVisible} />;
@@ -321,13 +324,13 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
           />
         )}
 
-        {/* Spec 37 — bienvenida de ejemplo de Maison, desde el primer render */}
-        {maisonDemoOverlay && (
+        {/* Spec 37/38 — bienvenida de ejemplo de las demos de XV, desde el primer render */}
+        {xvDemoOverlay && (
           <InvitationOverlay
             guestId="demo-guest"
             weddingId={currentWedding.id}
             guestInfo={null}
-            onClose={() => setMaisonDemoClosed(true)}
+            onClose={() => setXvDemoClosed(true)}
             isDemoMode={true}
             templateId={templateId}
           />
@@ -378,15 +381,17 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
         {/* Reproductor de música de fondo (template-02 dibuja su propio botón, spec 25). Mientras el
             pase está abierto no se monta, para que un toque en el pase no arranque la música. */}
         {dynamicMusic && !showPass && (
-          <MusicPlayer music={dynamicMusic} showFloatingButton={templateId !== 'template-02'} className={templateId === 'xv-maison' ? 'xvm-music' : ''} />
+          <MusicPlayer music={dynamicMusic} showFloatingButton={templateId !== 'template-02'} className={xvModule?.musicClassName ?? ''} />
         )}
       </main>
       </EventDayContext.Provider>
       </MusicControlProvider>
 
-      {/* Footer Invyta. Spec 37 — Maison lleva su propio pie ("Invitación por Invyta"). */}
-      {templateId !== 'xv-maison' && (
-      <footer className="footer-theme-bg from-primary via-secondary to-accent text-white py-2">
+      {/* Footer Invyta. Spec 38 — los templates de XV llevan la misma franja, con el fondo oscuro de su diseño. */}
+      <footer
+        className={`${xvFooterBg ? 'xv-footer-strip ' : 'footer-theme-bg '}from-primary via-secondary to-accent text-white py-2`}
+        style={xvFooterBg ? { backgroundColor: xvFooterBg } : undefined}
+      >
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center">
             <a
@@ -399,19 +404,9 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
                 invyta
               </div>
             </a>
-            {/* Spec 31 — la invitación se mide: el aviso de privacidad queda al alcance del invitado. */}
-            <a
-              href={`${SITE.url}/aviso-de-privacidad`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block font-serif text-xs text-white/80 hover:opacity-80 transition-opacity"
-            >
-              {currentLocale === 'en' ? 'Privacy' : 'Privacidad'}
-            </a>
           </div>
         </div>
       </footer>
-      )}
     </ThemeProvider>
     </EventTypeProvider>
   );

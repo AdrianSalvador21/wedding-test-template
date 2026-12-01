@@ -11,7 +11,8 @@ import { useThemePatterns, useTheme } from '../lib/theme-context';
 import { useTranslations } from '../lib/translations';
 import type { WeddingInvitation, FirebaseGuest } from '../src/types/wedding';
 import InvitationOverlayV2 from './sections-v2/InvitationOverlayV2';
-import WelcomeMaison from './xv-maison/screens/WelcomeMaison';
+import { isXvTemplate } from '../lib/xv/templates';
+import { XvWelcomeScreen } from './xv/screens';
 import { albumPhase } from '../lib/album';
 import { albumHref } from './album/AlbumFab';
 
@@ -160,10 +161,11 @@ const InvitationOverlay: React.FC<InvitationOverlayProps> = ({ guestId, weddingI
 
   const { bride, groom } = currentWedding.couple;
 
-  // Spec 37 — bienvenida propia de Maison (telón). Las bodas siguen abajo sin cambios.
-  if (templateId === 'xv-maison') {
+  // Spec 37/38 — bienvenida propia de cada template de XV. Las bodas siguen abajo sin cambios.
+  if (isXvTemplate(templateId)) {
     return (
-      <WelcomeMaison
+      <XvWelcomeScreen
+        templateId={templateId}
         wedding={currentWedding}
         guestName={guestInfo ? guestInfo.name : null}
         seats={guestInfo ? guestInfo.guestCount : null}

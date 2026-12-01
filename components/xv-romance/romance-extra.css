@@ -1,0 +1,60 @@
+/* Spec 38 — reglas de Romance que el prototipo no necesitaba (mismas lecciones que Maison y Gala):
+   raíz con color y tipografía, barras fijas (el <body> del sitio tiene overflow-x: hidden y anula
+   sticky), la cuadrícula del álbum por columnas (choca con .grid de Tailwind), variantes sin foto y
+   galería de 1 a 20 fotos. Todo bajo .xvr-inv / .xvr-scr. */
+
+.xvr-inv, .xvr-scr { color: var(--ink); font-family: var(--text); font-size: 18px; line-height: 1.7; }
+.xvr-inv { background: var(--cream); }
+.xvr-scr.xvr-page { background: var(--cream); }
+
+/* Nav y barra móvil fijas a la ventana (la portada ya descuenta la altura de la nav) */
+.xvr-inv .nav { position: fixed; left: 0; right: 0; top: 0; }
+.xvr-inv > main, .xvr-inv > .hero { position: relative; }
+.xvr-inv .hero { margin-top: 58px; }
+.xvr-inv .mbar { position: fixed; left: 0; right: 0; bottom: 0; }
+
+/* La cuadrícula del álbum es por columnas (Tailwind define .grid como display: grid) */
+.xvr-scr .alb-body .grid { display: block; }
+
+/* Sin foto: el texto toma el ancho */
+.xvr-inv .hero.xvr-nophoto .hero-photo { display: none; }
+.xvr-inv .msg-grid.xvr-nophoto .msg-text { grid-column: 3 / span 8; }
+.xvr-inv .album.xvr-nophoto { background: var(--wine); }
+.xvr-inv .album.xvr-nophoto .over { position: relative; padding-block: 104px; }
+
+/* Galería: bloques de 4 con el arreglo del prototipo; el resto apilado en dos columnas */
+.xvr-inv .gallery + .gallery { margin-top: 16px; }
+@container inv (min-width: 900px) {
+  .xvr-inv .gallery.xvr-g1, .xvr-inv .gallery.xvr-g2, .xvr-inv .gallery.xvr-g3 { grid-template-rows: none; }
+  .xvr-inv .gallery.xvr-g1 figure { grid-column: 1 / -1; height: 620px; }
+  .xvr-inv .gallery.xvr-g2 figure { grid-column: span 6; height: 640px; }
+  .xvr-inv .gallery.xvr-g3 figure { grid-column: span 4; height: 560px; }
+}
+
+/* Bienvenida: la hoja gira sobre su borde izquierdo */
+.xvr-scr .welcome { perspective: 1800px; }
+
+/* Botón flotante de música: en móvil sube para no tapar la barra "Confirmar" */
+@media (max-width: 899px) {
+  .xvr-music { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* Álbum: campo "Tu nombre" */
+.xvr-scr .xvr-name-field { display: flex; flex-direction: column; gap: 4px; max-width: 360px; }
+.xvr-scr .xvr-name-field input { width: 100%; font: inherit; font-size: 17px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 0; }
+.xvr-scr .xvr-name-field input:focus { outline: none; border-bottom-color: var(--wine); }
+.xvr-scr .btn svg { width: 18px; height: 18px; flex: none; }
+
+/* La portada usa <picture> (foto vertical en móvil): que llene su columna */
+.xvr-inv .hero-photo picture { display: block; width: 100%; height: 100%; }
+
+/* Bienvenida: la foto es un retrato cerrado (la cara queda entre el 40 y el 65 % de la altura). En
+   móvil la banda es ancha y baja: se encuadra el rostro con la tiara y el ramo, y la banda gana alto
+   apretando un poco el texto. */
+.xvr-scr .leaf .ph img { object-position: 50% 62%; }
+@container inv (max-width: 899px) {
+  .xvr-scr .leaf { grid-template-rows: minmax(220px, 1fr) auto; }
+  .xvr-scr .leaf .ph img { object-position: 50% 60%; }
+  .xvr-scr .leaf .tx { gap: 12px; padding: 22px 24px 24px; }
+  .xvr-scr .leaf .note { padding-top: 12px; font-size: 19px; }
+}

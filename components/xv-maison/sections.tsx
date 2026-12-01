@@ -728,7 +728,7 @@ export function MaisonAlbum({ guestId }: { guestId?: string | null }) {
 
 // ---------- Cierre ----------
 export function MaisonClosing() {
-  const { wedding, lang, images } = useMaison();
+  const { wedding, images } = useMaison();
   const c = useCopy();
   const date = eventDate(wedding);
   const place = eventPlace(wedding);
@@ -754,12 +754,6 @@ export function MaisonClosing() {
       <div className="foot caps">
         <div className="wrap">
           <span>{[date ? dotDate(date) : '', place.split('·')[0].trim()].filter(Boolean).join(' · ')}</span>
-          <a href={`${SITE.url}/?src=invitacion`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
-            {c.closing.poweredBy}
-          </a>
-          <a href={`${SITE.url}/aviso-de-privacidad`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
-            {lang === 'en' ? 'Privacy' : 'Privacidad'}
-          </a>
         </div>
       </div>
     </footer>

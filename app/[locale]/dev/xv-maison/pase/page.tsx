@@ -1,9 +1,8 @@
-import { notFound } from 'next/navigation';
-import PassPreview from './PassPreview';
+import { notFound, redirect } from 'next/navigation';
 
-// Spec 37 — vista previa del pase del día de Maison con datos de ejemplo. Solo existe en desarrollo
-// (`next dev`): la demo no tiene invitados en Firestore ni es el día del evento.
+// Spec 38 — las vistas previas de Maison ahora viven en /dev/xv/maison/pase (todas las de XV en un
+// solo lugar). Se conserva la ruta anterior como redirección. Solo en desarrollo.
 export default function Page() {
   if (process.env.NODE_ENV !== 'development') notFound();
-  return <PassPreview />;
+  redirect('/dev/xv/maison/pase');
 }
