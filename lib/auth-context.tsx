@@ -3,9 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { onAuthStateChanged, sendEmailVerification, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import { auth } from './firebase';
+import type { EventType } from '../src/types/wedding';
 
 export interface LinkedWedding {
   id: string;
+  // Spec 35 — tipo de evento para armar su link público; ausente = boda.
+  eventType?: EventType;
   title: string;
   date: string;
   // Spec 16 — ausente se interpreta como 'template' (bodas creadas antes de este spec)
@@ -14,6 +17,8 @@ export interface LinkedWedding {
   plannerEmail?: string | null;
   // Solo llega para el operador (weddingOwners/<id>.emails)
   ownerEmails?: string[];
+  // Spec 39 — template de un evento que no es boda (XV), para la tarjeta del operador
+  templateId?: string;
 }
 
 // 'error' cubre una falla de red o del servidor al consultar las bodas ligadas.

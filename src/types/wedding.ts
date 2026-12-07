@@ -14,6 +14,7 @@ export interface FirebaseRSVP {
   dietaryRestrictions?: string;
   dietaryRestriction?: string; // Campo específico para select de dieta
   message?: string;
+  song?: string; // Spec 37 — "una canción que no puede faltar" (XV)
   submittedAt: string; // ISO timestamp
   updatedAt: string; // ISO timestamp
 }
@@ -38,6 +39,7 @@ export interface FirebaseGuest {
     message?: string;
     dietaryRestrictions?: string;
     dietaryRestriction?: string; // Campo específico para select de dieta
+    song?: string; // Spec 37 — "una canción que no puede faltar" (XV)
     plusOne?: {
       attending: boolean;
       name?: string;
@@ -379,7 +381,8 @@ export interface CheckInSnapshotGuest {
 // Foto de la boda para la hostess: solo lo necesario para recibir gente (sin teléfonos, correos,
 // mensajes ni dietas).
 export interface CheckInSnapshot {
-  wedding: { id: string; bride: string; groom: string; date: string | null; tier: 'free' | 'template' };
+  // Spec 36 — `eventType` y `title` ("Karen & Juan" / "Sofía") para los textos del personal.
+  wedding: { id: string; bride: string; groom: string; date: string | null; tier: 'free' | 'template'; eventType: EventType; title: string };
   tables: Pick<FirebaseTable, 'id' | 'name' | 'capacity' | 'shape' | 'posX' | 'posY'>[];
   fixtures: Pick<FirebaseVenueFixture, 'id' | 'type' | 'label' | 'posX' | 'posY' | 'width' | 'height'>[];
   guests: CheckInSnapshotGuest[];
@@ -418,8 +421,62 @@ export interface AlbumPhoto {
   createdAt: string;
 }
 
+// Spec 34 — tipo de evento. Ausente o desconocido = 'wedding' (ver `getEventType` en lib/event-types).
+// "Wedding" en nombres de colecciones, tipos y campos (`weddings`, `WeddingData`, `weddingId`) es un
+// término heredado que significa "evento"; no se renombra.
+export type EventType = 'wedding' | 'xv' | 'baptism' | 'baby_shower' | 'graduation';
+
+// Spec 34 — protagonista del evento (la quinceañera, el bebé, el graduado). No se usa en bodas:
+// la boda sigue con `couple`.
+export interface Honoree {
+  name: string; // nombre corto que se muestra: "Sofía"
+  fullName?: string; // "Sofía Ramírez López"
+  image?: string;
+  instagram?: string; // Spec 39 — pestaña Social de un XV
+}
+
+// Spec 34 — anfitrión o contacto (papás, quien organiza). En eventos que no son boda reemplaza a
+// bride/groom como contacto del Footer.
+export interface EventHost {
+  id: string;
+  name: string; // "Ana Ruiz"
+  role?: string; // "Mamá de la quinceañera"
+  phone?: string;
+  email?: string;
+  instagram?: string;
+  facebook?: string;
+}
+
+// Spec 34 — papás, padrinos y corte. Existe en todos los tipos, bodas incluidas.
+// Ausente o `enabled: false` = no se muestra (las bodas existentes quedan igual).
+export interface EventFamily {
+  enabled: boolean;
+  parents: { id: string; label: string; names: string }[]; // "Papás de la novia": "Roberto Pérez y Ana Ruiz"
+  sponsors: { id: string; role: string; names: string }[]; // "Padrinos de velación": "Luis y Carmen Soto"
+  court?: { id: string; group: string; names: string[] }[]; // "Chambelanes": ["Diego", "Mateo"]
+}
+
+// Spec 37 — lo que un XV necesita y la boda no tiene. Ausente = no se muestra.
+export interface XvDetails {
+  place?: string; // "Guadalajara · Jalisco" (portada y pie); si falta, saveTheDate.place
+  message?: {
+    quote?: { es: string; en: string }; // la frase grande de "Unas palabras de…"
+    paragraphs: { es: string; en: string }[];
+  };
+  reservedColor?: {
+    name: { es: string; en: string }; // "azul cielo"
+    hex: string; // "#BFD7EA"
+  };
+  songRequest?: boolean; // pedir la canción en el RSVP; ausente = sí
+}
+
 // Tipo principal que contiene toda la información de la boda
 export interface WeddingData {
+  eventType?: EventType; // Spec 34 — ausente = 'wedding'
+  honorees?: Honoree[]; // Spec 34 — solo eventos que no son boda
+  hosts?: EventHost[]; // Spec 34 — solo eventos que no son boda
+  family?: EventFamily; // Spec 34 — todos los tipos; ausente = apagado
+  xv?: XvDetails; // Spec 37 — solo XV
   id: string;
   couple: Couple;
   event: EventInfo;

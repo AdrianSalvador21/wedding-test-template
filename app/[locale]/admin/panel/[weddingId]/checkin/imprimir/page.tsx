@@ -126,7 +126,7 @@ export default function CheckInPrintPage() {
               <div className="flex flex-col gap-1">
                 <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#71717A]">Lista de check-in · {order === 'mesa' ? 'por mesa' : 'por apellido'}</span>
                 <span className="text-2xl font-semibold">
-                  {snapshot.wedding.bride} &amp; {snapshot.wedding.groom}
+                  {snapshot.wedding.title ?? [snapshot.wedding.bride, snapshot.wedding.groom].filter(Boolean).join(' & ')}
                 </span>
               </div>
               <span className="text-right text-xs leading-relaxed text-[#3F3F46]">

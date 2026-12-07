@@ -1,0 +1,64 @@
+/* Spec 38 — reglas de Celestial que el prototipo no necesitaba (mismas lecciones que Maison, Gala y
+   Romance): raíz con color, tipografía y fondo; nav y barra móvil fijas (el <body> del sitio tiene
+   overflow-x: hidden y anula sticky); variantes sin foto; galería de 1 a 20 fotos y la bienvenida
+   que se abre como luna. Todo bajo .xvc-inv / .xvc-scr. */
+
+.xvc-scr { --stars: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22640%22%20height%3D%22640%22%3E%3Ccircle%20cx%3D%22617.8%22%20cy%3D%227.5%22%20r%3D%220.9%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.1%22/%3E%3Ccircle%20cx%3D%22101.1%22%20cy%3D%22631.3%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.1%22/%3E%3Ccircle%20cx%3D%22562.9%22%20cy%3D%22436.1%22%20r%3D%220.9%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.18%22/%3E%3Ccircle%20cx%3D%22153.4%22%20cy%3D%22216.4%22%20r%3D%220.9%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.18%22/%3E%3Ccircle%20cx%3D%22179.6%22%20cy%3D%22168.5%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.14%22/%3E%3Ccircle%20cx%3D%22559.7%22%20cy%3D%22510.5%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.18%22/%3E%3Ccircle%20cx%3D%22591.9%22%20cy%3D%22327.3%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.28%22/%3E%3Ccircle%20cx%3D%22291.5%22%20cy%3D%22268.7%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%22361.4%22%20cy%3D%22230.4%22%20r%3D%220.7%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.18%22/%3E%3Ccircle%20cx%3D%22595.3%22%20cy%3D%22413.2%22%20r%3D%220.6%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.1%22/%3E%3Ccircle%20cx%3D%22313.8%22%20cy%3D%22604.8%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.14%22/%3E%3Ccircle%20cx%3D%2289.8%22%20cy%3D%22110.2%22%20r%3D%220.9%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.35%22/%3E%3Ccircle%20cx%3D%2211.1%22%20cy%3D%22339.2%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.1%22/%3E%3Ccircle%20cx%3D%22570.8%22%20cy%3D%22253.0%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%22464.4%22%20cy%3D%22589.8%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%22590.5%22%20cy%3D%22148.7%22%20r%3D%220.7%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.28%22/%3E%3Ccircle%20cx%3D%22226.4%22%20cy%3D%22150.6%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.14%22/%3E%3Ccircle%20cx%3D%22528.0%22%20cy%3D%22203.7%22%20r%3D%220.6%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.18%22/%3E%3Ccircle%20cx%3D%22556.9%22%20cy%3D%22500.4%22%20r%3D%220.5%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%2291.0%22%20cy%3D%22432.9%22%20r%3D%220.6%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%229.9%22%20cy%3D%22166.4%22%20r%3D%220.9%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.1%22/%3E%3Ccircle%20cx%3D%22183.8%22%20cy%3D%2226.5%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.18%22/%3E%3Ccircle%20cx%3D%22101.4%22%20cy%3D%22320.0%22%20r%3D%220.6%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%2227.6%22%20cy%3D%2239.5%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.28%22/%3E%3Ccircle%20cx%3D%22614.6%22%20cy%3D%22148.3%22%20r%3D%220.7%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.22%22/%3E%3Ccircle%20cx%3D%22443.2%22%20cy%3D%22163.6%22%20r%3D%220.4%22%20fill%3D%22%23E6EAF2%22%20fill-opacity%3D%220.28%22/%3E%3C/svg%3E"); }
+.xvc-inv, .xvc-scr { color: var(--pearl); font-family: var(--sans); font-weight: 300; font-size: 17px; line-height: 1.75; }
+.xvc-inv { background: var(--night) var(--stars); }
+.xvc-scr.xvc-page { background: var(--night) var(--stars); }
+
+/* Nav y barra móvil fijas a la ventana; la nav va transparente sobre la portada */
+.xvc-inv .nav { position: fixed; left: 0; right: 0; top: 0; margin-bottom: 0; }
+.xvc-inv > main, .xvc-inv > footer { position: relative; }
+.xvc-inv .mbar { position: fixed; left: 0; right: 0; bottom: 0; }
+
+/* Sin foto: la portada y las bandas se quedan en la noche */
+.xvc-inv .hero.xvc-nophoto::after { display: none; }
+.xvc-inv .hero.xvc-nophoto .hero-copy { top: 0; display: flex; align-items: center; padding-bottom: 0; }
+.xvc-inv .hero.xvc-nophoto .hero-copy .wrap { align-items: center; text-align: center; }
+.xvc-inv .hero.xvc-nophoto .hero-times { justify-content: center; }
+.xvc-inv .msg-grid.xvc-nophoto .msg-text { grid-column: 3 / span 8; }
+.xvc-inv .album.xvc-nophoto { background: var(--night-2); }
+.xvc-inv .album.xvc-nophoto::after { display: none; }
+.xvc-inv .album.xvc-nophoto .over { position: relative; padding-block: 104px; }
+.xvc-inv .closing.xvc-nophoto { padding-block: 120px 56px; }
+.xvc-inv .closing.xvc-nophoto::after { display: none; }
+.xvc-inv .closing.xvc-nophoto .over { position: relative; }
+
+/* Galería: bloques de 3 con el arreglo del prototipo; los bloques incompletos se reparten */
+.xvc-inv .gallery + .gallery { margin-top: 16px; }
+.xvc-inv .gallery.xvc-g1 .a { grid-column: 1 / -1; }
+.xvc-inv .gallery.xvc-g2 .b { aspect-ratio: 3 / 4; }
+@container inv (min-width: 900px) {
+  .xvc-inv .gallery.xvc-g1, .xvc-inv .gallery.xvc-g2 { grid-template-rows: none; }
+  .xvc-inv .gallery.xvc-g1 .a { grid-column: 1 / -1; grid-row: auto; height: 620px; }
+  .xvc-inv .gallery.xvc-g2 .b { grid-column: span 6; grid-row: auto; height: 640px; }
+}
+
+/* Corte de un solo grupo */
+.xvc-inv .court.xvc-one { grid-template-columns: 1fr; max-width: 420px; }
+.xvc-inv .gifts.xvc-one, .xvc-inv .sky.xvc-one { grid-template-columns: 1fr; max-width: 560px; }
+.xvc-inv .gifts.xvc-one .gift + .gift, .xvc-inv .sky.xvc-one .venue + .venue { border-left: 0; }
+
+/* Botón flotante de música: en móvil sube para no tapar la barra "Confirmar" */
+@media (max-width: 899px) {
+  .xvc-music { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* Bienvenida: la portada aparece como una luna que crece; la raíz es transparente para que, al
+   terminar, la invitación de abajo quede idéntica */
+.xvc-scr .welcome .under { pointer-events: none; }
+
+.xvc-scr .w-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.xvc-scr .w-acts .btn { width: 100%; }
+@container inv (min-width: 900px) { .xvc-scr .w-acts { align-items: flex-start; } .xvc-scr .w-acts .btn { width: auto; } }
+
+/* Álbum: campo "Tu nombre" */
+.xvc-scr .xvc-name-field { display: flex; flex-direction: column; gap: 4px; }
+.xvc-scr .xvc-name-field input { width: 100%; font: inherit; font-size: 17px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line-ink); border-radius: 0; padding: 10px 0; }
+.xvc-scr .xvc-name-field input:focus { outline: none; border-bottom-color: var(--ink); }
+.xvc-scr .btn svg { width: 16px; height: 16px; flex: none; }
+
+/* Nombres con letras que bajan (g, j, p, y): el cierre deja aire antes de la fecha */
+.xvc-inv .closing .big { padding-bottom: .14em; }

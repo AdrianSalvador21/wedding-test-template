@@ -65,13 +65,14 @@ export function matchesSearch(guest: CheckInSnapshotGuest, tableNames: Map<strin
 
 // ---------- QR ----------
 
-// Lee el link personal del QR de entrada: `…/(es|en)/wedding/{weddingId}?guest={guestId}`.
+// Lee el link personal del QR de entrada: `…/(es|en)/{segmento}/{weddingId}?guest={guestId}`.
+// Spec 35 — acepta `/wedding/` (QR ya impresos) y los segmentos de los demás tipos de evento.
 export function parseGuestQr(text: string): { weddingId: string; guestId: string } | null {
   const raw = (text || '').trim();
   if (!raw) return null;
   try {
     const url = new URL(raw);
-    const match = /\/wedding\/([^/?#]+)/.exec(url.pathname);
+    const match = /\/(?:wedding|xv|baptism|baby-shower|graduation)\/([^/?#]+)/.exec(url.pathname);
     const guestId = url.searchParams.get('guest');
     if (!match || !guestId) return null;
     return { weddingId: decodeURIComponent(match[1]), guestId };

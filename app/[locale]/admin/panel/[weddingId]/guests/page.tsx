@@ -12,6 +12,7 @@ import { AdminTopBar, AdminStatusPill, AdminButton, AdminCard, manrope, displayF
 import { FreeWeddingSettingsModal } from '../../../../../../components/admin/FreeWeddingTools';
 import { normalizePhone } from '../../../../../../lib/phone';
 import { WhatsAppSendModal } from '../../../../../../components/admin/guests/WhatsAppSendModal';
+import { eventUrl } from '../../../../../../lib/event-links';
 import { ImportGuestsModal } from '../../../../../../components/admin/guests/ImportGuestsModal';
 import { DoorBadge } from '../../../../../../components/admin/tables/PersonBadges';
 
@@ -210,7 +211,7 @@ const AdminGuestsContent = () => {
       
       // Usar el idioma del invitado para la URL
       const locale = guest.language || 'es';
-      const invitationUrl = `${window.location.origin}/${locale}/wedding/${weddingId}?guest=${guestId}`;
+      const invitationUrl = eventUrl(window.location.origin, { eventType: weddingData?.eventType, id: weddingId, locale, guestId });
       
       await navigator.clipboard.writeText(invitationUrl);
       track('guest_link_copied', {});

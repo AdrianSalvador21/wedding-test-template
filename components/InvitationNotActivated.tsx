@@ -4,8 +4,7 @@ import { whatsappUrl } from '../lib/contact';
 import { track } from '../lib/analytics/client';
 
 interface InvitationNotActivatedProps {
-  // Nombres de la pareja para personalizar el mensaje ("Sofía y Diego"), o vacío si la boda
-  // gratuita todavía no tiene nombres capturados.
+  // Spec 36 — título del evento ("Karen & Juan", "Sofía"), o vacío si todavía no tiene nombres.
   coupleNames?: string;
   weddingId: string;
 }
@@ -31,7 +30,7 @@ export default function InvitationNotActivated({ coupleNames, weddingId }: Invit
         </div>
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Esta invitación todavía no está activada</h2>
         <p className="text-gray-600 mb-6">
-          {coupleNames ? `${coupleNames} está` : 'Esta boda está'} organizando invitados y mesas, pero aún no tiene una invitación con diseño para compartir. Si eres tú, contáctanos para activarla.
+          {coupleNames ? `${coupleNames} está` : 'Este evento está'} organizando a sus invitados, pero aún no tiene una invitación con diseño para compartir. Si eres tú, contáctanos para activarla.
         </p>
         <a
           href={whatsappUrl(message)}

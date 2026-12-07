@@ -604,6 +604,12 @@ body {
   background-color: var(--color-dark, #5a4a3a);
 }
 
+/* Spec 38 — franja de Invyta en las invitaciones de XV: en móvil deja libre el alto de la barra fija
+   "Confirmar" de los templates, para que el logotipo no quede debajo. */
+@media (max-width: 899px) {
+  .xv-footer-strip { padding-bottom: calc(0.5rem + 68px + env(safe-area-inset-bottom, 0px)); }
+}
+
 .footer-theme-text {
   color: var(--color-light, #faf8f5);
 }

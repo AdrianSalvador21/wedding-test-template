@@ -7,6 +7,8 @@ import { usePanelData, computeGuestStats, computeTableStats } from '../../../../
 import { getSeatedGuestCount } from '../../../../../../services/guestService';
 import { activityService, type ActivityLogEntry, type ActivityType } from '../../../../../../services/activityService';
 import { manrope, displayFont, AdminStatusPill } from '../../../../../../components/admin/ui';
+import { getEventType } from '../../../../../../lib/event-types';
+import { getPanelText, panelTitle } from '../../../../../../lib/event-types/panel';
 
 const DIET_LABELS: Record<string, string> = {
   vegetarian: 'Vegetariano',
@@ -106,7 +108,10 @@ export default function DashboardPage() {
     ? new Date(weddingData.event.date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
   const venueLabel = weddingData?.event?.receptionVenue?.name?.es || weddingData?.event?.ceremonyVenue?.name?.es || null;
-  const coupleTitle = [weddingData?.couple?.bride?.name, weddingData?.couple?.groom?.name].filter(Boolean).join(' & ') || weddingData?.id || '';
+  // Spec 39 — en un XV el título es la quinceañera; en una boda, la expresión de siempre.
+  const coupleTitle = panelTitle(weddingData);
+  const isXv = getEventType(weddingData) === 'xv';
+  const text = getPanelText(getEventType(weddingData));
 
   return (
     <main className="flex-1 px-4 sm:px-8 py-8 box-border w-full max-w-[1280px]" style={manrope}>
@@ -142,7 +147,15 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2.5 justify-end">
                 <span className="text-[52px] leading-none text-[#AE5730] tracking-[-0.03em]" style={displayFont}>{daysToEvent}</span>
                 <span className="text-[13px] text-[#3F3F46] font-semibold leading-tight text-left max-w-[60px]">
-                  días<br />para el<br />gran día
+                  {isXv ? (
+                    <>
+                      días<br />para tus<br />XV
+                    </>
+                  ) : (
+                    <>
+                      días<br />para el<br />gran día
+                    </>
+                  )}
                 </span>
               </div>
             </div>
@@ -235,7 +248,7 @@ export default function DashboardPage() {
               </div>
             </>
           ) : (
-            <p className="text-[13px] text-[#71717A]">Esta boda no pregunta restricciones alimenticias.</p>
+            <p className="text-[13px] text-[#71717A]">{text.noDietQuestion}.</p>
           )}
         </div>
 

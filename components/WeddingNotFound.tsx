@@ -56,7 +56,7 @@ export default function WeddingNotFound({ weddingId }: WeddingNotFoundProps) {
             transition={{ duration: 0.6, delay: 0.4 }}
           >
             <p className="text-gray-600 font-body">
-              Lo sentimos, no pudimos encontrar la boda que buscas.
+              Lo sentimos, no pudimos encontrar esta invitación.
             </p>
             {weddingId && (
               <p className="text-sm text-gray-500 font-body">
@@ -64,7 +64,7 @@ export default function WeddingNotFound({ weddingId }: WeddingNotFoundProps) {
               </p>
             )}
             <p className="text-sm text-gray-500 font-body">
-              Verifica que el enlace sea correcto o contacta con los novios.
+              Verifica que el enlace sea correcto o contacta a quien te la envió.
             </p>
           </motion.div>
 

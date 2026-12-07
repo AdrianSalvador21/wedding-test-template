@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { useWedding } from '../src/store/hooks';
-import { useTranslations } from '../lib/translations';
+import { EventTypeProvider, useTranslations } from '../lib/translations';
 import { ThemeProvider } from '../lib/theme-context';
 import { createWeddingTheme } from '../lib/theme-utils';
 import { guestService } from '../services/guestService';
@@ -17,6 +17,8 @@ import InvitationNotActivated from './InvitationNotActivated';
 import SaveTheDate from './SaveTheDate';
 import InvitationLoading from './InvitationLoading';
 import SaveTheDatePreviewBar from './SaveTheDatePreviewBar';
+import { eventPath } from '../lib/event-links';
+import { getEventIdentity } from '../lib/event-identity';
 import { useCanPreviewFull } from '../hooks/useCanPreviewFull';
 import InvitationOverlay from './InvitationOverlay';
 import MusicPlayer from './MusicPlayer';
@@ -33,6 +35,9 @@ import { useEventDayPass } from '../hooks/useEventDayPass';
 import { eventDayConfig, isEventDayActive, isInEventDayWindow } from '../lib/eventDay';
 import { EntryQrSheet, guestInvitationUrl } from './checkIn/EntryQr';
 import { getSeatedGuestCount } from '../services/guestService';
+import { isXvTemplate, XV_FOOTER_BG } from '../lib/xv/templates';
+import { useXvReady, useXvTemplate } from './xv/registry';
+import { XvTemplateView } from './xv/screens';
 
 interface WeddingTemplateProps {
   guestId?: string | null;
@@ -50,6 +55,9 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   const [guestInfo, setGuestInfo] = useState<FirebaseGuest | null>(null);
   const [guestLoading, setGuestLoading] = useState(!!guestId);
   const [showDemoOverlay, setShowDemoOverlay] = useState(false);
+  // Spec 37/38 — en las demos de XV la bienvenida es lo primero que se ve (sin el segundo de espera de
+  // las demos de boda): la invitación queda tapada y hace su entrada al cerrar la tarjeta.
+  const [xvDemoClosed, setXvDemoClosed] = useState(false);
   
   // Hook de música dinámico - debe estar antes de cualquier return condicional
   // Usar weddingId de props o currentWedding como fallback
@@ -101,7 +109,13 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
             const query = new URLSearchParams(window.location.search);
             const previewParam = query.has('preview') ? 'preview' : query.has('vista') ? 'vista' : null;
             const previewValue = previewParam ? query.get(previewParam) : null;
-            const correctUrl = `/${guest.language}/wedding/${currentWedding.id}?guest=${guestId}${previewParam && previewValue ? `&${previewParam}=${encodeURIComponent(previewValue)}` : ''}`;
+            const correctUrl = eventPath({
+              eventType: currentWedding.eventType,
+              id: currentWedding.id,
+              locale: guest.language,
+              guestId,
+              query: previewParam && previewValue ? { [previewParam]: previewValue } : undefined,
+            });
             router.replace(correctUrl);
             return;
           }
@@ -178,7 +192,9 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   const checkInOn = currentWedding?.checkIn?.enabled === true;
   const inWindow = useMemo(() => !!currentWedding && isInEventDayWindow(currentWedding), [currentWedding]);
   const entryQrUrl =
-    checkInOn && guestInfo && guestId && currentWedding ? guestInvitationUrl(currentWedding.id, guestInfo.language || currentLocale, guestId) : null;
+    checkInOn && guestInfo && guestId && currentWedding
+      ? guestInvitationUrl(currentWedding.id, guestInfo.language || currentLocale, guestId, currentWedding.eventType)
+      : null;
   const qrOnlyEligible =
     !!entryQrUrl && !passEligible && !isFreeWedding && !showsSaveTheDate && guestInfo?.rsvpStatus !== 'declined' && inWindow;
   const [qrSheetOpen, setQrSheetOpen] = useState(false);
@@ -200,9 +216,15 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
       : null
   );
 
+  // Spec 37/38 — en un XV la carga sigue hasta tener el módulo de su template, la portada y la foto de
+  // la bienvenida (en aparta la fecha espera su propia pantalla). En las bodas no espera nada.
+  const xvTemplateId = isXvTemplate(currentWedding?.template?.id) ? currentWedding?.template?.id : null;
+  const xvReady = useXvReady(xvTemplateId && !showsSaveTheDate ? xvTemplateId : null, currentWedding?.id);
+  const xvModule = useXvTemplate(xvTemplateId);
+
   // Estado de carga
   // Spec 32 — con el pase en pantalla, la carga sigue hasta tener sus mesas: así se pinta completo.
-  if (!initialized || loading || guestLoading || checkingPreview || checkingEventDayPreview || (showPass && passData.loading)) {
+  if (!initialized || loading || guestLoading || checkingPreview || checkingEventDayPreview || (showPass && passData.loading) || !xvReady) {
     return <InvitationLoading message={guestLoading ? 'Cargando información del invitado...' : t('loading')} />;
   }
 
@@ -236,16 +258,19 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   // Spec 16 — una boda 'free' nunca tiene plantilla que renderizar: sin este corte, caía en
   // Template01 vacío (currentWedding.template?.id || 'template-01') sin ningún aviso.
   if ((currentWedding.tier ?? 'template') === 'free') {
-    const bride = currentWedding.couple?.bride?.name;
-    const groom = currentWedding.couple?.groom?.name;
-    const coupleNames = bride && groom ? `${bride} y ${groom}` : undefined;
+    // Spec 36 — el nombre sale de la identidad ("Karen & Juan", "Sofía").
+    const coupleNames = getEventIdentity(currentWedding).title || undefined;
     return <InvitationNotActivated coupleNames={coupleNames} weddingId={currentWedding.id} />;
   }
 
   // Spec 27 — modo "Aparta la fecha": el mismo link (con o sin ?guest=) muestra solo el save the
   // date, sin overlay de bienvenida, overlay de demo ni música.
   if (showsSaveTheDate) {
-    return <SaveTheDate wedding={currentWedding} guestName={guestInfo?.name || demoGuestName || null} />;
+    return (
+      <EventTypeProvider eventType={currentWedding.eventType}>
+        <SaveTheDate wedding={currentWedding} guestName={guestInfo?.name || demoGuestName || null} />
+      </EventTypeProvider>
+    );
   }
 
   // Crear tema basado en los datos del servicio
@@ -255,20 +280,27 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   console.log('🎨 Tema creado para boda:', currentWedding.id, 'tema:', weddingTheme.id, weddingTheme.name);
 
   const templateId = currentWedding.template?.id || 'template-01';
+  const xvFooterBg = isXvTemplate(templateId) ? XV_FOOTER_BG[templateId] : null;
+  const xvDemoOverlay = isXvTemplate(templateId) && !guestId && isDemoId(currentWedding.id) && !xvDemoClosed;
 
-  // Renderizar la invitación completa
+  // Renderizar la invitación completa. Spec 36 — el tipo de evento llega a todos los textos.
   return (
+    <EventTypeProvider eventType={currentWedding.eventType}>
     <ThemeProvider weddingTheme={weddingTheme}>
       <MusicControlProvider>
       <EventDayContext.Provider value={reopenValue}>
-      {saveTheDateOn && canPreviewFull && <SaveTheDatePreviewBar weddingId={currentWedding.id} />}
+      {saveTheDateOn && canPreviewFull && <SaveTheDatePreviewBar weddingId={currentWedding.id} eventType={currentWedding.eventType} />}
       <main className="min-h-screen">
         {(() => {
           // Spec 32 — durante la ventana del día del evento no hay overlay de bienvenida: lo
           // reemplaza el pase. Mientras el pase está abierto cuenta como overlay, así el Hero espera
           // y hace su animación de entrada al pulsar "Ver invitación", como al cerrar la bienvenida.
-          const overlayVisible = (showOverlay && !passEligible) || showDemoOverlay || showPass;
+          const overlayVisible = (showOverlay && !passEligible) || showDemoOverlay || xvDemoOverlay || showPass;
 
+          // Spec 37/38 — templates de XV (registro); los de boda siguen igual abajo.
+          if (isXvTemplate(templateId)) {
+            return <XvTemplateView templateId={templateId} overlayVisible={overlayVisible} />;
+          }
           if (templateId === 'template-04') {
             return <Template04 overlayVisible={overlayVisible} />;
           }
@@ -288,6 +320,18 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
             weddingId={currentWedding.id}
             guestInfo={guestInfo}
             onClose={() => setShowOverlay(false)}
+            templateId={templateId}
+          />
+        )}
+
+        {/* Spec 37/38 — bienvenida de ejemplo de las demos de XV, desde el primer render */}
+        {xvDemoOverlay && (
+          <InvitationOverlay
+            guestId="demo-guest"
+            weddingId={currentWedding.id}
+            guestInfo={null}
+            onClose={() => setXvDemoClosed(true)}
+            isDemoMode={true}
             templateId={templateId}
           />
         )}
@@ -337,14 +381,17 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
         {/* Reproductor de música de fondo (template-02 dibuja su propio botón, spec 25). Mientras el
             pase está abierto no se monta, para que un toque en el pase no arranque la música. */}
         {dynamicMusic && !showPass && (
-          <MusicPlayer music={dynamicMusic} showFloatingButton={templateId !== 'template-02'} />
+          <MusicPlayer music={dynamicMusic} showFloatingButton={templateId !== 'template-02'} className={xvModule?.musicClassName ?? ''} />
         )}
       </main>
       </EventDayContext.Provider>
       </MusicControlProvider>
 
-      {/* Footer Invyta */}
-      <footer className="footer-theme-bg from-primary via-secondary to-accent text-white py-2">
+      {/* Footer Invyta. Spec 38 — los templates de XV llevan la misma franja, con el fondo oscuro de su diseño. */}
+      <footer
+        className={`${xvFooterBg ? 'xv-footer-strip ' : 'footer-theme-bg '}from-primary via-secondary to-accent text-white py-2`}
+        style={xvFooterBg ? { backgroundColor: xvFooterBg } : undefined}
+      >
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center">
             <a
@@ -357,18 +404,10 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
                 invyta
               </div>
             </a>
-            {/* Spec 31 — la invitación se mide: el aviso de privacidad queda al alcance del invitado. */}
-            <a
-              href={`${SITE.url}/aviso-de-privacidad`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block font-serif text-xs text-white/80 hover:opacity-80 transition-opacity"
-            >
-              {currentLocale === 'en' ? 'Privacy' : 'Privacidad'}
-            </a>
           </div>
         </div>
       </footer>
     </ThemeProvider>
+    </EventTypeProvider>
   );
 }

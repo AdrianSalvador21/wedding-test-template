@@ -1,10 +1,13 @@
 'use client';
 
+import { eventPath } from '../../../lib/event-links';
+import type { EventType, WeddingData } from '../../../src/types/wedding';
 import React, { useEffect, useState } from 'react';
 import { Download, QrCode } from 'lucide-react';
 import { track } from '../../../lib/analytics/client';
 import { SITE } from '../../../lib/site';
 import { getAlbumTheme, type AlbumTheme } from '../../album/albumThemes';
+import { isXvTemplate } from '../../../lib/xv/templates';
 
 // Spec 29 — QR imprimible para las mesas: PNG de 1200 × 1600 px con el estilo del template de la
 // boda, "Álbum de la boda", los nombres, el QR del link general (/[idioma]/wedding/[id]/fotos, sin
@@ -16,14 +19,15 @@ const W = 1200;
 const H = 1600;
 
 // Ruta del álbum. En español va sin prefijo (/es/... redirige ahí), así el QR queda más corto.
-export function albumPath(weddingId: string, language: string): string {
-  return `${language === 'en' ? '/en' : ''}/wedding/${encodeURIComponent(weddingId)}/fotos`;
+// Spec 35 — la ruta depende del tipo de evento; sin tipo = boda, igual que antes.
+export function albumPath(weddingId: string, language: string, eventType?: EventType): string {
+  return eventPath({ eventType, id: weddingId, locale: language, prefix: 'as-needed', sub: 'fotos' });
 }
 
 // URL pública del álbum, siempre con el dominio de producción: es la que va en el QR impreso y la
 // que se copia para compartir, aunque el panel se abra en localhost o en un preview.
-export function albumPublicUrl(weddingId: string, language: string): string {
-  return `${SITE.url}${albumPath(weddingId, language)}`;
+export function albumPublicUrl(weddingId: string, language: string, eventType?: EventType): string {
+  return `${SITE.url}${albumPath(weddingId, language, eventType)}`;
 }
 
 type Ctx = CanvasRenderingContext2D & { letterSpacing?: string };
@@ -244,8 +248,23 @@ function saveBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
 
-export async function downloadAlbumQr(weddingId: string, templateId: string | null | undefined, names: { bride: string; groom: string }, language: string) {
-  const blob = await renderAlbumQrPng(templateId, names, albumPublicUrl(weddingId, language), {
+export async function downloadAlbumQr(
+  weddingId: string,
+  templateId: string | null | undefined,
+  names: { bride: string; groom: string },
+  language: string,
+  eventType?: EventType,
+  event?: Partial<WeddingData> // Spec 37/38 — los templates de XV dibujan con el nombre, la fecha y la foto del evento
+) {
+  if (isXvTemplate(templateId) && event) {
+    const { loadXvTemplate } = await import('../../xv/registry');
+    const mod = await loadXvTemplate(templateId);
+    const blob = await mod.renderQrPng({ ...event, id: weddingId }, albumPublicUrl(weddingId, language, eventType), language === 'en' ? 'en' : 'es');
+    saveBlob(blob, `qr-album-${weddingId}.png`);
+    track('album_qr_downloaded', { variant: 'design' });
+    return;
+  }
+  const blob = await renderAlbumQrPng(templateId, names, albumPublicUrl(weddingId, language, eventType), {
     eyebrow: 'Álbum de la boda',
     line: 'Escanea y comparte tus fotos de la boda',
     sub: 'Sin app ni registro',
@@ -254,20 +273,34 @@ export async function downloadAlbumQr(weddingId: string, templateId: string | nu
   track('album_qr_downloaded', { variant: 'design' });
 }
 
-export async function downloadPlainAlbumQr(weddingId: string, language: string) {
-  saveBlob(await renderPlainQrPng(albumPublicUrl(weddingId, language)), `qr-album-${weddingId}-solo.png`);
+export async function downloadPlainAlbumQr(weddingId: string, language: string, eventType?: EventType) {
+  saveBlob(await renderPlainQrPng(albumPublicUrl(weddingId, language, eventType)), `qr-album-${weddingId}-solo.png`);
   track('album_qr_downloaded', { variant: 'plain' });
 }
 
 // Tarjeta "QR para las mesas" del panel: vista previa y descarga.
-export default function AlbumQrCard({ weddingId, templateId, names, language }: { weddingId: string; templateId: string | null | undefined; names: { bride: string; groom: string }; language: string }) {
+export default function AlbumQrCard({
+  weddingId,
+  templateId,
+  names,
+  language,
+  eventType,
+  event,
+}: {
+  weddingId: string;
+  templateId: string | null | undefined;
+  names: { bride: string; groom: string };
+  language: string;
+  eventType?: EventType; // Spec 35 — ruta del QR según el tipo de evento; ausente = boda
+  event?: Partial<WeddingData>; // Spec 37/38 — datos para la tarjeta de los templates de XV
+}) {
   const [preview, setPreview] = useState<string>('');
   const [busy, setBusy] = useState<'design' | 'plain' | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     import('qrcode')
-      .then((m) => m.default.toDataURL(albumPublicUrl(weddingId, language), { width: 192, margin: 0, color: { dark: '#0A0A0A', light: '#FFFFFF' } }))
+      .then((m) => m.default.toDataURL(albumPublicUrl(weddingId, language, eventType), { width: 192, margin: 0, color: { dark: '#0A0A0A', light: '#FFFFFF' } }))
       .then((d) => {
         if (!cancelled) setPreview(d);
       })
@@ -275,13 +308,13 @@ export default function AlbumQrCard({ weddingId, templateId, names, language }: 
     return () => {
       cancelled = true;
     };
-  }, [weddingId, language]);
+  }, [weddingId, language, eventType]);
 
   const download = async (variant: 'design' | 'plain') => {
     setBusy(variant);
     try {
-      if (variant === 'design') await downloadAlbumQr(weddingId, templateId, names, language);
-      else await downloadPlainAlbumQr(weddingId, language);
+      if (variant === 'design') await downloadAlbumQr(weddingId, templateId, names, language, eventType, event);
+      else await downloadPlainAlbumQr(weddingId, language, eventType);
     } finally {
       setBusy(null);
     }

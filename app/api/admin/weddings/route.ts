@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../lib/serverAuth';
-import { createInitialWeddingData, isValidWeddingId } from '../../../../lib/wedding-defaults';
-import { isTemplateId, isValidEmail, isValidIsoDate, normalizeEmailList } from '../../../../lib/admin-validation';
+import { createInitialEventData, createInitialWeddingData, isValidWeddingId } from '../../../../lib/wedding-defaults';
+import { getEventProfile, isEventType } from '../../../../lib/event-types';
+import type { EventType } from '../../../../src/types/wedding';
+import { isTemplateId, isTemplateIdFor, isValidEmail, isValidIsoDate, normalizeEmailList } from '../../../../lib/admin-validation';
 import { DEFAULT_ALBUM_STYLE } from '../../../../lib/album';
 
 export const runtime = 'nodejs';
@@ -27,6 +29,13 @@ export async function POST(request: NextRequest) {
     body = await request.json();
   } catch {
     return invalid('body');
+  }
+
+  // Spec 34 — sin `eventType` (o 'wedding') se sigue el camino de siempre, sin cambios. El operador
+  // puede crear cualquier tipo, aunque su perfil no esté habilitado (eventos de prueba).
+  if (body.eventType !== undefined && body.eventType !== 'wedding') {
+    if (!isEventType(body.eventType)) return invalid('eventType');
+    return createNonWeddingEvent(body.eventType, body);
   }
 
   const bride = text(body.bride, 80);
@@ -78,6 +87,58 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (isAlreadyExists(error)) return NextResponse.json({ error: 'wedding_exists' }, { status: 409 });
     console.error('Error en POST /api/admin/weddings:', error);
+    return NextResponse.json({ error: 'server_error' }, { status: 500 });
+  }
+}
+
+// Spec 34 — alta de un evento que no es boda desde el operador. Las validaciones de `plannerEmail`,
+// `templateId`, `albumOnly`, fecha e id son las mismas que en la boda; los dueños llegan en
+// `ownerEmails` (1 a 3) en lugar de `brideEmail`/`groomEmail`.
+async function createNonWeddingEvent(eventType: EventType, body: Record<string, unknown>) {
+  const profile = getEventProfile(eventType);
+  const names = Array.isArray(body.honorees) ? body.honorees.map((n) => text(n, 80)).filter(Boolean) : [];
+  const plannerEmail = text(body.plannerEmail, 120).toLowerCase();
+  const date = text(body.date, 10);
+  const weddingId = text(body.weddingId, 50);
+  const albumOnly = body.albumOnly === true;
+  const rawOwners = Array.isArray(body.ownerEmails) ? body.ownerEmails.map((e) => text(e, 120).toLowerCase()).filter(Boolean) : [];
+
+  if (names.length > profile.honorees.max) return invalid('honorees');
+  if (rawOwners.some((e) => !isValidEmail(e))) return invalid('ownerEmails');
+  if (plannerEmail && !isValidEmail(plannerEmail)) return invalid('plannerEmail');
+  if (plannerEmail && rawOwners.includes(plannerEmail)) return invalid('plannerEmail');
+  if (!isValidIsoDate(date)) return invalid('date');
+  // Spec 39 — el template debe ser de su tipo (un XV usa los templates de XV).
+  if (!albumOnly && !isTemplateIdFor(eventType, body.templateId)) return invalid('templateId');
+  if (!isValidWeddingId(weddingId)) return invalid('weddingId');
+  const ownerEmails = [...rawOwners, plannerEmail].filter(Boolean);
+  if (ownerEmails.length === 0) return invalid('owners');
+  const emails = normalizeEmailList(ownerEmails, 1, 3);
+  if (!emails) return invalid('owners');
+
+  const event = createInitialEventData(weddingId, eventType);
+  event.honorees = names.map((name) => ({ name }));
+  event.plannerEmail = plannerEmail || null;
+  event.event.date = `${date}T16:00:00.000Z`;
+  if (albumOnly) {
+    event.tier = 'free';
+    event.selectedGuestTickets = false;
+    event.photoAlbum = { enabled: true, mode: 'open', activatedAt: new Date().toISOString(), style: DEFAULT_ALBUM_STYLE };
+  } else {
+    event.template = { id: body.templateId as string };
+  }
+
+  try {
+    const { getAdminDb } = await import('../../../../lib/firebase-admin');
+    const db = getAdminDb();
+    const batch = db.batch();
+    batch.create(db.collection('weddings').doc(weddingId), event as unknown as FirebaseFirestore.DocumentData);
+    batch.create(db.collection('weddingOwners').doc(weddingId), { emails });
+    await batch.commit();
+    return NextResponse.json({ id: weddingId }, { status: 201 });
+  } catch (error) {
+    if (isAlreadyExists(error)) return NextResponse.json({ error: 'wedding_exists' }, { status: 409 });
+    console.error('Error en POST /api/admin/weddings (evento):', error);
     return NextResponse.json({ error: 'server_error' }, { status: 500 });
   }
 }

@@ -592,12 +592,16 @@ export function AiStoryModal({
   withEnglish,
   onClose,
   onUseText,
+  variant = 'wedding',
 }: {
   weddingId: string;
   withEnglish: boolean;
   onClose: () => void;
   onUseText: (es: string, en: string | null) => void;
+  // Spec 39 — 'xv': las preguntas y etiquetas hablan de la quinceañera (el prompt lo arma el servidor).
+  variant?: 'wedding' | 'xv';
 }) {
+  const xv = variant === 'xv';
   const ai = useEditorAi();
   const [howMet, setHowMet] = useState('');
   const [anecdote, setAnecdote] = useState('');
@@ -640,16 +644,16 @@ export function AiStoryModal({
         {!result ? (
           <div className="space-y-4">
             <div>
-              <label className="block text-[13px] font-semibold text-[#27272A] mb-2">¿Cómo se conocieron?</label>
-              <textarea rows={2} value={howMet} onChange={(e) => setHowMet(e.target.value)} className={aiInputBase} placeholder="En la universidad, por medio de amigos en común..." />
+              <label className="block text-[13px] font-semibold text-[#27272A] mb-2">{xv ? 'Cuéntanos de ti' : '¿Cómo se conocieron?'}</label>
+              <textarea rows={2} value={howMet} onChange={(e) => setHowMet(e.target.value)} className={aiInputBase} placeholder={xv ? 'Lo que te gusta, cómo eres, lo que significan para ti estos XV...' : 'En la universidad, por medio de amigos en común...'} />
             </div>
             <div>
-              <label className="block text-[13px] font-semibold text-[#27272A] mb-2">Una anécdota o momento especial</label>
-              <textarea rows={2} value={anecdote} onChange={(e) => setAnecdote(e.target.value)} className={aiInputBase} placeholder="El primer viaje juntos, la pedida de mano..." />
+              <label className="block text-[13px] font-semibold text-[#27272A] mb-2">{xv ? 'A quién quieres agradecer o un recuerdo especial' : 'Una anécdota o momento especial'}</label>
+              <textarea rows={2} value={anecdote} onChange={(e) => setAnecdote(e.target.value)} className={aiInputBase} placeholder={xv ? 'A mis papás, a mi abuela, el día que elegí mi vestido...' : 'El primer viaje juntos, la pedida de mano...'} />
             </div>
             <div>
               <label className="block text-[13px] font-semibold text-[#27272A] mb-2">Tono deseado</label>
-              <input type="text" value={tone} onChange={(e) => setTone(e.target.value)} className={aiInputBase} placeholder="Cálido, divertido, romántico..." />
+              <input type="text" value={tone} onChange={(e) => setTone(e.target.value)} className={aiInputBase} placeholder={xv ? 'Emotivo, divertido, elegante...' : 'Cálido, divertido, romántico...'} />
             </div>
             {loading && <div className="h-24 rounded-lg ai-field-loading" />}
             {error && <p className="text-[12px] font-semibold text-[#B91C1C]">{error}</p>}
@@ -663,12 +667,12 @@ export function AiStoryModal({
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="block text-[13px] font-semibold text-[#27272A] mb-2">Historia en Español</label>
+              <label className="block text-[13px] font-semibold text-[#27272A] mb-2">{xv ? 'Mensaje en Español' : 'Historia en Español'}</label>
               <textarea rows={4} value={result.es} onChange={(e) => setResult({ ...result, es: e.target.value })} className={aiInputBase} />
             </div>
             {withEnglish && (
               <div>
-                <label className="block text-[13px] font-semibold text-[#27272A] mb-2">Historia en Inglés</label>
+                <label className="block text-[13px] font-semibold text-[#27272A] mb-2">{xv ? 'Mensaje en Inglés' : 'Historia en Inglés'}</label>
                 <textarea rows={4} value={result.en} onChange={(e) => setResult({ ...result, en: e.target.value })} className={aiInputBase} />
               </div>
             )}

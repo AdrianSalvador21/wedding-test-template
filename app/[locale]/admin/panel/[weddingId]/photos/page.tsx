@@ -3,11 +3,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Camera, CalendarClock, Download, Eye, EyeOff, Lock, QrCode, Trash2, Users } from 'lucide-react';
+import { getEventType } from '../../../../../../lib/event-types';
+import { getPanelText } from '../../../../../../lib/event-types/panel';
 import { usePanelData } from '../../../../../../components/admin/panel/PanelDataContext';
 import { AdminButton, AdminStatCard, AdminStatusPill, AdminTopBar, manrope } from '../../../../../../components/admin/ui';
 import { useAuth } from '../../../../../../lib/auth-context';
 import { ALBUM_WEDDING_LIMIT, formatAlbumDate, formatAlbumTime, photoFileName, type AlbumMode, type AlbumPhase, type AlbumStyleId } from '../../../../../../lib/album';
 import AlbumQrCard, { albumPath, albumPublicUrl, downloadAlbumQr } from '../../../../../../components/admin/album/AlbumQrCard';
+import { isXvTemplate } from '../../../../../../lib/xv/templates';
 import AlbumShareCard from '../../../../../../components/admin/album/AlbumShareCard';
 import DeletePhotoModal from '../../../../../../components/admin/album/DeletePhotoModal';
 import AlbumZipModal, { type ZipPhoto } from '../../../../../../components/admin/album/AlbumZipModal';
@@ -66,6 +69,8 @@ export default function PhotosPage() {
   // Spec 30 — también las bodas gratis tienen álbum (sin invitación) cuando el operador lo activa.
   const enabled = weddingData?.photoAlbum?.enabled === true;
   const names = { bride: weddingData?.couple?.bride?.name || '', groom: weddingData?.couple?.groom?.name || '' };
+  // Spec 39 — textos por tipo de evento ("la boda" / "los XV").
+  const panelText = getPanelText(getEventType(weddingData));
   const language = weddingData?.defaultLanguage === 'en' ? 'en' : 'es';
 
   const load = useCallback(async () => {
@@ -197,6 +202,8 @@ export default function PhotosPage() {
 
   // Diseño del QR y del álbum: el estilo elegido (boda gratis) o el template de la invitación.
   const albumStyle = album?.style ?? weddingData?.template?.id;
+  // Spec 37/38 — cada template de XV tiene su propia tarjeta QR; las bodas siguen con el estilo de su álbum.
+  const qrTemplate = isXvTemplate(weddingData?.template?.id) ? weddingData?.template?.id : albumStyle;
 
   const openZip = () => {
     if (!album) return;
@@ -208,7 +215,7 @@ export default function PhotosPage() {
   const downloadQr = async () => {
     setQrBusy(true);
     try {
-      await downloadAlbumQr(weddingId, albumStyle, names, language);
+      await downloadAlbumQr(weddingId, qrTemplate, names, language, weddingData?.eventType, weddingData ?? undefined);
     } finally {
       setQrBusy(false);
     }
@@ -243,7 +250,7 @@ export default function PhotosPage() {
 
   const modes: { id: AlbumMode; title: string; desc: string }[] = [
     { id: 'open', title: 'Álbum abierto', desc: 'Cada foto aparece en el álbum en cuanto se sube.' },
-    { id: 'disposable', title: 'Cámara desechable', desc: `Cada invitado ve solo sus fotos. El álbum se revela el ${revealLong || 'día siguiente de la boda'} a las 10:00.` },
+    { id: 'disposable', title: 'Cámara desechable', desc: `Cada invitado ve solo sus fotos. El álbum se revela el ${revealLong || `día siguiente de ${panelText.the}`} a las 10:00.` },
   ];
 
   return (
@@ -297,7 +304,7 @@ export default function PhotosPage() {
         )}
 
         {album?.standalone && (
-          <AlbumStyleCard style={album.style} names={names} albumHref={albumPath(weddingId, language)} disabled={album.phase === 'expired'} onChange={changeStyle} />
+          <AlbumStyleCard style={album.style} names={names} albumHref={albumPath(weddingId, language, weddingData.eventType)} disabled={album.phase === 'expired'} onChange={changeStyle} />
         )}
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -314,8 +321,8 @@ export default function PhotosPage() {
 
         {album && (
           <AlbumShareCard
-            url={albumPublicUrl(weddingId, language)}
-            openHref={albumPath(weddingId, language)}
+            url={albumPublicUrl(weddingId, language, weddingData.eventType)}
+            openHref={albumPath(weddingId, language, weddingData.eventType)}
             phase={album.phase}
             mode={album.mode}
             uploadsClosed={album.uploadsClosed}
@@ -365,7 +372,7 @@ export default function PhotosPage() {
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">Fechas</span>
             <div className="flex flex-col gap-1">
               <span className="text-[13px] font-semibold text-[#3F3F46]">Subida de fotos</span>
-              <span className="text-sm font-medium text-[#0A0A0A] leading-snug">{opensLong && closesLong ? `Del ${opensLong} al ${closesLong}` : 'Define la fecha de la boda en el Editor.'}</span>
+              <span className="text-sm font-medium text-[#0A0A0A] leading-snug">{opensLong && closesLong ? `Del ${opensLong} al ${closesLong}` : `Define la ${panelText.dateLabel.toLowerCase()} en el Editor.`}</span>
             </div>
             <div className="flex flex-col gap-1 border-t border-[rgba(0,0,0,0.06)] pt-3">
               <span className="text-[13px] font-semibold text-[#3F3F46]">Se guardan hasta</span>
@@ -376,7 +383,7 @@ export default function PhotosPage() {
 
           {/* En celular el QR ya está en el botón "QR" de la barra superior. */}
           <div className="hidden lg:flex lg:flex-col [&>section]:flex-1">
-            <AlbumQrCard weddingId={weddingId} templateId={albumStyle} names={names} language={language} />
+            <AlbumQrCard weddingId={weddingId} templateId={qrTemplate} names={names} language={language} eventType={weddingData.eventType} event={weddingData} />
           </div>
         </div>
 
@@ -401,7 +408,7 @@ export default function PhotosPage() {
 
           {album && album.photos.length === 0 && (
             <div className="bg-[#FAFAFA] border-[1.5px] border-dashed border-[rgba(0,0,0,0.18)] rounded-xl px-5 py-12 text-center text-sm font-medium text-[#3F3F46]">
-              Aún no hay fotos. Comparte el QR o el link de la invitación el día de la boda.
+              {`Aún no hay fotos. Comparte el QR o el link de la invitación el ${panelText.eventDayLabel}.`}
             </div>
           )}
           {album && album.photos.length > 0 && visiblePhotos.length === 0 && <p className="m-0 text-sm text-[#71717A]">No hay fotos ocultas.</p>}

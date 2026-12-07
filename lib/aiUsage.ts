@@ -1,6 +1,8 @@
 import { doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { db } from './firebase';
 import { DEFAULT_USAGE_LIMIT, TRANSLATE_USAGE_LIMIT } from './aiLimits';
+import { getEventType } from './event-types';
+import type { AiRunContext } from './aiEventContext';
 
 export { DEFAULT_USAGE_LIMIT, TRANSLATE_USAGE_LIMIT };
 
@@ -32,7 +34,7 @@ function getNestedCount(obj: Record<string, unknown> | undefined, path: string):
 export async function checkAndIncrementUsage<T>(
   weddingId: string,
   counterPath: string,
-  run: () => Promise<T>,
+  run: (ctx: AiRunContext) => Promise<T>,
   options: { limit?: number; countIf?: (result: T) => boolean; extra?: { path: string; limit: number }[] } = {}
 ): Promise<UsageResult<T>> {
   const limit = options.limit ?? DEFAULT_USAGE_LIMIT;
@@ -55,9 +57,16 @@ export async function checkAndIncrementUsage<T>(
     }
   }
 
+  // Spec 39 — el tipo de evento sale del documento (no del cliente): con una boda es 'wedding'.
+  const data = docSnap.data();
+  const ctx: AiRunContext = {
+    eventType: getEventType(data),
+    honoree: Array.isArray(data?.honorees) && typeof data.honorees[0]?.name === 'string' ? data.honorees[0].name.trim() : '',
+  };
+
   let result: T;
   try {
-    result = await run();
+    result = await run(ctx);
   } catch (err) {
     return { ok: false, reason: 'error', message: err instanceof Error ? err.message : 'Error desconocido' };
   }

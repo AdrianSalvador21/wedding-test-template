@@ -1,13 +1,15 @@
 'use client';
 
 import { useTranslations } from '../lib/translations';
+import { eventPath } from '../lib/event-links';
+import type { EventType } from '../src/types/wedding';
 
 // Spec 27 — franja fija sobre la invitación completa cuando un admin o dueño la abre con
 // `?preview=full` mientras el save the date está activo. Solo la ve quien tiene sesión.
-export default function SaveTheDatePreviewBar({ weddingId }: { weddingId: string }) {
+export default function SaveTheDatePreviewBar({ weddingId, eventType }: { weddingId: string; eventType?: EventType }) {
   const { t, currentLanguage } = useTranslations('saveTheDate');
   const guestViewHref = (() => {
-    if (typeof window === 'undefined') return `/${currentLanguage}/wedding/${weddingId}`;
+    if (typeof window === 'undefined') return eventPath({ eventType, id: weddingId, locale: currentLanguage });
     const url = new URL(window.location.href);
     url.searchParams.delete('preview');
     url.searchParams.delete('vista');

@@ -11,6 +11,8 @@ import { useThemePatterns, useTheme } from '../lib/theme-context';
 import { useTranslations } from '../lib/translations';
 import type { WeddingInvitation, FirebaseGuest } from '../src/types/wedding';
 import InvitationOverlayV2 from './sections-v2/InvitationOverlayV2';
+import { isXvTemplate } from '../lib/xv/templates';
+import { XvWelcomeScreen } from './xv/screens';
 import { albumPhase } from '../lib/album';
 import { albumHref } from './album/AlbumFab';
 
@@ -129,7 +131,7 @@ const InvitationOverlay: React.FC<InvitationOverlayProps> = ({ guestId, weddingI
     const phase = albumPhase(currentWedding);
     if (phase !== 'open' && phase !== 'closed') return;
     setAlbumCta({
-      href: albumHref(currentWedding.id, currentLocale, guestId),
+      href: albumHref(currentWedding.id, currentLocale, guestId, currentWedding.eventType),
       label: phase === 'open' ? tAlbum('shareCta') : tAlbum('viewAlbumCta'),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -158,6 +160,27 @@ const InvitationOverlay: React.FC<InvitationOverlayProps> = ({ guestId, weddingI
   });
 
   const { bride, groom } = currentWedding.couple;
+
+  // Spec 37/38 — bienvenida propia de cada template de XV. Las bodas siguen abajo sin cambios.
+  if (isXvTemplate(templateId)) {
+    return (
+      <XvWelcomeScreen
+        templateId={templateId}
+        wedding={currentWedding}
+        guestName={guestInfo ? guestInfo.name : null}
+        seats={guestInfo ? guestInfo.guestCount : null}
+        message={guestInfo ? guestInfo.coupleMessage || null : null}
+        isDemo={isDemoMode}
+        lang={currentLocale === 'en' ? 'en' : 'es'}
+        albumCta={albumCta}
+        onOpen={() => {
+          // El telón ya terminó de subir: se libera el scroll y se retira sin la espera de 500 ms.
+          setIsVisible(false);
+          onClose();
+        }}
+      />
+    );
+  }
 
   if (templateId === 'template-02') {
     return (

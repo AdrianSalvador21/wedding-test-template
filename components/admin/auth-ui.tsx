@@ -2,12 +2,12 @@
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useParams } from 'next/navigation';
-import { AlertCircle, ArrowRight, Camera, CheckCircle2, Heart, LayoutGrid, Loader2, Lock, Mail, Sparkles, Users } from 'lucide-react';
+import { AlertCircle, ArrowRight, Camera, CheckCircle2, Crown, Heart, LayoutGrid, Loader2, Lock, Mail, Sparkles, Users } from 'lucide-react';
 import { manrope } from './ui';
 import { fraunces } from '../../lib/brand';
 import { useAuth } from '../../lib/auth-context';
 import { whatsappUrl } from '../../lib/contact';
-import { useFreeWeddingForm, FreeWeddingFields } from './FreeWeddingTools';
+import { useFreeWeddingForm, FreeWeddingFields, EventTypePicker } from './FreeWeddingTools';
 import BrandWordmark from '../BrandWordmark';
 
 // Piezas de las pantallas de acceso (login, verificación, sin boda, sin acceso).
@@ -319,6 +319,35 @@ export function NoWeddingsScreen() {
     setStep(3);
   });
   const recoveryMessage = `Hola, ya contraté mi invitación con Invyta (correo: ${auth.email}) y no la veo en mi cuenta.`;
+  // Spec 39 — primer paso "¿Qué celebras?". Al elegir Boda, los pasos siguientes son los de siempre.
+  const [picked, setPicked] = useState(false);
+  const isXv = form.eventType === 'xv';
+
+  if (!picked) {
+    return (
+      <AuthScreen showHelp={false}>
+        <div className="flex flex-col gap-[20px]">
+          <div className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#AE5730]">Bienvenida a Invyta</div>
+          <OnboardingTitle>
+            ¿Qué <OnboardingEmphasis>celebras</OnboardingEmphasis>?
+          </OnboardingTitle>
+          <p className="m-0 text-sm leading-[1.6] text-[#3F3F46]">Elige tu evento y armamos tu cuenta a la medida.</p>
+          <EventTypePicker variant="cards" value={form.eventType} onChange={form.setEventType} label="¿Qué celebras?" />
+          <AuthButton onClick={() => setPicked(true)}>Continuar</AuthButton>
+        </div>
+        <p className="m-0 text-xs leading-normal text-[#71717A] text-center">
+          ¿Ya contrataste una invitación con diseño?{' '}
+          <a href={whatsappUrl(recoveryMessage)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0A0A0A] underline">
+            Escríbenos por WhatsApp
+          </a>{' '}
+          para ligarla a tu cuenta.
+        </p>
+        <div className="border-t border-[rgba(0,0,0,0.08)] pt-4 text-center">
+          <TextLink onClick={() => void auth.signOut()}>Cerrar sesión</TextLink>
+        </div>
+      </AuthScreen>
+    );
+  }
 
   return (
     <AuthScreen showHelp={false}>
@@ -326,14 +355,23 @@ export function NoWeddingsScreen() {
 
       {step === 0 && (
         <div className="flex flex-col gap-[22px]">
-          <IconBadge icon={Heart} />
+          <IconBadge icon={isXv ? Crown : Heart} />
           <OnboardingTitle>
             Bienvenida a <OnboardingEmphasis>Invyta</OnboardingEmphasis>.
           </OnboardingTitle>
           <p className="m-0 text-sm leading-[1.6] text-[#3F3F46]">
-            Tu boda, en una invitación que se siente tuya. En un par de minutos armamos tu lista de invitados y tus mesas.
+            {isXv
+              ? 'Tus XV, en una invitación que se siente tuya. En un par de minutos armamos tu lista de invitados y tus mesas.'
+              : 'Tu boda, en una invitación que se siente tuya. En un par de minutos armamos tu lista de invitados y tus mesas.'}
           </p>
-          <AuthButton onClick={() => setStep(1)}>Comenzar</AuthButton>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setPicked(false)} className="text-[13px] font-semibold text-[#71717A] hover:text-[#0A0A0A]">
+              Atrás
+            </button>
+            <div className="flex-1">
+              <AuthButton onClick={() => setStep(1)}>Comenzar</AuthButton>
+            </div>
+          </div>
         </div>
       )}
 
@@ -378,7 +416,7 @@ export function NoWeddingsScreen() {
               Atrás
             </button>
             <div className="flex-1">
-              <AuthButton onClick={() => setStep(2)}>Crear mi boda gratis</AuthButton>
+              <AuthButton onClick={() => setStep(2)}>{isXv ? 'Crear mis XV gratis' : 'Crear mi boda gratis'}</AuthButton>
             </div>
           </div>
         </div>
@@ -387,7 +425,15 @@ export function NoWeddingsScreen() {
       {step === 2 && (
         <form onSubmit={form.submit} noValidate className="flex flex-col gap-[20px]">
           <OnboardingTitle>
-            ¿Quiénes se <OnboardingEmphasis>casan</OnboardingEmphasis>?
+            {isXv ? (
+              <>
+                ¿Quién cumple <OnboardingEmphasis>quince</OnboardingEmphasis>?
+              </>
+            ) : (
+              <>
+                ¿Quiénes se <OnboardingEmphasis>casan</OnboardingEmphasis>?
+              </>
+            )}
           </OnboardingTitle>
           <FreeWeddingFields form={form} />
           <div className="flex items-center gap-3">
@@ -396,7 +442,7 @@ export function NoWeddingsScreen() {
             </button>
             <div className="flex-1">
               <AuthButton type="submit" loading={form.submitting}>
-                Crear mi boda
+                {isXv ? 'Crear mis XV' : 'Crear mi boda'}
               </AuthButton>
             </div>
           </div>
@@ -409,11 +455,25 @@ export function NoWeddingsScreen() {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <OnboardingTitle>
-            Tu boda está <OnboardingEmphasis>lista</OnboardingEmphasis>.
+            {isXv ? (
+              <>
+                Tus XV están <OnboardingEmphasis>listos</OnboardingEmphasis>.
+              </>
+            ) : (
+              <>
+                Tu boda está <OnboardingEmphasis>lista</OnboardingEmphasis>.
+              </>
+            )}
           </OnboardingTitle>
           <div className="border border-[rgba(0,0,0,0.08)] rounded-xl p-4 flex flex-col gap-1">
             <span style={{ ...fraunces, fontStyle: 'italic', fontWeight: 500 }} className="text-lg text-[#0A0A0A]">
-              {form.bride.trim()} &amp; {form.groom.trim()}
+              {isXv ? (
+                form.honoree.trim()
+              ) : (
+                <>
+                  {form.bride.trim()} &amp; {form.groom.trim()}
+                </>
+              )}
             </span>
             <span className="text-xs text-[#71717A]">{formatWeddingDate(form.date) || 'Fecha por confirmar'}</span>
           </div>

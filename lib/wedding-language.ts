@@ -31,8 +31,18 @@ export function getEnglishFields(
     fields.push({ id, tab, tabLabel, label, es: esOf(value), en: enOf(value), path: `${pathBase}.en` });
   };
 
-  add('couple', 'Pareja', 'Historia de amor', data.couple?.story, 'couple.story', 'couple|story');
-  add('couple', 'Pareja', 'Frase especial', data.couple?.quote, 'couple.quote', 'couple|quote');
+  // Spec 39 — un XV no tiene historia de amor: tiene el mensaje de la quinceañera y el color reservado.
+  const isXv = data.eventType === 'xv';
+  if (isXv) {
+    add('honoree', 'Quinceañera', 'Frase destacada', data.xv?.message?.quote, 'xv.message.quote', 'xv|quote');
+    (data.xv?.message?.paragraphs ?? []).forEach((paragraph, i) => {
+      add('honoree', 'Quinceañera', `Mensaje: párrafo ${i + 1}`, paragraph, `xv.message.paragraphs.${i}`, `xv|message|${i}`);
+    });
+    if (data.xv?.reservedColor) add('honoree', 'Quinceañera', 'Color reservado', data.xv.reservedColor.name, 'xv.reservedColor.name', 'xv|reservedColor');
+  } else {
+    add('couple', 'Pareja', 'Historia de amor', data.couple?.story, 'couple.story', 'couple|story');
+    add('couple', 'Pareja', 'Frase especial', data.couple?.quote, 'couple.quote', 'couple|quote');
+  }
 
   add('event', 'Evento', 'Código de vestimenta: estilo', data.event?.dressCode?.style, 'event.dressCode.style', 'dressCode|style');
   add('event', 'Evento', 'Código de vestimenta: descripción', data.event?.dressCode?.description, 'event.dressCode.description', 'dressCode|description');
@@ -47,10 +57,11 @@ export function getEnglishFields(
   });
 
   (data.accommodation?.hotels ?? []).forEach((hotel, i) => {
-    add('accommodation', 'Hoteles Recomendados', `Hotel ${i + 1}: descripción`, hotel.description, `accommodation.hotels.${i}.description`, `hotels|${hotel.id ?? i}|description`);
+    add('accommodation', isXv ? 'Hoteles' : 'Hoteles Recomendados', `Hotel ${i + 1}: descripción`, hotel.description, `accommodation.hotels.${i}.description`, `hotels|${hotel.id ?? i}|description`);
   });
 
-  (data.accommodation?.recommendedPlaces ?? []).forEach((place, i) => {
+  // En XV no hay "Lugares recomendados" (ningún template de XV lo muestra).
+  (isXv ? [] : data.accommodation?.recommendedPlaces ?? []).forEach((place, i) => {
     add('recommendedPlaces', 'Lugares Recomendados', `Lugar ${i + 1}: descripción`, place.description, `accommodation.recommendedPlaces.${i}.description`, `places|${place.id ?? i}|description`);
   });
 
@@ -65,7 +76,7 @@ export function getEnglishFields(
   }
 
   if (options.includeDisabled || data.adultOnlyEvent?.enabled) {
-    add('settings', 'Solo adultos', 'Mensaje para los invitados', data.adultOnlyEvent?.message, 'adultOnlyEvent.message', 'adults|message');
+    add('settings', isXv ? 'Niños' : 'Solo adultos', 'Mensaje para los invitados', data.adultOnlyEvent?.message, 'adultOnlyEvent.message', 'adults|message');
   }
 
   return fields;

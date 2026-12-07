@@ -6,8 +6,13 @@ import { Camera, Check, Copy, Info, Loader2, MessageCircle, Trash2, X } from 'lu
 import { AdminToggle, manrope } from './ui';
 import { useAuth, type LinkedWedding } from '../../lib/auth-context';
 import { isValidWeddingId, slugifyWeddingNames } from '../../lib/wedding-defaults';
+import { eventUrl } from '../../lib/event-links';
 import { EMAIL_RE, MAX_OWNER_EMAILS, TEMPLATE_OPTIONS, isValidEmail, isValidIsoDate, type TemplateId } from '../../lib/admin-validation';
 import { ALBUM_PRICE } from '../../lib/marketing-content';
+import type { EventType } from '../../src/types/wedding';
+import { EventTypePicker } from './EventTypePicker';
+import { NewXvEventForm, XvTemplatePicker } from './NewXvEventForm';
+import type { XvTemplateId } from '../../lib/xv/templates';
 
 // Alta de invitaciones y edición de correos con acceso (solo operador, spec 08).
 
@@ -85,7 +90,7 @@ export function Btn({ children, onClick, type = 'button', ghost = false, loading
   );
 }
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -94,7 +99,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function CopyRow({ label, value }: { label: string; value: string }) {
+export function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
@@ -187,6 +192,9 @@ export function NewWeddingModal({ onClose, onCreated }: { onClose: () => void; o
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<CreatedWedding | null>(null);
   const [messageCopied, setMessageCopied] = useState(false);
+  // Spec 39 — "Nuevo evento": con Boda el formulario es el de siempre; con XV se usa NewXvEventForm.
+  const [eventType, setEventType] = useState<EventType>('wedding');
+  const [xvDone, setXvDone] = useState(false);
 
   useEffect(() => {
     if (!idTouched) setWeddingId(slugifyWeddingNames(bride, groom));
@@ -284,13 +292,13 @@ export function NewWeddingModal({ onClose, onCreated }: { onClose: () => void; o
 
   if (created) {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const inviteUrl = `${origin}/es/wedding/${created.id}`;
+    const inviteUrl = eventUrl(origin, { eventType: undefined, id: created.id, locale: 'es' });
     const loginUrl = `${origin}/login`;
     // Spec 17 — sin nombres de pareja (boda creada solo con el correo del planner), el
     // mensaje se dirige al planner en vez de "Hola {bride} y {groom}...".
     const hasCouple = !!(created.bride || created.groom);
     const emailsText = created.emails.length > 1 ? `${created.emails[0]} (o ${created.emails[1]})` : created.emails[0];
-    const albumUrl = `${origin}/wedding/${created.id}/fotos`;
+    const albumUrl = eventUrl(origin, { eventType: undefined, id: created.id, prefix: 'none', sub: 'fotos' });
     const albumMessage = `Hola${hasCouple ? ` ${created.bride} y ${created.groom}` : ''}, ya está listo el álbum de fotos de su boda en Invyta.\n\nPara administrarlo:\n1. Entren a ${loginUrl}\n2. Creen su cuenta con este correo: ${emailsText} y verifíquenlo desde el mensaje que les llega.\n3. Al entrar, vayan a la sección Fotos: ahí eligen el estilo del álbum, descargan el QR para las mesas y mandan a cada invitado su link.\n\nSi algo no funciona, respóndanme por aquí.`;
     const message = created.albumOnly
       ? albumMessage
@@ -356,7 +364,15 @@ export function NewWeddingModal({ onClose, onCreated }: { onClose: () => void; o
   }
 
   return (
-    <Modal title="Nueva boda" sub="Crea la base de la boda. La pareja entra con su correo y ve su panel." onClose={onClose}>
+    <Modal
+      title={eventType === 'xv' && xvDone ? 'Invitación creada' : 'Nuevo evento'}
+      sub={eventType === 'xv' ? 'Crea la base de los XV. La quinceañera o su familia entra con su correo y ve su panel.' : 'Crea la base de la boda. La pareja entra con su correo y ve su panel.'}
+      onClose={onClose}
+    >
+      {!xvDone && <EventTypePicker value={eventType} onChange={setEventType} />}
+      {eventType === 'xv' ? (
+        <NewXvEventForm locale={locale} onClose={onClose} onCreated={onCreated} onDone={setXvDone} />
+      ) : (
       <form onSubmit={submit} noValidate className="flex flex-col gap-[22px]">
         {banner && (
           <div role="alert" className="flex gap-2.5 items-start bg-[rgba(185,28,28,0.06)] border border-[rgba(185,28,28,0.3)] rounded-[10px] px-3.5 py-3 text-[13px] text-[#7F1D1D]">
@@ -473,6 +489,7 @@ export function NewWeddingModal({ onClose, onCreated }: { onClose: () => void; o
           </Btn>
         </div>
       </form>
+      )}
     </Modal>
   );
 }
@@ -631,8 +648,10 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
   const uid = useId();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  // Spec 39 — un XV elige entre los templates de XV y su dirección es /xv/.
+  const isXv = wedding.eventType === 'xv';
   const [initial, setInitial] = useState<{
-    templateId: TemplateId;
+    templateId: string;
     guestCount: number;
     plannerEmail: string | null;
     tier: 'free' | 'template';
@@ -640,7 +659,7 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
     albumActivatedAt: string | null;
   } | null>(null);
   const [albumEnabled, setAlbumEnabled] = useState(false);
-  const [templateId, setTemplateId] = useState<TemplateId>('template-01');
+  const [templateId, setTemplateId] = useState<string>('template-01');
   const [newId, setNewId] = useState(wedding.id);
   const [plannerEmail, setPlannerEmail] = useState('');
   const [idProblem, setIdProblem] = useState<string | null>(null);
@@ -773,7 +792,11 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
       )}
       {initial && (
         <>
-          <TemplatePicker value={templateId} onChange={setTemplateId} name={`${uid}-tpl`} />
+          {isXv ? (
+            <XvTemplatePicker value={templateId as XvTemplateId} onChange={setTemplateId} name={`${uid}-tpl`} />
+          ) : (
+            <TemplatePicker value={templateId as TemplateId} onChange={setTemplateId} name={`${uid}-tpl`} />
+          )}
           <Field
             label="Correo del wedding planner (opcional)"
             htmlFor={`${uid}-planner`}
@@ -811,7 +834,7 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
             }
           >
             <div className={`flex items-stretch h-[46px] rounded-lg border overflow-hidden ${locked ? 'bg-[#F4F4F5]' : 'bg-white'} ${idProblem ? 'border-[#B91C1C]' : 'border-[rgba(0,0,0,0.14)]'}`}>
-              <span className="flex items-center px-3 bg-[#F4F4F5] text-[13px] text-[#71717A] font-mono">/wedding/</span>
+              <span className="flex items-center px-3 bg-[#F4F4F5] text-[13px] text-[#71717A] font-mono">{isXv ? '/xv/' : '/wedding/'}</span>
               <input
                 id={`${uid}-id`}
                 type="text"

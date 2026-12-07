@@ -1,5 +1,7 @@
 'use client';
 
+import { getEventProfile, getEventType } from '../../../../../../lib/event-types';
+import { getPanelText } from '../../../../../../lib/event-types/panel';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -197,9 +199,17 @@ export default function CheckInPanelPage() {
   const pendingRows = q ? pending.rows.filter((r) => normalizeSearch(r.g.name).includes(q) || r.tables.some((t) => normalizeSearch(t).includes(q))) : pending.rows;
 
   const eventDayOn = weddingData?.eventDay?.enabled === true;
+  // Spec 39 — "día de la boda" / "día de los XV" según el tipo de evento.
+  const panelText = getPanelText(getEventType(weddingData));
+  const day = panelText.eventDayLabel;
   const isFree = weddingData?.tier === 'free';
   const ago = updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : null;
-  const waText = link ? `Hola, este es el link para el check-in de la boda de ${snapshot?.wedding.bride || ''} y ${snapshot?.wedding.groom || ''}. Ábrelo en Safari o Chrome: ${link}` : '';
+  // Spec 36 — boda: el mismo texto de siempre; otros tipos: "…check-in de los XV años de Sofía".
+  const waText = link
+    ? getEventType(snapshot?.wedding) === 'wedding'
+      ? `Hola, este es el link para el check-in de la boda de ${snapshot?.wedding.bride || ''} y ${snapshot?.wedding.groom || ''}. Ábrelo en Safari o Chrome: ${link}`
+      : `Hola, este es el link para el check-in de ${getEventProfile(getEventType(snapshot?.wedding)).staffLabels.the} de ${snapshot?.wedding.title || ''}. Ábrelo en Safari o Chrome: ${link}`
+    : '';
 
   if (!data && !error) {
     return (
@@ -247,8 +257,8 @@ export default function CheckInPanelPage() {
                     {data.enabled
                       ? isFree
                         ? 'Las hostess pueden usar su link y buscar a cada invitado por nombre.'
-                        : 'Las hostess pueden usar su link. Cada invitado tiene su QR de entrada el día de la boda.'
-                      : 'Al activarlo se crea el link para las hostess y cada invitado tiene su QR de entrada el día de la boda.'}
+                        : `Las hostess pueden usar su link. Cada invitado tiene su QR de entrada el ${day}.`
+                      : `Al activarlo se crea el link para las hostess y cada invitado tiene su QR de entrada el ${day}.`}
                   </span>
                 </div>
                 <span className={`hidden sm:inline-flex flex-shrink-0 h-[26px] items-center px-2.5 rounded-full text-xs font-semibold ${data.enabled ? 'bg-[#F0FDF4] text-[#15803D]' : 'bg-[#F4F4F5] text-[#52525B]'}`}>
@@ -258,7 +268,7 @@ export default function CheckInPanelPage() {
               {data.ended && (
                 <div className="flex gap-2.5 items-start bg-[#F4F4F5] rounded-[10px] px-3.5 py-3 text-[13px] text-[#3F3F46]">
                   <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                  <span>El check-in terminó (el link vence a las 23:59 del día siguiente a la boda). Los resultados quedan aquí.</span>
+                  <span>{`El check-in terminó (el link vence a las 23:59 del día siguiente a ${panelText.the}). Los resultados quedan aquí.`}</span>
                 </div>
               )}
               {data.enabled && !isFree && (
@@ -270,8 +280,8 @@ export default function CheckInPanelPage() {
                     </span>
                     <span>
                       {eventDayOn
-                        ? 'El día de la boda, el pase de cada invitado muestra su mesa, el plano y su QR de entrada. Si lo cierran, lo vuelven a abrir con “Mi pase”.'
-                        : 'El día de la boda, cada link personal muestra “Mi QR de entrada”. Si activas Día del evento, el QR va dentro de su pase junto con su mesa y el plano.'}
+                        ? `El ${day}, el pase de cada invitado muestra su mesa, el plano y su QR de entrada. Si lo cierran, lo vuelven a abrir con “Mi pase”.`
+                        : `El ${day}, cada link personal muestra “Mi QR de entrada”. Si activas Día del evento, el QR va dentro de su pase junto con su mesa y el plano.`}
                     </span>
                   </div>
                   {!eventDayOn && (
@@ -351,7 +361,7 @@ export default function CheckInPanelPage() {
                 <section className={`${card} flex flex-col gap-3`}>
                   <div className="space-y-1">
                     <h3 className="text-[15px] font-semibold text-[#0A0A0A]">Lista impresa de respaldo</h3>
-                    <p className="text-[13px] leading-relaxed text-[#71717A]">Por si falla la señal o un celular. Imprímela antes de la boda.</p>
+                    <p className="text-[13px] leading-relaxed text-[#71717A]">{`Por si falla la señal o un celular. Imprímela antes de ${panelText.the}.`}</p>
                   </div>
                   {/* Misma ventana y navegación interna: el panel ya está cargado, así no se ve el dashboard
                       un instante antes de la vista de impresión. */}
@@ -369,7 +379,7 @@ export default function CheckInPanelPage() {
 
             {!data.enabled && (
               <section className={`${card} space-y-3`}>
-                <h3 className="text-[15px] font-semibold text-[#0A0A0A]">Así funciona el día de la boda</h3>
+                <h3 className="text-[15px] font-semibold text-[#0A0A0A]">{`Así funciona el ${day}`}</h3>
                 <ol className="list-decimal pl-5 space-y-2.5 text-sm leading-relaxed text-[#3F3F46]">
                   <li>Activa el check-in y manda el link a quien estará en la entrada. No necesita cuenta.</li>
                   <li>{isFree ? 'La hostess busca a cada invitado por nombre o apellido.' : 'Cada invitado tiene un QR de entrada. La hostess lo escanea, o lo busca por nombre o apellido.'}</li>

@@ -33,8 +33,11 @@ const KIND_LABELS: Record<'invitation' | 'saveTheDate', string> = {
 export function WhatsAppSendModal({ guest, weddingId, weddingData, onClose, onSaved, album = false }: WhatsAppSendModalProps) {
   const [kind, setKind] = useState<WhatsAppMessageKind>(album ? 'album' : weddingData.saveTheDate?.enabled ? 'saveTheDate' : 'invitation');
   const invitationUrl = useMemo(
-    () => (album ? buildGuestAlbumUrl(weddingId, guest) : buildGuestInvitationUrl(window.location.origin, weddingId, guest)),
-    [album, weddingId, guest]
+    () =>
+      album
+        ? buildGuestAlbumUrl(weddingId, guest, weddingData.eventType)
+        : buildGuestInvitationUrl(window.location.origin, weddingId, guest, weddingData.eventType),
+    [album, weddingId, guest, weddingData.eventType]
   );
   const defaultText = useMemo(
     () => buildDefaultWhatsAppMessage(kind, guest, weddingData, invitationUrl),

@@ -629,5 +629,67 @@
     "close": "Close",
     "onePerson": "1 guest",
     "entryQrAria": "Entry QR for {name}"
+  },
+  "events": {
+    "xv": {
+      "hero": {
+        "subtitle": "My Quinceañera",
+        "ourWedding": "MY QUINCEAÑERA"
+      },
+      "invitationOverlay": {
+        "ourWedding": "My Quinceañera"
+      },
+      "about": {
+        "title": "A few words from me"
+      },
+      "parents": {
+        "title": "My parents"
+      },
+      "rsvp": {
+        "form": {
+          "messageForCouple": "Message for the quinceañera",
+          "guestCountDisclaimer": "Need more seats? Reach out or leave me a message."
+        }
+      },
+      "dressCode": {
+        "additionalInfo": {
+          "occasion": {
+            "description": "Formal quinceañera celebration"
+          }
+        }
+      },
+      "template02": {
+        "hero": {
+          "weWed": "My quinceañera"
+        },
+        "about": {
+          "title": "A few words from me"
+        },
+        "rsvp": {
+          "message": "Message for the quinceañera"
+        },
+        "countdown": {
+          "passedText": "Thank you for being part of this night."
+        }
+      },
+      "saveTheDate": {
+        "calendar": {
+          "title": "{names}'s Quinceañera",
+          "filename": "quinceanera-{names}"
+        }
+      },
+      "eventDay": {
+        "weddingOf": "{couple}'s Quinceañera"
+      },
+      "album": {
+        "eyebrow": "My quinceañera album",
+        "noDate": "The quinceañera date hasn't been set yet.",
+        "beforeTitle": "The album opens on the day of my quinceañera",
+        "albumFull": "The album is full. Thank you for sharing your photos!",
+        "privacy": "By uploading photos, the quinceañera and her family will be able to see and download them.",
+        "closedMessage": "These are the moments of my quinceañera, seen through your eyes. Thank you for sharing them: I'll treasure them always.",
+        "unavailableHint": "If you think this is a mistake, ask the quinceañera's family."
+      }
+    }
   }
 }

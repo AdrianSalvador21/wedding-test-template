@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateJson } from '../../../../lib/openai';
 import { checkAndIncrementUsage, TRANSLATE_USAGE_LIMIT } from '../../../../lib/aiUsage';
+import { adaptPrompt } from '../../../../lib/aiEventContext';
 import { clampText, invalidId, isValidId, usageResponse } from '../../../../lib/aiRoute';
 
 const MAX_ITEMS = 30;
@@ -23,12 +24,12 @@ export async function POST(request: NextRequest) {
     const result = await checkAndIncrementUsage(
       body.weddingId,
       'translate',
-      async () => {
+      async (ctx) => {
         const systemPrompt =
           'Eres un traductor profesional de español a inglés especializado en textos de invitaciones de boda. Traduces de forma natural (no literal), manteniendo el tono y el largo aproximado. Conserva tal cual los nombres propios de personas y de lugares. Respondes siempre con un objeto JSON con la clave "items": un arreglo con un elemento por cada entrada recibida, con el shape { "key": "<la misma key>", "en": "<traducción>" }.';
         const userPrompt = `Traduce al inglés estas entradas:\n${JSON.stringify(items)}`;
 
-        const json = await generateJson<{ items?: { key?: string; en?: string }[] }>(systemPrompt, userPrompt);
+        const json = await generateJson<{ items?: { key?: string; en?: string }[] }>(adaptPrompt(systemPrompt, ctx.eventType), userPrompt);
         const byKey = new Map<string, string>();
         for (const it of Array.isArray(json.items) ? json.items : []) {
           if (typeof it?.key === 'string' && typeof it?.en === 'string' && it.en.trim()) byKey.set(it.key, it.en.trim());

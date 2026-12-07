@@ -4,6 +4,8 @@
 import esMessages from '../messages/es.json';
 import enMessages from '../messages/en.json';
 import { usePathname } from 'next/navigation';
+import { createContext, createElement, useContext, type ReactNode } from 'react';
+import type { EventType } from '../src/types/wedding';
 
 export type Language = 'es' | 'en';
 
@@ -28,6 +30,28 @@ function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
   return current;
 }
 
+// Spec 36 — tipo de evento de la página. Para un tipo distinto de 'wedding', cada clave busca primero
+// `events.{tipo}.{clave}` y, si no existe, la clave de siempre. Para una boda (o fuera del proveedor)
+// no se consulta `events`: lee exactamente lo mismo que antes.
+const EventTypeContext = createContext<EventType>('wedding');
+
+export function EventTypeProvider({ eventType, children }: { eventType: EventType | undefined; children: ReactNode }) {
+  return createElement(EventTypeContext.Provider, { value: eventType ?? 'wedding' }, children);
+}
+
+export function useEventType(): EventType {
+  return useContext(EventTypeContext);
+}
+
+function lookup(source: Record<string, unknown>, fullKey: string, eventType: EventType | undefined): unknown {
+  if (eventType && eventType !== 'wedding') {
+    const overrideKey = `events.${eventType}.${fullKey}`;
+    const override = getNestedValue(source, overrideKey);
+    if (override !== overrideKey) return override;
+  }
+  return getNestedValue(source, fullKey);
+}
+
 // Función para detectar el idioma desde la URL
 function detectLanguageFromPath(pathname: string): Language {
   console.log('DEBUG - Ruta actual:', pathname);
@@ -48,10 +72,11 @@ export function useTranslations(namespace: string = '') {
   
   const currentLanguage = detectLanguageFromPath(pathname);
   const currentMessages = messages[currentLanguage] || messages['es'];
+  const eventType = useContext(EventTypeContext);
   
   const t = (key: string) => {
     const fullKey = namespace ? `${namespace}.${key}` : key;
-    const result = getNestedValue(currentMessages, fullKey);
+    const result = lookup(currentMessages, fullKey, eventType);
     // Log temporal para debug
     if (fullKey.includes('timeline.2018.title')) {
       console.log('DEBUG - Buscando:', fullKey);
@@ -64,16 +89,17 @@ export function useTranslations(namespace: string = '') {
   
   const raw = (key: string) => {
     const fullKey = namespace ? `${namespace}.${key}` : key;
-    return getNestedValue(currentMessages, fullKey);
+    return lookup(currentMessages, fullKey, eventType);
   };
   
   return { t, raw, currentLanguage };
 }
 
 // Función para usar sin hook (para casos donde no podemos usar hooks)
-export function getTranslation(key: string, language: Language = 'es'): string {
+// Spec 36 — `eventType` opcional: misma regla de sobrescritura que `t()`.
+export function getTranslation(key: string, language: Language = 'es', eventType?: EventType): string {
   const currentMessages = messages[language];
-  return getNestedValue(currentMessages, key) as string;
+  return lookup(currentMessages, key, eventType) as string;
 }
 
 export { esMessages, enMessages }; 
