@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../../lib/serverAuth';
 import { isValidWeddingId } from '../../../../../lib/wedding-defaults';
-import { isTemplateId, isValidEmail, MAX_OWNER_EMAILS } from '../../../../../lib/admin-validation';
+import { defaultTemplateFor, isAnyTemplateId, isTemplateIdFor, isValidEmail, MAX_OWNER_EMAILS } from '../../../../../lib/admin-validation';
+import { getEventType } from '../../../../../lib/event-types';
 
 export const runtime = 'nodejs';
 
@@ -22,6 +23,7 @@ class HasGuestsError extends Error {
 class NotFoundError extends Error {}
 class OwnersLimitError extends Error {}
 class PlannerEmailConflictError extends Error {}
+class InvalidTemplateError extends Error {}
 
 // Spec 29 — enciende o apaga el álbum de fotos. La primera vez que se enciende queda en modo
 // abierto y con la fecha de activación; después solo cambia `enabled` y se conservan el modo y la fecha.
@@ -65,9 +67,12 @@ export async function GET(request: NextRequest, { params }: { params: { weddingI
     const templateId = snap.data()?.template?.id;
     const plannerEmail = snap.data()?.plannerEmail;
     const photoAlbum = snap.data()?.photoAlbum;
+    // Spec 39 — un XV conserva su template de XV (antes se convertía en 'template-01').
+    const eventType = getEventType(snap.data());
     return NextResponse.json({
       id: params.weddingId,
-      templateId: isTemplateId(templateId) ? templateId : 'template-01',
+      templateId: isTemplateIdFor(eventType, templateId) ? templateId : defaultTemplateFor(eventType),
+      ...(eventType !== 'wedding' ? { eventType } : {}),
       guestCount: count.data().count,
       plannerEmail: typeof plannerEmail === 'string' ? plannerEmail : null,
       tier: snap.data()?.tier === 'free' ? 'free' : 'template',
@@ -102,7 +107,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
   const renaming = newId !== undefined && newId !== id;
   // Spec 17 — plannerEmail: string (asignar/cambiar) o null (quitar); undefined = no tocar.
   const hasPlannerChange = body.plannerEmail !== undefined;
-  if (hasTemplate && !isTemplateId(body.templateId)) return invalid('templateId');
+  if (hasTemplate && !isAnyTemplateId(body.templateId)) return invalid('templateId');
   if (newId !== undefined && !isValidWeddingId(newId)) return invalid('newWeddingId');
   let plannerEmailValue: string | null = null;
   if (hasPlannerChange) {
@@ -142,6 +147,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
       if (!snap.exists) return notFound();
       const data = snap.data() as FirebaseFirestore.DocumentData;
       const prevPlannerEmail = typeof data.plannerEmail === 'string' ? data.plannerEmail : null;
+      // Spec 39 — el template debe corresponder al tipo del evento.
+      if (hasTemplate && !isTemplateIdFor(getEventType(data), body.templateId)) return invalid('templateId');
 
       const update: Record<string, unknown> = { updatedAt: now };
       if (hasAlbumChange) {
@@ -189,6 +196,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
       }
 
       const data = wedding.data() as FirebaseFirestore.DocumentData;
+      if (hasTemplate && !isTemplateIdFor(getEventType(data), body.templateId)) throw new InvalidTemplateError();
       const prevPlannerEmail = typeof data.plannerEmail === 'string' ? data.plannerEmail : null;
       const currentEmails: string[] = owners.exists && Array.isArray(owners.data()?.emails) ? (owners.data()!.emails as string[]) : [];
 
@@ -227,6 +235,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
     if (error instanceof HasGuestsError) return NextResponse.json({ error: 'has_guests', guestCount: error.guestCount }, { status: 409 });
     if (error instanceof OwnersLimitError) return ownersLimit();
     if (error instanceof PlannerEmailConflictError) return invalid('plannerEmail');
+    if (error instanceof InvalidTemplateError) return invalid('templateId');
     if (isAlreadyExists(error)) return NextResponse.json({ error: 'wedding_exists' }, { status: 409 });
     console.error('Error en PATCH /api/admin/weddings/[weddingId]:', error);
     return NextResponse.json({ error: 'server_error' }, { status: 500 });

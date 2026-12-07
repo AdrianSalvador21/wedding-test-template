@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticate, isAdminEmail, normalizeEmail } from '../../../../lib/serverAuth';
+import { getEventType } from '../../../../lib/event-types';
+import type { EventType } from '../../../../src/types/wedding';
 
 export const runtime = 'nodejs';
 
-const FIELDS = ['couple.bride.name', 'couple.groom.name', 'event.date', 'tier', 'plannerEmail'];
+// Spec 39 — `eventType`, `honorees` y `template.id` para los eventos que no son boda (XV): título con
+// el nombre de la quinceañera, link `/xv/` y template en la tarjeta del operador. En una boda no cambian
+// nada: `eventType` no existe y el título sigue saliendo de `couple`.
+const FIELDS = ['couple.bride.name', 'couple.groom.name', 'event.date', 'tier', 'plannerEmail', 'eventType', 'honorees', 'template.id'];
 
 interface LinkedWedding {
   id: string;
@@ -16,15 +21,27 @@ interface LinkedWedding {
   plannerEmail: string | null;
   // Solo para el operador: correos con acceso (weddingOwners/<id>.emails)
   ownerEmails?: string[];
+  // Spec 39 — solo en eventos que no son boda
+  eventType?: EventType;
+  templateId?: string;
 }
 
 function toWedding(id: string, data: FirebaseFirestore.DocumentData | undefined): LinkedWedding {
+  const tier = data?.tier === 'free' ? 'free' : 'template';
+  const plannerEmail = typeof data?.plannerEmail === 'string' ? data.plannerEmail : null;
+  const date = typeof data?.event?.date === 'string' ? data.event.date : '';
+  const eventType = getEventType(data);
+  if (eventType !== 'wedding') {
+    const names = Array.isArray(data?.honorees)
+      ? data.honorees.map((h: { name?: unknown }) => (typeof h?.name === 'string' ? h.name.trim() : '')).filter(Boolean)
+      : [];
+    const templateId = typeof data?.template?.id === 'string' ? data.template.id : undefined;
+    return { id, title: names.length ? names.join(' y ') : id, date, tier, plannerEmail, eventType, ...(templateId ? { templateId } : {}) };
+  }
   const bride = data?.couple?.bride?.name || '';
   const groom = data?.couple?.groom?.name || '';
   const title = bride || groom ? [bride || '…', groom || '…'].join(' y ') : id;
-  const tier = data?.tier === 'free' ? 'free' : 'template';
-  const plannerEmail = typeof data?.plannerEmail === 'string' ? data.plannerEmail : null;
-  return { id, title, date: typeof data?.event?.date === 'string' ? data.event.date : '', tier, plannerEmail };
+  return { id, title, date, tier, plannerEmail };
 }
 
 const ownerEmailsOf = (data: FirebaseFirestore.DocumentData | undefined): string[] =>

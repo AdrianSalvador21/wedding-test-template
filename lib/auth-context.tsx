@@ -17,6 +17,8 @@ export interface LinkedWedding {
   plannerEmail?: string | null;
   // Solo llega para el operador (weddingOwners/<id>.emails)
   ownerEmails?: string[];
+  // Spec 39 — template de un evento que no es boda (XV), para la tarjeta del operador
+  templateId?: string;
 }
 
 // 'error' cubre una falla de red o del servidor al consultar las bodas ligadas.

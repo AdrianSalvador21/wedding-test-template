@@ -1,4 +1,6 @@
 // Validaciones compartidas por el panel del operador y sus rutas de servidor (spec 08).
+import type { EventType } from '../src/types/wedding';
+import { isXvTemplate, type XvTemplateId } from './xv/templates';
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,6 +14,29 @@ export const TEMPLATE_OPTIONS = [
 export type TemplateId = (typeof TEMPLATE_OPTIONS)[number]['id'];
 
 export const isTemplateId = (value: unknown): value is TemplateId => TEMPLATE_OPTIONS.some((t) => t.id === value);
+
+// Spec 39 — los templates de XV (Maison, Gala, Romance, Celestial) con su descripción para el selector
+// del operador. Los ids viven en lib/xv/templates.ts.
+export const XV_TEMPLATE_OPTIONS = [
+  { id: 'xv-maison', name: 'Maison', description: 'Blanco y negro editorial, Bodoni y foto a sangre.' },
+  { id: 'xv-gala', name: 'Gala', description: 'Esmeralda y oro, arcos y puertas que se abren.' },
+  { id: 'xv-romance', name: 'Romance', description: 'Crema y vino, caligrafía y sello de lacre.' },
+  { id: 'xv-celestial', name: 'Celestial', description: 'Medianoche y perla, estrellas y luna.' },
+] as const satisfies readonly { id: XvTemplateId; name: string; description: string }[];
+
+// Spec 39 — un template es válido según el tipo de evento: boda → template-01…04; XV → los de XV.
+// Los demás tipos aún no tienen templates.
+export function isTemplateIdFor(eventType: EventType, value: unknown): boolean {
+  if (eventType === 'wedding') return isTemplateId(value);
+  if (eventType === 'xv') return typeof value === 'string' && isXvTemplate(value);
+  return false;
+}
+
+// Template de cualquier tipo (validación previa, antes de leer el documento).
+export const isAnyTemplateId = (value: unknown): value is string => isTemplateId(value) || (typeof value === 'string' && isXvTemplate(value));
+
+// Template por defecto de cada tipo, cuando el documento no trae uno válido.
+export const defaultTemplateFor = (eventType: EventType): string => (eventType === 'xv' ? 'xv-maison' : 'template-01');
 
 export const MAX_OWNER_EMAILS = 6;
 

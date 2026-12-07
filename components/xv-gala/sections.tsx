@@ -135,7 +135,7 @@ export function GalaHero({ overlayVisible }: { overlayVisible: boolean }) {
   const show = !overlayVisible;
   const name = honoreeName(wedding);
   return (
-    <header className="hero" id="inicio">
+    <header className={`hero${desk || mob ? '' : ' xvg-nophoto'}`} id="inicio">
       {desk && <img className="img-desk" src={desk} alt={wedding.heroImage?.alt || name} fetchPriority="high" />}
       {mob && <img className="img-mob" src={mob} alt={wedding.heroImage?.alt || name} fetchPriority="high" />}
       {!mob && <div className="img-mob" style={{ background: 'var(--emerald)' }} aria-hidden="true" />}

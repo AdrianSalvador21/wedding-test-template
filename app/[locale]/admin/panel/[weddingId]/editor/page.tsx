@@ -12,6 +12,8 @@ import EditorNotAvailablePanel from '../../../../../../components/admin/panel/Ed
 import { createInitialEventData } from '../../../../../../lib/wedding-defaults';
 import { hasEventBasicInfo } from '../../../../../../lib/event-identity';
 import { getEventType } from '../../../../../../lib/event-types';
+import { getPanelText } from '../../../../../../lib/event-types/panel';
+import { FamilySection, HonoreeSection, XvSocialSection, isXvSectionComplete } from './xv-sections';
 import { eventPath } from '../../../../../../lib/event-links';
 import { AdminTopBar, AdminSidebarNavItem, AdminSectionChip, AdminButton, AiButton, AiBadge, manrope, displayFont } from '../../../../../../components/admin/ui';
 import { usePanelData } from '../../../../../../components/admin/panel/PanelDataContext';
@@ -49,7 +51,9 @@ import {
   Armchair,
   TriangleAlert,
   ChevronDown,
-  QrCode
+  QrCode,
+  Crown,
+  Users
 } from 'lucide-react';
 import { seatService } from '../../../../../../services/seatService';
 import { getSeatedGuestCount, resolveGuestAttendance } from '../../../../../../services/guestService';
@@ -233,6 +237,13 @@ function WeddingEditorContent() {
   const [aiUsage, setAiUsage] = useState<Record<string, number>>({});
   const [englishPanelOpen, setEnglishPanelOpen] = useState(false);
   const hasEnglish = resolveHasEnglish(weddingData);
+  // Spec 39 — un XV tiene sus propias pestañas y textos; una boda sigue exactamente igual.
+  const eventType = getEventType(weddingData);
+  const isXv = eventType === 'xv';
+  const panelText = getPanelText(eventType);
+  useEffect(() => {
+    if (isXv && activeTab === 'couple') setActiveTab('honoree');
+  }, [isXv, activeTab]);
 
   // Usos de IA restantes por contador (los consumidos vienen del documento y de cada respuesta del servidor).
   const remaining = (key: string) => Math.max(0, limitForKey(key) - (aiUsage[key] ?? 0));
@@ -388,6 +399,10 @@ function WeddingEditorContent() {
   // Verificar si una sección está completa
   const isSectionComplete = (section: string): boolean => {
     if (!weddingData) return false;
+    if (isXv) {
+      const xvResult = isXvSectionComplete(section, weddingData);
+      if (xvResult !== null) return xvResult;
+    }
     
     switch (section) {
       case 'couple':
@@ -485,7 +500,19 @@ function WeddingEditorContent() {
   ];
 
   // NOTA: Galería OCULTA según solicitud del usuario
-  const tabs = [
+  const tabs = isXv
+    ? [
+        { id: 'honoree', label: 'Quinceañera', icon: Crown },
+        { id: 'family', label: 'Familia y padrinos', icon: Users },
+        { id: 'event', label: 'Evento', icon: Calendar },
+        { id: 'venues', label: 'Lugares', icon: MapPin },
+        { id: 'timeline', label: 'Cronograma', icon: Clock },
+        { id: 'accommodation', label: 'Hoteles', icon: MapPin },
+        { id: 'gifts', label: 'Regalos', icon: Gift },
+        { id: 'social', label: 'Social', icon: User },
+        { id: 'settings', label: 'Niños', icon: Settings },
+      ]
+    : [
     { id: 'couple', label: 'Pareja', icon: Heart },
     { id: 'event', label: 'Evento', icon: Calendar },
     { id: 'venues', label: 'Lugares', icon: MapPin },
@@ -620,7 +647,7 @@ function WeddingEditorContent() {
           <div className={`flex items-center mb-3 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
             {!sidebarCollapsed && (
               <div className="text-[11px] font-semibold uppercase tracking-widest text-[#71717A] px-1">
-                Contenido de la boda
+                {panelText.editorHeader}
               </div>
             )}
             <button
@@ -707,6 +734,7 @@ function WeddingEditorContent() {
                 locale={locale}
                 onChange={(field, value) => updateWeddingData(field, value)}
                 goToTab={setActiveTab}
+                namesTab={isXv ? { id: 'honoree', label: 'Quinceañera' } : undefined}
               />
             )}
             {activeTab === eventDayTab.id && (
@@ -716,9 +744,16 @@ function WeddingEditorContent() {
                 locale={locale}
                 onChange={(field, value) => updateWeddingData(field, value)}
                 goToTab={setActiveTab}
+                eventDayLabel={panelText.eventDayLabel}
               />
             )}
-            {activeTab === 'couple' && (
+            {isXv && weddingData && activeTab === 'honoree' && (
+              <HonoreeSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isXv && weddingData && activeTab === 'family' && (
+              <FamilySection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {!isXv && activeTab === 'couple' && (
               <CoupleSection
                 data={(weddingData?.couple || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(`couple.${field}`, value)}
@@ -729,6 +764,8 @@ function WeddingEditorContent() {
               <EventSection
                 data={(weddingData?.event || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(`event.${field}`, value)}
+                dateLabel={panelText.dateLabel}
+                xvTimes={isXv}
               />
             )}
             {activeTab === 'venues' && (
@@ -736,6 +773,7 @@ function WeddingEditorContent() {
                 ceremonyVenue={(weddingData?.event?.ceremonyVenue || {}) as Record<string, unknown>}
                 receptionVenue={(weddingData?.event?.receptionVenue || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(`event.${field}`, value)}
+                ceremonyLabel={isXv ? 'Misa' : undefined}
               />
             )}
             {activeTab === 'timeline' && (
@@ -767,9 +805,13 @@ function WeddingEditorContent() {
               <GiftsSection
                 data={(weddingData || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(field, value)}
+                isXv={isXv}
               />
             )}
-            {activeTab === 'social' && (
+            {isXv && weddingData && activeTab === 'social' && (
+              <XvSocialSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {!isXv && activeTab === 'social' && (
               <SocialSection
                 data={(weddingData?.couple || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(`couple.${field}`, value)}
@@ -779,6 +821,8 @@ function WeddingEditorContent() {
               <SettingsSection
                 data={(weddingData || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(field, value)}
+                title={isXv ? 'Niños' : undefined}
+                isXv={isXv}
               />
             )}
 
@@ -1065,7 +1109,7 @@ function CoupleSection({
   );
 }
 
-function EventSection({ data, onChange }: SectionProps) {
+function EventSection({ data, onChange, dateLabel = 'Fecha de la boda', xvTimes = false }: SectionProps & { dateLabel?: string; xvTimes?: boolean }) {
   const ai = useEditorAi();
   const [dresscodeLoading, setDresscodeLoading] = useState(false);
   const [dresscodeError, setDresscodeError] = useState<string | null>(null);
@@ -1106,7 +1150,7 @@ function EventSection({ data, onChange }: SectionProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div>
             <label className="block text-[13px] font-semibold text-[#27272A] mb-2">
-              Fecha de la boda
+              {dateLabel}
             </label>
             <input
               type="date"
@@ -1115,6 +1159,33 @@ function EventSection({ data, onChange }: SectionProps) {
               className="w-full px-4 py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors"
             />
           </div>
+          {xvTimes ? (
+            // Spec 39 — los templates de XV muestran la hora de la misa y la de la recepción (event.ceremony
+            // y event.reception). `event.time` sigue a la misa: lo usan el avance y la IA del cronograma.
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[13px] font-semibold text-[#27272A] mb-2">Hora de la misa</label>
+                <input
+                  type="time"
+                  value={getSafeValue(data, 'ceremony.time') || getSafeValue(data, 'time')}
+                  onChange={(e) => {
+                    onChange('ceremony.time', e.target.value);
+                    onChange('time', e.target.value);
+                  }}
+                  className="w-full px-4 py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-[13px] font-semibold text-[#27272A] mb-2">Hora de la recepción</label>
+                <input
+                  type="time"
+                  value={getSafeValue(data, 'reception.time')}
+                  onChange={(e) => onChange('reception.time', e.target.value)}
+                  className="w-full px-4 py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors"
+                />
+              </div>
+            </div>
+          ) : (
           <div>
             <label className="block text-[13px] font-semibold text-[#27272A] mb-2">
               Hora del evento
@@ -1126,6 +1197,7 @@ function EventSection({ data, onChange }: SectionProps) {
               className="w-full px-4 py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors"
             />
           </div>
+          )}
         </div>
       </div>
 
@@ -1179,7 +1251,7 @@ function EventSection({ data, onChange }: SectionProps) {
               onChange={(e) => { onChange('dressCode.description.es', e.target.value); setDresscodeGeneratedByAi(false); }}
               readOnly={dresscodeLoading}
               className={`w-full px-4 py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors ${dresscodeLoading ? 'ai-field-loading' : ''}`}
-              placeholder="Queremos que te sientas elegante y cómodo en nuestra celebración"
+              placeholder={xvTimes ? 'Quiero que te sientas elegante y cómodo en mi celebración' : 'Queremos que te sientas elegante y cómodo en nuestra celebración'}
             />
             {dresscodeError && (
               <p className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">{dresscodeError}</p>
@@ -1192,7 +1264,7 @@ function EventSection({ data, onChange }: SectionProps) {
             onChange={(v) => onChange('dressCode.description.en', v)}
             source={getSafeValue(data, 'dressCode.description.es')}
             metaKey="dressCode|description"
-            placeholder="We want you to feel elegant and comfortable at our celebration"
+            placeholder={xvTimes ? 'I want you to feel elegant and comfortable at my celebration' : 'We want you to feel elegant and comfortable at our celebration'}
           />
         </div>
       </div>
@@ -1200,14 +1272,14 @@ function EventSection({ data, onChange }: SectionProps) {
   );
 }
 
-function VenuesSection({ ceremonyVenue, receptionVenue, onChange }: VenuesSectionProps) {
+function VenuesSection({ ceremonyVenue, receptionVenue, onChange, ceremonyLabel = 'Ceremonia' }: VenuesSectionProps & { ceremonyLabel?: string }) {
   return (
     <div className="space-y-6 sm:space-y-8">
       <h2 className="text-[26px] text-[#0A0A0A] mb-6" style={displayFont}>Lugares del Evento</h2>
       
       {/* Lugar de ceremonia */}
       <div className="space-y-4 sm:space-y-6">
-        <h3 className="text-[15px] font-semibold text-[#0A0A0A] border-b border-[rgba(0,0,0,0.08)] pb-2">Ceremonia</h3>
+        <h3 className="text-[15px] font-semibold text-[#0A0A0A] border-b border-[rgba(0,0,0,0.08)] pb-2">{ceremonyLabel}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div>
             <label className="block text-[13px] font-semibold text-[#27272A] mb-2">
@@ -1984,7 +2056,29 @@ function RecommendedPlacesSection({
   );
 }
 
-function GiftsSection({ data, onChange }: SectionProps) {
+// Spec 39 — textos de ejemplo de Regalos por tipo de evento. Boda: los de siempre.
+const GIFTS_PLACEHOLDERS = {
+  wedding: {
+    message: 'Tu presencia es nuestro regalo más valioso, pero si deseas hacernos un obsequio, hemos preparado algunas opciones:',
+    messageEn: 'Your presence is our most valuable gift, but if you wish to give us a present, we have prepared some options:',
+    registry: 'Mesa de regalos con todo lo que necesitamos para nuestro hogar',
+    registryEn: 'Gift registry with everything we need for our home',
+    bank: 'También puedes contribuir directamente a nuestra cuenta bancaria',
+    bankEn: 'You can also contribute directly to our bank account',
+  },
+  xv: {
+    message: 'Tu presencia es mi mejor regalo, pero si quieres tener un detalle conmigo, aquí van algunas opciones:',
+    messageEn: 'Your presence is my best gift, but if you would like to give me something, here are a few options:',
+    registry: 'Mesa de regalos con algunas cosas que me encantarían para esta nueva etapa',
+    registryEn: 'Gift registry with a few things I would love for this new chapter',
+    bank: 'También puedes hacerme un regalo directo a mi cuenta bancaria',
+    bankEn: 'You can also send your gift directly to my bank account',
+  },
+};
+
+function GiftsSection({ data, onChange, isXv = false }: SectionProps & { isXv?: boolean }) {
+  // Spec 39 — en XV los ejemplos hablan en primera persona (la quinceañera); en boda, los de siempre.
+  const ph = isXv ? GIFTS_PLACEHOLDERS.xv : GIFTS_PLACEHOLDERS.wedding;
   const giftRegistryData = (data && typeof data === 'object' && 'giftRegistry' in data && data.giftRegistry) 
     ? data.giftRegistry as {enabled: boolean; message: string | { es: string; en: string }; registries: unknown[]; bankAccount: unknown}
     : { enabled: false, message: { es: '', en: '' }, registries: [], bankAccount: null };
@@ -2067,7 +2161,7 @@ function GiftsSection({ data, onChange }: SectionProps) {
                     onChange('giftRegistry.message', { ...currentMessage, es: e.target.value });
                   }}
                   className="w-full px-3 py-2 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors"
-                  placeholder="Tu presencia es nuestro regalo más valioso, pero si deseas hacernos un obsequio, hemos preparado algunas opciones:"
+                  placeholder={ph.message}
                 />
               </div>
               <EnField
@@ -2081,7 +2175,7 @@ function GiftsSection({ data, onChange }: SectionProps) {
                 }}
                 source={typeof giftRegistryData.message === 'object' ? giftRegistryData.message?.es || '' : giftRegistryData.message || ''}
                 metaKey="gifts|message"
-                placeholder="Your presence is our most valuable gift, but if you wish to give us a present, we have prepared some options:"
+                placeholder={ph.messageEn}
               />
             </div>
 
@@ -2153,7 +2247,7 @@ function GiftsSection({ data, onChange }: SectionProps) {
                               en: descriptionEn 
                             })}
                             className="w-full px-3 py-2 sm:px-4 sm:py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111]"
-                            placeholder="Mesa de regalos con todo lo que necesitamos para nuestro hogar"
+                            placeholder={ph.registry}
                           />
                         </div>
                         
@@ -2167,7 +2261,7 @@ function GiftsSection({ data, onChange }: SectionProps) {
                             onChange={(v) => updateRegistry(index, 'description', { es: descriptionEs, en: v })}
                             source={descriptionEs}
                             metaKey={`registries|${registry.id}|description`}
-                            placeholder="Gift registry with everything we need for our home"
+                            placeholder={ph.registryEn}
                           />
                         </div>
                       </div>
@@ -2271,7 +2365,7 @@ function GiftsSection({ data, onChange }: SectionProps) {
                           updateBankAccount('description', { ...currentDescription, es: e.target.value });
                         }}
                         className="w-full px-3 py-2 sm:px-4 sm:py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111]"
-                        placeholder="También puedes contribuir directamente a nuestra cuenta bancaria"
+                        placeholder={ph.bank}
                       />
                     </div>
                     
@@ -2295,7 +2389,7 @@ function GiftsSection({ data, onChange }: SectionProps) {
                           return typeof description === 'object' && description ? (description as {es: string; en: string}).es || '' : typeof description === 'string' ? description : '';
                         })()}
                         metaKey="bank|description"
-                        placeholder="You can also contribute directly to our bank account"
+                        placeholder={ph.bankEn}
                       />
                     </div>
                   </div>
@@ -2418,14 +2512,14 @@ function SocialSection({ data, onChange }: SectionProps) {
   );
 }
 
-function SettingsSection({ data, onChange }: SectionProps) {
+function SettingsSection({ data, onChange, title = 'Solo adultos', isXv = false }: SectionProps & { title?: string; isXv?: boolean }) {
   const adultOnlyData = (data && typeof data === 'object' && 'adultOnlyEvent' in data && data.adultOnlyEvent) 
     ? data.adultOnlyEvent as {enabled: boolean; message: string | { es: string; en: string }}
     : { enabled: false, message: { es: '', en: '' } };
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <h2 className="text-[26px] text-[#0A0A0A] mb-6" style={displayFont}>Solo adultos</h2>
+      <h2 className="text-[26px] text-[#0A0A0A] mb-6" style={displayFont}>{title}</h2>
       
       {/* Evento solo para adultos */}
       <div className="space-y-4 sm:space-y-6">
@@ -2459,7 +2553,7 @@ function SettingsSection({ data, onChange }: SectionProps) {
                   onChange('adultOnlyEvent.message', { ...currentMessage, es: e.target.value });
                 }}
                 className="w-full px-4 py-3 border border-[rgba(0,0,0,0.14)] rounded-lg text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.08)] focus:border-[#111111] transition-colors"
-                placeholder="Aunque adoramos a los pequeños de la familia, hemos decidido que nuestra celebración sea solo para adultos. Esperamos que puedan acompañarnos en esta noche especial."
+                placeholder={isXv ? 'Aunque quiero mucho a los pequeños de la familia, decidí que mi celebración sea solo para adultos. Espero que puedan acompañarme en esta noche especial.' : 'Aunque adoramos a los pequeños de la familia, hemos decidido que nuestra celebración sea solo para adultos. Esperamos que puedan acompañarnos en esta noche especial.'}
               />
             </div>
             
@@ -2474,7 +2568,7 @@ function SettingsSection({ data, onChange }: SectionProps) {
                 }}
                 source={typeof adultOnlyData.message === 'object' ? adultOnlyData.message?.es || '' : adultOnlyData.message || ''}
                 metaKey="adults|message"
-                placeholder="Although we adore the little ones in our family, we have decided that our celebration will be adults only. We hope you can join us for this special night."
+                placeholder={isXv ? 'Although I love the little ones in my family, I decided my celebration will be adults only. I hope you can join me for this special night.' : 'Although we adore the little ones in our family, we have decided that our celebration will be adults only. We hope you can join us for this special night.'}
               />
             
             <p className="text-sm text-[#71717A]">
@@ -2495,13 +2589,17 @@ function SaveTheDateSection({
   locale,
   onChange,
   goToTab,
+  namesTab = { id: 'couple', label: 'Pareja' },
 }: {
   data: WeddingData | null;
   weddingId: string;
   locale: string;
   onChange: (field: string, value: string | boolean | object) => void;
   goToTab: (tab: string) => void;
+  namesTab?: { id: string; label: string };
 }) {
+  // Spec 39 — en XV los ejemplos hablan en primera persona.
+  const xv = namesTab.id === 'honoree';
   const std = data?.saveTheDate;
   const enabled = !!std?.enabled;
   const place = std?.place || '';
@@ -2631,7 +2729,7 @@ function SaveTheDateSection({
             }}
             readOnly={msgLoading}
             className={`${inputCls} ${msgLoading ? 'ai-field-loading' : ''}`}
-            placeholder="Nos encantaría contar con tu presencia en este día tan especial. Guarda la fecha, muy pronto te compartiremos todos los detalles."
+            placeholder={xv ? 'Me encantaría contar con tu presencia en este día tan especial. Guarda la fecha, muy pronto te compartiré todos los detalles.' : 'Nos encantaría contar con tu presencia en este día tan especial. Guarda la fecha, muy pronto te compartiremos todos los detalles.'}
           />
           {msgError && <p className="text-[12px] font-semibold text-[#B91C1C]">{msgError}</p>}
         </div>
@@ -2642,14 +2740,14 @@ function SaveTheDateSection({
           onChange={(v) => update({ message: { ...message, en: v } })}
           source={message.es}
           metaKey="saveTheDate|message"
-          placeholder="We would love to have you with us on this very special day. Save the date, we will share all the details very soon."
+          placeholder={xv ? 'I would love to have you with me on this very special day. Save the date, I will share all the details very soon.' : 'We would love to have you with us on this very special day. Save the date, we will share all the details very soon.'}
         />
         <div className="flex gap-2.5 items-start bg-[#F4F4F5] rounded-[10px] px-3.5 py-3 text-[13px] leading-normal text-[#3F3F46]">
           <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
           <span>
             La foto, los nombres y la fecha se toman de las pestañas{' '}
-            <button type="button" onClick={() => goToTab('couple')} className="font-semibold text-[#AE5730] underline">
-              Pareja
+            <button type="button" onClick={() => goToTab(namesTab.id)} className="font-semibold text-[#AE5730] underline">
+              {namesTab.label}
             </button>{' '}
             y{' '}
             <button type="button" onClick={() => goToTab('event')} className="font-semibold text-[#AE5730] underline">
@@ -2724,12 +2822,14 @@ function EventDaySection({
   locale,
   onChange,
   goToTab,
+  eventDayLabel = 'día de la boda',
 }: {
   data: WeddingData | null;
   weddingId: string;
   locale: string;
   onChange: (field: string, value: string | boolean | object) => void;
   goToTab: (tab: string) => void;
+  eventDayLabel?: string;
 }) {
   const { guests } = usePanelData();
   const config = { ...DEFAULT_EVENT_DAY, ...(data?.eventDay ?? {}) };
@@ -2820,7 +2920,7 @@ function EventDaySection({
       <div className="space-y-1.5">
         <h2 className="text-[26px] text-[#0A0A0A]" style={displayFont}>Día del evento</h2>
         <p className="text-sm leading-relaxed text-[#3F3F46] max-w-[640px]">
-          El día de la boda, el link de cada invitado abre primero un pase con su mesa, el plano del salón y el botón de fotos. La invitación completa queda abajo.
+          El {eventDayLabel}, el link de cada invitado abre primero un pase con su mesa, el plano del salón y el botón de fotos. La invitación completa queda abajo.
         </p>
       </div>
 
@@ -2830,7 +2930,7 @@ function EventDaySection({
           <div className="flex-1 flex flex-col gap-1">
             <span className="text-[15px] font-semibold text-[#0A0A0A]">Habilitar el modo Día del evento</span>
             <span className="text-[13px] leading-relaxed text-[#71717A]">
-              Se activa solo el día de la boda. Antes y después, tus invitados ven la invitación como siempre.
+              Se activa solo el {eventDayLabel}. Antes y después, tus invitados ven la invitación como siempre.
             </span>
           </div>
           <span
@@ -2877,7 +2977,7 @@ function EventDaySection({
         {option(
           'showAlbum',
           'Mostrar el botón de fotos',
-          albumOn ? '“Comparte tus fotos”, el mismo que ya aparece en la invitación el día de la boda.' : 'Activa el álbum en Fotos para mostrar este botón.',
+          albumOn ? `“Comparte tus fotos”, el mismo que ya aparece en la invitación el ${eventDayLabel}.` : 'Activa el álbum en Fotos para mostrar este botón.',
           !albumOn
         )}
         {/* Spec 33 — el QR de entrada no tiene interruptor aquí: depende solo del check-in. */}
@@ -2921,7 +3021,7 @@ function EventDaySection({
         <div className="space-y-1">
           <h3 className="text-[15px] font-semibold text-[#0A0A0A]">Revisa cómo se ve</h3>
           <p className="text-[13px] leading-relaxed text-[#71717A]">
-            Elige un invitado y abre su pase como si fuera el día de la boda. Muestra lo último que guardaste. Solo tú lo ves así; tus invitados lo verán en la fecha.
+            Elige un invitado y abre su pase como si fuera el {eventDayLabel}. Muestra lo último que guardaste. Solo tú lo ves así; tus invitados lo verán en la fecha.
           </p>
         </div>
         {previewGuests.length > 0 ? (

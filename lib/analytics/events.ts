@@ -32,8 +32,9 @@ export interface AnalyticsEventMap {
   fixture_deleted: NoProps;
   plano_view_opened: NoProps;
   // Cuenta gratuita: invitados y mesas sin plantilla (spec 16)
-  free_wedding_created: NoProps;
-  free_wedding_limit_reached: NoProps;
+  // Spec 39 — `event_type`: 'wedding' o 'xv'
+  free_wedding_created: { event_type: string };
+  free_wedding_limit_reached: { event_type: string };
   free_wedding_upgrade_cta_click: NoProps;
   // Importar invitados y enviar por WhatsApp (spec 28)
   guests_imported: { rows: number };

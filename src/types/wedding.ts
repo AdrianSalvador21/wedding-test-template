@@ -432,6 +432,7 @@ export interface Honoree {
   name: string; // nombre corto que se muestra: "Sofía"
   fullName?: string; // "Sofía Ramírez López"
   image?: string;
+  instagram?: string; // Spec 39 — pestaña Social de un XV
 }
 
 // Spec 34 — anfitrión o contacto (papás, quien organiza). En eventos que no son boda reemplaza a

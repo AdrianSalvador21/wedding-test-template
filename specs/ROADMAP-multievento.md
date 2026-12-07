@@ -190,6 +190,8 @@ Spec: `specs/38-xv-gala-romance-celestial.md`. Los tres templates de XV que falt
 
 ### 39 — Panel y editor multievento · L
 
+> **Nota del 2026-12-07:** implementado junto con el 40 en `specs/39-panel-editor-ia-multievento.md` (crear XV desde operador y cuenta gratis, editor con 9 pestañas de XV, panel sin "boda" para XV, IA por tipo de evento). Pendiente solo la prueba manual en móvil, cuenta gratis e IA.
+
 **Objetivo.** Que crear y editar un XV en el panel se sienta hecho para XV.
 
 **Incluye:**
@@ -216,6 +218,8 @@ Spec: `specs/38-xv-gala-romance-celestial.md`. Los tres templates de XV que falt
 **No incluye:** pasar el panel a i18n. Sigue solo en español y los textos vienen del perfil.
 
 ### 40 — IA multievento · S
+
+> **Nota del 2026-12-07:** el 40 se fusionó con el 39 (`specs/39-panel-editor-ia-multievento.md`): la IA del editor ya escribe para XV en primera persona de la quinceañera. La canción del RSVP se ve en Confirmaciones.
 
 **Objetivo.** Que las ayudas de IA del editor (spec 07) escriban para el evento correcto.
 

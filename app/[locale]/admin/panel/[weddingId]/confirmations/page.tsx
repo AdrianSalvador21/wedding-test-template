@@ -5,6 +5,9 @@ import { Check, Clock, Users } from 'lucide-react';
 import { usePanelData, computeGuestStats } from '../../../../../../components/admin/panel/PanelDataContext';
 import { resolveGuestAttendance } from '../../../../../../services/guestService';
 import { manrope, displayFont, AdminStatCard, AdminStatusPill } from '../../../../../../components/admin/ui';
+import { getEventType } from '../../../../../../lib/event-types';
+import { getPanelText, panelTitle } from '../../../../../../lib/event-types/panel';
+import { Music } from 'lucide-react';
 
 type FilterStatus = 'all' | 'confirmed' | 'pending' | 'declined';
 
@@ -35,7 +38,11 @@ export default function ConfirmationsPage() {
     return guests.filter((g) => resolveGuestAttendance(g) === filter);
   }, [guests, filter]);
 
-  const coupleTitle = [weddingData?.couple?.bride?.name, weddingData?.couple?.groom?.name].filter(Boolean).join(' & ') || weddingData?.id || '';
+  // Spec 39 — en un XV: "Ximena · XV años" y la columna "Canción" (la del RSVP de los templates de XV).
+  const eventType = getEventType(weddingData);
+  const isXv = eventType === 'xv';
+  const coupleTitle = isXv ? `${panelTitle(weddingData)} · ${getPanelText(eventType).tag}` : panelTitle(weddingData);
+  const cols = isXv ? 'sm:grid-cols-[2fr_1fr_1fr_1.6fr]' : 'sm:grid-cols-[2fr_1fr_1fr]';
 
   const filters: { id: FilterStatus; label: string; count: number }[] = [
     { id: 'all', label: 'Todos', count: stats.total },
@@ -100,20 +107,33 @@ export default function ConfirmationsPage() {
           <div className="px-5 py-10 text-center text-[#71717A] text-sm">No hay invitados en este filtro.</div>
         ) : (
           <>
-            <div className="hidden sm:grid grid-cols-[2fr_1fr_1fr] gap-3 px-5 py-3 bg-[#FAFAFA] text-[11px] font-semibold tracking-[0.04em] text-[#71717A] uppercase">
+            <div className={`hidden sm:grid grid-cols-[2fr_1fr_1fr] ${cols} gap-3 px-5 py-3 bg-[#FAFAFA] text-[11px] font-semibold tracking-[0.04em] text-[#71717A] uppercase`}>
               <span>Invitado</span>
               <span>Personas</span>
               <span>Estado</span>
+              {isXv && <span>Canción</span>}
             </div>
             {filteredGuests.map((guest) => {
               const status = resolveGuestAttendance(guest);
               return (
-                <div key={guest.id} className="grid grid-cols-2 sm:grid-cols-[2fr_1fr_1fr] gap-3 px-5 py-3.5 border-t border-[rgba(0,0,0,0.06)] items-center">
+                <div key={guest.id} className={`grid grid-cols-2 sm:grid-cols-[2fr_1fr_1fr] ${cols} gap-3 px-5 py-3.5 border-t border-[rgba(0,0,0,0.06)] items-center`}>
                   <span className="text-[13px] font-semibold text-[#0A0A0A]">{guest.name}</span>
                   <span className="text-[13px] text-[#3F3F46]">{guest.rsvpConfirmation?.guestCount || guest.guestCount || 1} personas</span>
                   <span className="justify-self-start">
                     <AdminStatusPill tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</AdminStatusPill>
                   </span>
+                  {isXv && (
+                    <span className="col-span-2 sm:col-span-1 flex items-center gap-2 min-w-0 text-[13px] text-[#27272A]">
+                      {guest.rsvpConfirmation?.song?.trim() ? (
+                        <>
+                          <Music className="h-[15px] w-[15px] flex-shrink-0 text-[#AE5730]" />
+                          <span className="truncate" title={guest.rsvpConfirmation.song}>{guest.rsvpConfirmation.song}</span>
+                        </>
+                      ) : (
+                        <span className="text-[#9CA3AF]">—</span>
+                      )}
+                    </span>
+                  )}
                 </div>
               );
             })}

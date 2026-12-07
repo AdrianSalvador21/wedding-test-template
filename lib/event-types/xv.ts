@@ -1,9 +1,9 @@
 import type { EventTypeProfile } from './types';
 
-// Spec 34 — XV años completo pero apagado hasta el spec 41 (diseños y demo).
+// Spec 34 — XV años. Spec 39 — encendido: la cuenta gratis ya puede crear un XV.
 export const xvProfile: EventTypeProfile = {
   type: 'xv',
-  enabled: false,
+  enabled: true,
   label: 'XV años',
   honorees: { min: 1, max: 1, label: 'Quinceañera', labelPlural: 'Quinceañeras' },
   defaults: {

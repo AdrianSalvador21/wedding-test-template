@@ -15,6 +15,10 @@
    que no hace falta neutralizarla como en Maison. */
 
 /* Sin foto: el texto toma el centro */
+/* Portada sin foto: la tarjeta se centra sobre el fondo esmeralda */
+.xvg-inv .hero.xvg-nophoto { display: flex; flex-direction: column; justify-content: center; }
+.xvg-inv .hero.xvg-nophoto .img-mob { display: none; }
+.xvg-inv .hero.xvg-nophoto .hero-card { position: relative !important; padding-bottom: 0; }
 .xvg-inv .msg-grid.xvg-nophoto { display: flex; margin-top: 40px; }
 .xvg-inv .msg-grid.xvg-nophoto .letter { text-align: center; margin-inline: auto; }
 .xvg-inv .itin-grid.xvg-nophoto { display: flex; }

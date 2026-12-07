@@ -30,11 +30,17 @@ import {
 import { NewWeddingModal, OwnersModal, SettingsModal } from '../../../components/admin/OperatorTools';
 import { FreeWeddingModal } from '../../../components/admin/FreeWeddingTools';
 import { useAuth, type LinkedWedding } from '../../../lib/auth-context';
+import { getPanelText } from '../../../lib/event-types/panel';
+import { XV_TEMPLATE_OPTIONS } from '../../../lib/admin-validation';
 import { eventPath } from '../../../lib/event-links';
 import BrandWordmark from '../../../components/BrandWordmark';
 
 // Display del template Moderno (spec 25); la fuente ya se carga para todo app/[locale]
 // desde invitation-fonts.css.
+// Spec 39 — textos por tipo de evento (XV) en tarjetas y botones; en una boda son los de siempre.
+const panelOf = (w: LinkedWedding) => getPanelText(w.eventType ?? 'wedding');
+const isXvCard = (w: LinkedWedding) => w.eventType === 'xv';
+
 const moderno = { fontFamily: "'Bricolage Grotesque', var(--font-manrope), sans-serif" };
 
 // Calculada en el cliente a partir de `wedding.date` (ya disponible en LinkedWedding) —
@@ -111,15 +117,17 @@ type BandTheme = {
   rule: string;
 };
 
-const BAND: Record<'template' | 'free' | 'past', BandTheme> = {
+const BAND: Record<'template' | 'free' | 'past' | 'templateXv', BandTheme> = {
   template: { bg: 'bg-[#1E1C19]', text: 'text-[#FBFAF7]', ring: '#C9A882', overline: 'text-[#A49C91]', accent: 'text-[#C9A882]', rule: 'border-[#4A4640]' },
   free: { bg: 'bg-[#F2EFEA]', text: 'text-[#1E1C19]', ring: '#B79A7A', overline: 'text-[#57524B]', accent: 'text-[#7A5A3C]', rule: 'border-[#D9D3C9]' },
   past: { bg: 'bg-[#F2EFEA]', text: 'text-[#57524B]', ring: '#A1A1AA', overline: 'text-[#57524B]', accent: 'text-[#57524B]', rule: 'border-[#D9D3C9]' },
+  // Spec 39 — XV con plantilla: ciruela en lugar de carbón
+  templateXv: { bg: 'bg-[#241B2A]', text: 'text-[#FBF7FB]', ring: '#D7B8C9', overline: 'text-[#B9A6C4]', accent: 'text-[#D7B8C9]', rule: 'border-[#4A3D52]' },
 };
 
-function bandFor(tier: 'free' | 'template', days: number | null): BandTheme {
+function bandFor(tier: 'free' | 'template', days: number | null, xv = false): BandTheme {
   if (days !== null && days < 0) return BAND.past;
-  return tier === 'free' ? BAND.free : BAND.template;
+  return tier === 'free' ? BAND.free : xv ? BAND.templateXv : BAND.template;
 }
 
 function Rings({ color, className }: { color: string; className?: string }) {
@@ -129,6 +137,26 @@ function Rings({ color, className }: { color: string; className?: string }) {
       <circle cx="68" cy="30" r="24" stroke={color} strokeWidth="2" />
     </svg>
   );
+}
+
+// Spec 39 — tiara de línea, el motivo de un XV en lugar de los anillos.
+function Tiara({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 64 40" fill="none" aria-hidden="true" className={className}>
+      <path d="M6 32 10 12l12 11L32 4l10 19 12-11 4 20" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M8 36h48" stroke={color} strokeWidth="2" />
+      <circle cx="32" cy="4" r="2.4" fill={color} />
+    </svg>
+  );
+}
+
+function Motif({ xv, color, className }: { xv: boolean; color: string; className?: string }) {
+  return xv ? <Tiara color={color} className={className} /> : <Rings color={color} className={className} />;
+}
+
+function TypePill({ wedding }: { wedding: LinkedWedding }) {
+  if (!isXvCard(wedding)) return null;
+  return <span className="w-fit text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F3EEF7] text-[#5B3A78]">{panelOf(wedding).tag}</span>;
 }
 
 function Monogram({ title, dotClass, className }: { title: string; dotClass: string; className: string }) {
@@ -183,7 +211,7 @@ function UpgradeBox({ wedding }: { wedding: LinkedWedding }) {
     <div className="rounded-xl bg-[#FBF5F1] border border-[rgba(174,87,48,0.16)] px-3.5 py-3 flex flex-col gap-1.5">
       <span className="text-[13px] font-semibold text-[#0A0A0A]">Aún sin invitación digital</span>
       <a
-        href={whatsappUrl(`Hola! Quiero activar mi boda "${wedding.id}" con una invitación digital.`)}
+        href={whatsappUrl(panelOf(wedding).activateMessage(wedding.id))}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track('free_wedding_upgrade_cta_click', {})}
@@ -221,7 +249,9 @@ function FeaturedWeddingCard({ wedding, locale }: { wedding: LinkedWedding; loca
   const days = daysUntil(wedding.date);
   const past = days !== null && days < 0;
   const parts = dateParts(wedding.date);
-  const band = bandFor(tier, days);
+  const xv = isXvCard(wedding);
+  const text = panelOf(wedding);
+  const band = bandFor(tier, days, xv);
   const shortcuts = shortcutsFor(wedding, locale);
 
   // Móvil: dentro de la franja (colores de la franja). Escritorio: junto al título.
@@ -240,10 +270,10 @@ function FeaturedWeddingCard({ wedding, locale }: { wedding: LinkedWedding; loca
   return (
     <article className="bg-white border border-[rgba(0,0,0,0.08)] rounded-[18px] md:rounded-[20px] overflow-hidden grid grid-cols-1 md:grid-cols-[340px_minmax(0,1fr)] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.05)]">
       <div className={`${band.bg} ${band.text} p-5 md:p-8 flex flex-col justify-between gap-5 md:gap-7`}>
-        <span className={`text-[11px] font-semibold tracking-[0.24em] ${band.overline}`}>{past ? 'NOS CASAMOS · CELEBRADA' : 'NOS CASAMOS'}</span>
+        <span className={`text-[11px] font-semibold tracking-[0.24em] ${band.overline}`}>{past ? text.bandOverlinePast : text.bandOverline}</span>
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-3 md:gap-3.5">
-            <Rings color={band.ring} className="w-[72px] h-[42px] md:w-[104px] md:h-[60px]" />
+            <Motif xv={xv} color={band.ring} className="w-[72px] h-[42px] md:w-[104px] md:h-[60px]" />
             <Monogram title={wedding.title} dotClass={band.accent} className="text-[48px] md:text-[64px]" />
           </div>
           {days !== null && (
@@ -268,14 +298,17 @@ function FeaturedWeddingCard({ wedding, locale }: { wedding: LinkedWedding; loca
       <div className="p-5 md:px-9 md:py-8 flex flex-col gap-4 md:gap-[22px] min-w-0">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-2.5 min-w-0">
-            <TierPill tier={tier} />
+            <div className="flex flex-wrap gap-1.5">
+              <TierPill tier={tier} />
+              <TypePill wedding={wedding} />
+            </div>
             <h2 className="m-0 text-[30px] md:text-[40px] font-normal leading-[1.05] tracking-[-0.03em] text-[#0A0A0A] break-words" style={moderno}>
               {wedding.title}
             </h2>
           </div>
           {days !== null && (
             <div className="hidden md:block flex-shrink-0">
-              {countdown('text-[64px] text-[#1E1C19]', 'text-[11px] text-[#7A5A3C]', days === 1 ? 'DÍA PARA LA BODA' : 'DÍAS PARA LA BODA')}
+              {countdown('text-[64px] text-[#1E1C19]', 'text-[11px] text-[#7A5A3C]', days === 1 ? text.countdownLongOne : text.countdownLong)}
             </div>
           )}
         </div>
@@ -325,13 +358,14 @@ function WeddingCard({ wedding, locale }: { wedding: LinkedWedding; locale: stri
   const days = daysUntil(wedding.date);
   const past = days !== null && days < 0;
   const parts = dateParts(wedding.date);
-  const band = bandFor(tier, days);
+  const xv = isXvCard(wedding);
+  const band = bandFor(tier, days, xv);
 
   return (
     <article className="bg-white border border-[rgba(0,0,0,0.08)] rounded-[18px] overflow-hidden flex flex-col min-w-0 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
       <div className={`${band.bg} ${band.text} h-[136px] p-5 box-border flex items-end justify-between gap-3`}>
         <div className="flex flex-col gap-2.5">
-          <Rings color={band.ring} className="w-[52px] h-[30px]" />
+          <Motif xv={xv} color={band.ring} className="w-[52px] h-[30px]" />
           <Monogram title={wedding.title} dotClass={band.accent} className="text-[34px]" />
         </div>
         {days !== null &&
@@ -347,7 +381,10 @@ function WeddingCard({ wedding, locale }: { wedding: LinkedWedding; locale: stri
           ))}
       </div>
       <div className="p-5 flex flex-col gap-3 flex-grow">
-        <TierPill tier={tier} />
+        <div className="flex flex-wrap gap-1.5">
+          <TierPill tier={tier} />
+          <TypePill wedding={wedding} />
+        </div>
         <h2 className={`m-0 text-[21px] font-semibold tracking-[-0.01em] break-words ${past ? 'text-[#3F3F46]' : 'text-[#0A0A0A]'}`}>{wedding.title}</h2>
         {parts && (
           <div className="flex items-baseline gap-2.5 pb-3 border-b border-[#E7E2DA]">
@@ -414,11 +451,15 @@ function OperatorWeddingCard({
   const parts = dateParts(wedding.date);
   const owners = wedding.ownerEmails ?? [];
   const initials = initialsOf(wedding.title).join('&');
+  const xv = isXvCard(wedding);
   const avatarTone = past
     ? 'bg-[#F4F1EE] text-[#52525B]'
     : tier === 'free'
       ? 'bg-[#F4F4F5] text-[#3F3F46] border border-dashed border-[#A1A1AA]'
-      : 'bg-[#F6ECE5] text-[#8F4524]';
+      : xv
+        ? 'bg-[#F3EEF7] text-[#5B3A78]'
+        : 'bg-[#F6ECE5] text-[#8F4524]';
+  const xvTemplate = xv ? XV_TEMPLATE_OPTIONS.find((t) => t.id === wedding.templateId)?.name : undefined;
 
   return (
     <article className="bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl p-[18px] flex flex-col gap-3.5 min-w-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
@@ -454,6 +495,11 @@ function OperatorWeddingCard({
         </button>
       </div>
       <div className="flex flex-col gap-2 rounded-[10px] bg-[#FAFAFA] px-3 py-2.5 text-xs text-[#3F3F46]">
+        {xv && (
+          <DataRow label="Tipo">
+            <span className="font-semibold text-[#5B3A78]">{[panelOf(wedding).tag, tier === 'free' ? null : xvTemplate].filter(Boolean).join(' · ')}</span>
+          </DataRow>
+        )}
         <DataRow label="Plan">
           <span className={`font-semibold ${tier === 'free' ? '' : 'text-[#8F4524]'}`}>{tier === 'free' ? 'Gratis' : 'Con plantilla'}</span>
         </DataRow>
@@ -488,7 +534,7 @@ function CreateFreeTile({ onClick }: { onClick: () => void }) {
           <Plus className="h-[18px] w-[18px] text-[#AE5730]" />
         </span>
         <span className="flex flex-col gap-0.5">
-          <span className="text-[15px] font-semibold text-[#0A0A0A]">Crear otra boda gratis</span>
+          <span className="text-[15px] font-semibold text-[#0A0A0A]">Crear otro evento gratis</span>
           <span className="hidden sm:block text-[13px] text-[#52525B]">Invitados y mesas sin costo, para otra fecha o evento.</span>
         </span>
       </span>
@@ -543,12 +589,17 @@ export default function AdminHomePage() {
   const single = !auth.isAdmin && auth.weddings.length === 1;
   const templateCount = auth.weddings.filter((w) => (w.tier ?? 'template') !== 'free').length;
   const freeCount = auth.weddings.length - templateCount;
+  const xvCount = auth.weddings.filter((w) => w.eventType === 'xv').length;
 
   const subtitle = auth.isAdmin
     ? 'Como administrador ves todas las invitaciones.'
     : single
-      ? 'Todo lo de tu boda, a un clic.'
-      : 'Ordenadas por la boda más próxima.';
+      ? auth.weddings[0]?.eventType === 'xv'
+        ? `Todo lo de ${getPanelText('xv').your}, a un clic.`
+        : 'Todo lo de tu boda, a un clic.'
+      : auth.weddings.some((w) => w.eventType && w.eventType !== 'wedding')
+        ? 'Ordenadas por el evento más próximo.'
+        : 'Ordenadas por la boda más próxima.';
 
   return (
     <div className="admin-form min-h-screen min-h-[100dvh] bg-[#FAFAFA]" style={manrope}>
@@ -583,6 +634,7 @@ export default function AdminHomePage() {
                       {freeCount} {freeCount === 1 ? 'gratuita' : 'gratuitas'}
                     </span>
                   )}
+                  {xvCount > 0 && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F3EEF7] text-[#5B3A78]">{xvCount} XV</span>}
                 </div>
               )}
             </div>
@@ -599,7 +651,7 @@ export default function AdminHomePage() {
                 className="inline-flex w-fit items-center gap-2 h-[46px] px-5 rounded-[10px] bg-white text-[#AE5730] border border-[rgba(198,102,60,0.35)] hover:bg-[rgba(198,102,60,0.06)] text-sm font-semibold"
               >
                 <Plus className="h-4 w-4" />
-                Crear otra boda gratis
+                Crear otro evento gratis
               </button>
             )}
           </div>

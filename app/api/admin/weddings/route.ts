@@ -3,7 +3,7 @@ import { requireAdmin } from '../../../../lib/serverAuth';
 import { createInitialEventData, createInitialWeddingData, isValidWeddingId } from '../../../../lib/wedding-defaults';
 import { getEventProfile, isEventType } from '../../../../lib/event-types';
 import type { EventType } from '../../../../src/types/wedding';
-import { isTemplateId, isValidEmail, isValidIsoDate, normalizeEmailList } from '../../../../lib/admin-validation';
+import { isTemplateId, isTemplateIdFor, isValidEmail, isValidIsoDate, normalizeEmailList } from '../../../../lib/admin-validation';
 import { DEFAULT_ALBUM_STYLE } from '../../../../lib/album';
 
 export const runtime = 'nodejs';
@@ -108,7 +108,8 @@ async function createNonWeddingEvent(eventType: EventType, body: Record<string, 
   if (plannerEmail && !isValidEmail(plannerEmail)) return invalid('plannerEmail');
   if (plannerEmail && rawOwners.includes(plannerEmail)) return invalid('plannerEmail');
   if (!isValidIsoDate(date)) return invalid('date');
-  if (!albumOnly && !isTemplateId(body.templateId)) return invalid('templateId');
+  // Spec 39 — el template debe ser de su tipo (un XV usa los templates de XV).
+  if (!albumOnly && !isTemplateIdFor(eventType, body.templateId)) return invalid('templateId');
   if (!isValidWeddingId(weddingId)) return invalid('weddingId');
   const ownerEmails = [...rawOwners, plannerEmail].filter(Boolean);
   if (ownerEmails.length === 0) return invalid('owners');

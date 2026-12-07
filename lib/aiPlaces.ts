@@ -1,5 +1,6 @@
 import { generateJson } from './openai';
 import { checkAndIncrementUsage } from './aiUsage';
+import { adaptPrompt } from './aiEventContext';
 import { buildMapsSearchUrl } from './maps';
 
 export interface PlaceSuggestion {
@@ -30,8 +31,8 @@ export async function suggestPlaces(opts: {
   return checkAndIncrementUsage(
     opts.weddingId,
     opts.counter,
-    async () => {
-      const json = await generateJson<{ places?: unknown[] }>(opts.systemPrompt, opts.userPrompt);
+    async (ctx) => {
+      const json = await generateJson<{ places?: unknown[] }>(adaptPrompt(opts.systemPrompt, ctx.eventType), opts.userPrompt);
       const raw = Array.isArray(json.places) ? json.places : [];
 
       const places: PlaceSuggestion[] = [];

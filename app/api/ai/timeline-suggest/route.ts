@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateJson } from '../../../../lib/openai';
 import { checkAndIncrementUsage } from '../../../../lib/aiUsage';
+import { adaptPrompt, getAiContext } from '../../../../lib/aiEventContext';
 import { clampText, invalidId, isValidId, parseVenue, usageResponse, venuesBlock } from '../../../../lib/aiRoute';
 
 // Mismos íconos válidos que `iconOptions` en el editor (page.tsx, TimelineSection).
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
     const hasCeremony = existing.some((e) => CEREMONY_RE.test(e.title));
     const existingTitles = new Set(existing.map((e) => norm(e.title)));
 
-    const result = await checkAndIncrementUsage(body.weddingId, 'timelineSuggest', async () => {
+    const result = await checkAndIncrementUsage(body.weddingId, 'timelineSuggest', async (ctx) => {
       const shape = withEnglish
         ? '{ "time": "HH:MM", "title": { "es": "...", "en": "..." }, "description": { "es": "...", "en": "..." }, "icon": "..." }'
         : '{ "time": "HH:MM", "title": { "es": "..." }, "description": { "es": "..." }, "icon": "..." }';
@@ -70,7 +71,14 @@ export async function POST(request: NextRequest) {
         : 'El cronograma está vacío';
       const userPrompt = `Hora de la ceremonia: ${ceremonyTime || 'no especificada'}\n${venuesBlock(ceremony, reception)}\n${existingBlock}\n\nSugiere el cronograma del evento.`;
 
-      const json = await generateJson<{ events?: unknown[] }>(systemPrompt, userPrompt);
+      // Spec 39 — XV: la ceremonia es la misa de acción de gracias y se sugieren momentos propios de XV.
+      const xvHints = ctx.eventType !== 'wedding' ? getAiContext(ctx.eventType).timelineHints : [];
+      const json = await generateJson<{ events?: unknown[] }>(
+        adaptPrompt(systemPrompt, ctx.eventType),
+        xvHints.length
+          ? `${userPrompt}\nEs una fiesta de XV años en México: la ceremonia es la misa de acción de gracias. Momentos típicos para elegir: ${xvHints.join(', ')}.`
+          : userPrompt
+      );
       const raw = (Array.isArray(json.events) ? json.events : [])
         .map((e) => normalize(e, withEnglish))
         .filter((e): e is TimelineEventSuggestion => e !== null);

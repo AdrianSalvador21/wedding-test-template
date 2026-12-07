@@ -15,6 +15,9 @@
 
 /* Sin foto: la portada y las bandas se quedan en la noche */
 .xvc-inv .hero.xvc-nophoto::after { display: none; }
+.xvc-inv .hero.xvc-nophoto .hero-copy { top: 0; display: flex; align-items: center; padding-bottom: 0; }
+.xvc-inv .hero.xvc-nophoto .hero-copy .wrap { align-items: center; text-align: center; }
+.xvc-inv .hero.xvc-nophoto .hero-times { justify-content: center; }
 .xvc-inv .msg-grid.xvc-nophoto .msg-text { grid-column: 3 / span 8; }
 .xvc-inv .album.xvc-nophoto { background: var(--night-2); }
 .xvc-inv .album.xvc-nophoto::after { display: none; }
