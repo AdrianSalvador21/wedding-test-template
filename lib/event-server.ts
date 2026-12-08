@@ -26,8 +26,8 @@ function cachedRead(id: string, locale: string) {
       const source = doc ?? (getMockWeddingData(id) as Partial<WeddingData> | null);
       return summaryFromDoc(source, isDemoId(id), locale);
     },
-    // Spec 40 — v2: el resumen agrega `spanishOnly`.
-    ['event-summary-v4', id, locale],
+    // Spec 40 — v6: el resumen agrega `spanishOnly`, `eventName` y `loader` (carga de Escritura).
+    ['event-summary-v6', id, locale],
     { revalidate: ONE_HOUR, tags: [`event-summary:${id}`] }
   )();
 }
