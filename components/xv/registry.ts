@@ -5,7 +5,7 @@ import type { WeddingData } from '../../src/types/wedding';
 import { fetchEventImages, type EventImages } from '../../hooks/useEventImages';
 import { preloadImage } from '../../hooks/useEventImagesReady';
 import type { EventDayPassProps } from '../eventDay/EventDayPass';
-import { isXvTemplate } from '../../lib/xv/templates';
+import { isModuleTemplate } from '../../lib/xv/templates';
 import type { XvAlbumScreenProps, XvSaveTheDateProps, XvWelcomeProps } from './screen-types';
 
 // Spec 38 — registro de templates de XV. Cada template es un módulo con su invitación y sus 5
@@ -32,6 +32,11 @@ const loaders: Record<string, () => Promise<XvTemplateModule>> = {
   'xv-gala': () => import('../xv-gala/module').then((m) => m.default),
   'xv-romance': () => import('../xv-romance/module').then((m) => m.default),
   'xv-celestial': () => import('../xv-celestial/module').then((m) => m.default),
+  // Spec 40 — plantillas de evento de empresa (mismo registro)
+  'corporate-grabado': () => import('../corporate-grabado/module').then((m) => m.default),
+  'corporate-pase': () => import('../corporate-pase/module').then((m) => m.default),
+  'corporate-editorial': () => import('../corporate-editorial/module').then((m) => m.default),
+  'corporate-escritura': () => import('../corporate-escritura/module').then((m) => m.default),
 };
 
 const cache = new Map<string, XvTemplateModule>();
@@ -55,7 +60,7 @@ export function loadXvTemplate(templateId: string): Promise<XvTemplateModule> {
 
 // El módulo del template, o null mientras se descarga (o si el id no es de XV).
 export function useXvTemplate(templateId: string | null | undefined): XvTemplateModule | null {
-  const id = isXvTemplate(templateId) ? templateId : null;
+  const id = isModuleTemplate(templateId) ? templateId : null;
   const [mod, setMod] = useState<XvTemplateModule | null>(() => (id ? cache.get(id) ?? null : null));
   useEffect(() => {
     if (!id) {
@@ -75,7 +80,7 @@ export function useXvTemplate(templateId: string | null | undefined): XvTemplate
 // abrir (portada y bienvenida). Con otro template (bodas) no espera nada. Si algo tarda más de
 // `timeoutMs`, se sigue sin ello.
 export function useXvReady(templateId: string | null | undefined, eventId: string | undefined, timeoutMs = 8000): boolean {
-  const id = isXvTemplate(templateId) && eventId ? templateId : null;
+  const id = isModuleTemplate(templateId) && eventId ? templateId : null;
   const key = id ? `${id}:${eventId}` : null;
   const [readyKey, setReadyKey] = useState<string | null>(null);
   useEffect(() => {
@@ -98,4 +103,4 @@ export function useXvReady(templateId: string | null | undefined, eventId: strin
   return !key || readyKey === key;
 }
 
-export { isXvTemplate };
+export { isModuleTemplate };

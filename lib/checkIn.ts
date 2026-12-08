@@ -72,7 +72,7 @@ export function parseGuestQr(text: string): { weddingId: string; guestId: string
   if (!raw) return null;
   try {
     const url = new URL(raw);
-    const match = /\/(?:wedding|xv|baptism|baby-shower|graduation)\/([^/?#]+)/.exec(url.pathname);
+    const match = /\/(?:wedding|xv|baptism|baby-shower|graduation|evento)\/([^/?#]+)/.exec(url.pathname);
     const guestId = url.searchParams.get('guest');
     if (!match || !guestId) return null;
     return { weddingId: decodeURIComponent(match[1]), guestId };

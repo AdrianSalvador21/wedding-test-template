@@ -1,6 +1,6 @@
 'use client';
 
-import { isXvTemplate } from '../../lib/xv/templates';
+import { isModuleTemplate } from '../../lib/xv/templates';
 import { useEffect, useState } from 'react';
 import { useTranslations } from '../../lib/translations';
 import { albumPhase } from '../../lib/album';
@@ -27,7 +27,7 @@ export default function AlbumFab({ wedding, guestId }: { wedding: WeddingData; g
   const templateId = wedding.template?.id || 'template-01';
   if (templateId === 'template-02') return null;
   // Spec 37/38 — los templates de XV llevan el álbum en su sección propia.
-  if (isXvTemplate(templateId)) return null;
+  if (isModuleTemplate(templateId)) return null;
   if (phase !== 'open' && phase !== 'closed') return null;
 
   const theme = getAlbumTheme(templateId);

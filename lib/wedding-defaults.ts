@@ -208,6 +208,16 @@ export const createInitialEventData = (id: string, eventType: EventType = 'weddi
       ceremony: { ...defaults.ceremony },
       reception: { ...defaults.reception },
     },
+    // Spec 40 — evento de empresa: textos base de la portada y confirmación sin área.
+    ...(eventType === 'corporate'
+      ? {
+          corporate: {
+            eventName: { es: 'Comida de fin de año', en: 'Year-end lunch' },
+            headline: { es: 'Cerramos el año juntos', en: 'Closing the year together' },
+            rsvp: { askArea: false },
+          },
+        }
+      : {}),
   };
 };
 

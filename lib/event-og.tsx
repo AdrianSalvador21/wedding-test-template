@@ -30,12 +30,14 @@ async function readSummary(id: string, locale: string): Promise<EventSummary | n
   return mock ? summaryFromDoc(mock, isDemoId(id), locale) : null;
 }
 
-async function readHero(origin: string, id: string): Promise<string | null> {
+async function readHero(origin: string, id: string, slotFallback = false): Promise<string | null> {
   const res = await fetch(`${origin}/api/wedding-images/${encodeURIComponent(id)}`, { next: { revalidate: ONE_HOUR } });
   if (!res.ok) return null;
-  const json = (await res.json()) as { heroImage?: string | null };
-  if (!json.heroImage) return null;
-  const src = `${origin}${json.heroImage}`;
+  const json = (await res.json()) as { heroImage?: string | null; slots?: { hero?: string } };
+  // Spec 40 — un evento de empresa no tiene galería: su portada llega como slot `hero`.
+  const heroPath = json.heroImage || (slotFallback ? json.slots?.hero : null);
+  if (!heroPath) return null;
+  const src = `${origin}${heroPath}`;
   // Confirma que la foto existe y es una imagen antes de dibujarla (si falla, la tarjeta de marca).
   const head = await fetch(src, { method: 'HEAD', next: { revalidate: ONE_HOUR } });
   const type = head.headers.get('content-type') || '';
@@ -49,7 +51,7 @@ export async function eventOgImage(params: { id: string; locale: string }, origi
     if (!summary) return brandOg();
     const title = eventMetaTitle(summary, params.locale);
     const date = formatEventDate(summary.date, params.locale);
-    const hero = await readHero(origin, params.id).catch(() => null);
+    const hero = await readHero(origin, params.id, summary.eventType === 'corporate').catch(() => null);
     const fonts = await loadFonts();
 
     if (hero) {

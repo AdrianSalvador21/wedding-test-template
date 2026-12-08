@@ -19,6 +19,8 @@ export interface LinkedWedding {
   ownerEmails?: string[];
   // Spec 39 — template de un evento que no es boda (XV), para la tarjeta del operador
   templateId?: string;
+  // Spec 40 — el cliente solo ve Dashboard y Confirmaciones
+  panelAccess?: 'confirmations';
 }
 
 // 'error' cubre una falla de red o del servidor al consultar las bodas ligadas.

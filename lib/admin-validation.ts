@@ -1,6 +1,7 @@
 // Validaciones compartidas por el panel del operador y sus rutas de servidor (spec 08).
 import type { EventType } from '../src/types/wedding';
 import { isXvTemplate, type XvTemplateId } from './xv/templates';
+import { isCorporateTemplate, type CorporateTemplateId } from './corporate/templates';
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,19 +25,30 @@ export const XV_TEMPLATE_OPTIONS = [
   { id: 'xv-celestial', name: 'Celestial', description: 'Medianoche y perla, estrellas y luna.' },
 ] as const satisfies readonly { id: XvTemplateId; name: string; description: string }[];
 
+// Spec 40 — plantillas de evento de empresa. Los ids viven en lib/corporate/templates.ts.
+export const CORPORATE_TEMPLATE_OPTIONS = [
+  { id: 'corporate-pase', name: 'Pase de acceso', description: 'Boleto con talón perforado, folio y sello.' },
+  { id: 'corporate-grabado', name: 'Grabado', description: 'Papelería fina, marco doble y la fecha como protagonista.' },
+  { id: 'corporate-editorial', name: 'Editorial', description: 'Verde bosque, tipografía gigante, como informe anual.' },
+  { id: 'corporate-escritura', name: 'Escritura', description: 'Hoja clara con margen de protocolo, cláusulas y sello.' },
+] as const satisfies readonly { id: CorporateTemplateId; name: string; description: string }[];
+
 // Spec 39 — un template es válido según el tipo de evento: boda → template-01…04; XV → los de XV.
 // Los demás tipos aún no tienen templates.
 export function isTemplateIdFor(eventType: EventType, value: unknown): boolean {
   if (eventType === 'wedding') return isTemplateId(value);
   if (eventType === 'xv') return typeof value === 'string' && isXvTemplate(value);
+  if (eventType === 'corporate') return typeof value === 'string' && isCorporateTemplate(value);
   return false;
 }
 
 // Template de cualquier tipo (validación previa, antes de leer el documento).
-export const isAnyTemplateId = (value: unknown): value is string => isTemplateId(value) || (typeof value === 'string' && isXvTemplate(value));
+export const isAnyTemplateId = (value: unknown): value is string =>
+  isTemplateId(value) || (typeof value === 'string' && (isXvTemplate(value) || isCorporateTemplate(value)));
 
 // Template por defecto de cada tipo, cuando el documento no trae uno válido.
-export const defaultTemplateFor = (eventType: EventType): string => (eventType === 'xv' ? 'xv-maison' : 'template-01');
+export const defaultTemplateFor = (eventType: EventType): string =>
+  eventType === 'xv' ? 'xv-maison' : eventType === 'corporate' ? 'corporate-pase' : 'template-01';
 
 export const MAX_OWNER_EMAILS = 6;
 

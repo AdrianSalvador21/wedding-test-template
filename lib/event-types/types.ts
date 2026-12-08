@@ -22,4 +22,4 @@ export interface EventTypeProfile {
   staffLabels: { the: string; this: string; other: string };
 }
 
-export type EventRouteSegment = 'wedding' | 'xv' | 'baptism' | 'baby-shower' | 'graduation';
+export type EventRouteSegment = 'wedding' | 'xv' | 'baptism' | 'baby-shower' | 'graduation' | 'evento';

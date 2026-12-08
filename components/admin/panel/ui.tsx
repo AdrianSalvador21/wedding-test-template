@@ -7,6 +7,7 @@ import { useAuthOptional } from '../../../lib/auth-context';
 import { whatsappUrl } from '../../../lib/contact';
 import { track } from '../../../lib/analytics/client';
 import { A, manrope } from '../ui';
+import { LIMITED_PANEL_SECTIONS, isPanelLimited, usePanelDataOptional } from './PanelDataContext';
 import BrandWordmark from '../../BrandWordmark';
 
 export type PanelTier = 'free' | 'template';
@@ -111,9 +112,19 @@ function NavLinks({
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  // Spec 40 — panel limitado: el cliente solo ve Dashboard, Confirmaciones, Lista de invitados y Fotos.
+  // La restricción sale primero de su cuenta (ya cargada al iniciar sesión) y si no, de los datos del
+  // evento. Mientras ninguna de las dos se conoce no se pinta el menú: así no aparece completo un
+  // instante para luego recortarse.
+  const panel = usePanelDataOptional();
+  const auth = useAuthOptional();
+  const linked = auth?.weddings?.find((w) => w.id === weddingId);
+  const limited = !auth?.isAdmin && (linked?.panelAccess === 'confirmations' || isPanelLimited(panel?.weddingData, auth?.isAdmin));
+  const pending = !!auth && !auth.isAdmin && !linked && !panel?.weddingData;
+  if (pending) return <nav className="flex flex-col gap-1" aria-label="Secciones del panel" />;
   return (
     <nav className="flex flex-col gap-1" aria-label="Secciones del panel">
-      {NAV_ITEMS.map((item) => {
+      {NAV_ITEMS.filter((item) => !limited || (LIMITED_PANEL_SECTIONS as readonly string[]).includes(item.id)).map((item) => {
         // Spec 30 — "Fotos" también en bodas gratis: ahí se vende y se usa el álbum sin invitación.
         if (item.id === 'editor' && tier === 'free') {
           return <FreeEditorUpsell key={item.id} weddingId={weddingId} collapsed={collapsed} onNavigate={onNavigate} />;

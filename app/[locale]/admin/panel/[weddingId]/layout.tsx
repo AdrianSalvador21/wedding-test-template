@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useParams, usePathname } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useAuthOptional } from '../../../../../lib/auth-context';
 import { Loader2 } from 'lucide-react';
 import AuthGuard from '../../../../../components/admin/AuthGuard';
 import WeddingNotFound from '../../../../../components/WeddingNotFound';
-import { PanelDataProvider, usePanelData } from '../../../../../components/admin/panel/PanelDataContext';
+import { LIMITED_PANEL_SECTIONS, PanelDataProvider, isPanelLimited, usePanelData } from '../../../../../components/admin/panel/PanelDataContext';
 import { PanelSidebar, PanelTopBar, type PanelSection } from '../../../../../components/admin/panel/ui';
 import { manrope, AdminButton } from '../../../../../components/admin/ui';
 
@@ -26,6 +27,13 @@ function PanelShell({ weddingId, locale, children }: { weddingId: string; locale
   const active = sectionFromPathname(pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
   const tier = weddingData?.tier === 'free' ? 'free' : 'template';
+  // Spec 40 — panel limitado: cualquier otra sección manda a Confirmaciones.
+  const auth = useAuthOptional();
+  const router = useRouter();
+  const blocked = !loading && isPanelLimited(weddingData, auth?.isAdmin) && !(LIMITED_PANEL_SECTIONS as readonly string[]).includes(active);
+  useEffect(() => {
+    if (blocked) router.replace(`/${locale}/admin/panel/${weddingId}/confirmations`);
+  }, [blocked, router, locale, weddingId]);
 
   // Preferencia por navegador, no por boda — se recuerda entre sesiones con localStorage.
   const [collapsed, setCollapsed] = useState(false);
@@ -75,7 +83,7 @@ function PanelShell({ weddingId, locale, children }: { weddingId: string; locale
             así que el final de cada sección queda tapado. El colchón extra evita que pase,
             independiente de qué tan alta sea esa barra en cada caso. */}
         <div className="flex-1 overflow-y-auto flex flex-col pb-28 md:pb-0">
-          {loading ? (
+          {loading || blocked ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-[#111111] mx-auto mb-4" />

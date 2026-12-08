@@ -14,6 +14,17 @@ import { hasEventBasicInfo } from '../../../../../../lib/event-identity';
 import { getEventType } from '../../../../../../lib/event-types';
 import { getPanelText } from '../../../../../../lib/event-types/panel';
 import { FamilySection, HonoreeSection, XvSocialSection, isXvSectionComplete } from './xv-sections';
+import {
+  AwardsSection,
+  CompanySection,
+  ContactSection,
+  CorporateDressColors,
+  CorporateRsvpSection,
+  MenuSection,
+  TransportSection,
+  VenueArrivalSection,
+  isCorporateSectionComplete,
+} from './corporate-sections';
 import { eventPath } from '../../../../../../lib/event-links';
 import { AdminTopBar, AdminSidebarNavItem, AdminSectionChip, AdminButton, AiButton, AiBadge, manrope, displayFont } from '../../../../../../components/admin/ui';
 import { usePanelData } from '../../../../../../components/admin/panel/PanelDataContext';
@@ -53,7 +64,13 @@ import {
   ChevronDown,
   QrCode,
   Crown,
-  Users
+  Users,
+  Building2,
+  Award,
+  UtensilsCrossed,
+  Bus,
+  Phone,
+  MailCheck
 } from 'lucide-react';
 import { seatService } from '../../../../../../services/seatService';
 import { getSeatedGuestCount, resolveGuestAttendance } from '../../../../../../services/guestService';
@@ -241,9 +258,12 @@ function WeddingEditorContent() {
   const eventType = getEventType(weddingData);
   const isXv = eventType === 'xv';
   const panelText = getPanelText(eventType);
+  // Spec 40 — evento de empresa: sus 9 pestañas propias.
+  const isCorporate = eventType === 'corporate';
   useEffect(() => {
     if (isXv && activeTab === 'couple') setActiveTab('honoree');
-  }, [isXv, activeTab]);
+    if (isCorporate && activeTab === 'couple') setActiveTab('company');
+  }, [isXv, isCorporate, activeTab]);
 
   // Usos de IA restantes por contador (los consumidos vienen del documento y de cada respuesta del servidor).
   const remaining = (key: string) => Math.max(0, limitForKey(key) - (aiUsage[key] ?? 0));
@@ -403,6 +423,10 @@ function WeddingEditorContent() {
       const xvResult = isXvSectionComplete(section, weddingData);
       if (xvResult !== null) return xvResult;
     }
+    if (isCorporate) {
+      const corporateResult = isCorporateSectionComplete(section, weddingData, hasEnglish);
+      if (corporateResult !== null) return corporateResult;
+    }
     
     switch (section) {
       case 'couple':
@@ -494,13 +518,28 @@ function WeddingEditorContent() {
   // Spec 32 — "Día del evento" va justo después, también fuera del contador.
   const eventDayTab = { id: 'eventDay', label: 'Día del evento', icon: Armchair };
   const eventDayOn = !!weddingData?.eventDay?.enabled;
-  const specialTabs = [
-    { ...saveTheDateTab, on: saveTheDateOn, onLabel: 'Activo' },
-    { ...eventDayTab, on: eventDayOn, onLabel: 'Habilitado' },
-  ];
+  // Spec 40 — un evento de empresa no tiene Aparta la fecha ni Día del evento.
+  const specialTabs = isCorporate
+    ? []
+    : [
+        { ...saveTheDateTab, on: saveTheDateOn, onLabel: 'Activo' },
+        { ...eventDayTab, on: eventDayOn, onLabel: 'Habilitado' },
+      ];
 
   // NOTA: Galería OCULTA según solicitud del usuario
-  const tabs = isXv
+  const tabs = isCorporate
+    ? [
+        { id: 'company', label: 'Empresa', icon: Building2 },
+        { id: 'event', label: 'Evento', icon: Calendar },
+        { id: 'venue', label: 'Lugar y cómo llegar', icon: MapPin },
+        { id: 'timeline', label: 'Programa', icon: Clock },
+        { id: 'awards', label: 'Reconocimientos y rifa', icon: Award },
+        { id: 'menu', label: 'Menú', icon: UtensilsCrossed },
+        { id: 'transport', label: 'Transporte', icon: Bus },
+        { id: 'contact', label: 'Contacto', icon: Phone },
+        { id: 'rsvp', label: 'Confirmación', icon: MailCheck },
+      ]
+    : isXv
     ? [
         { id: 'honoree', label: 'Quinceañera', icon: Crown },
         { id: 'family', label: 'Familia y padrinos', icon: Users },
@@ -753,7 +792,28 @@ function WeddingEditorContent() {
             {isXv && weddingData && activeTab === 'family' && (
               <FamilySection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
             )}
-            {!isXv && activeTab === 'couple' && (
+            {isCorporate && weddingData && activeTab === 'company' && (
+              <CompanySection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isCorporate && weddingData && activeTab === 'venue' && (
+              <VenueArrivalSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isCorporate && weddingData && activeTab === 'awards' && (
+              <AwardsSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isCorporate && weddingData && activeTab === 'menu' && (
+              <MenuSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isCorporate && weddingData && activeTab === 'transport' && (
+              <TransportSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isCorporate && weddingData && activeTab === 'contact' && (
+              <ContactSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {isCorporate && weddingData && activeTab === 'rsvp' && (
+              <CorporateRsvpSection data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
+            )}
+            {!isXv && !isCorporate && activeTab === 'couple' && (
               <CoupleSection
                 data={(weddingData?.couple || {}) as Record<string, unknown>}
                 onChange={(field, value) => updateWeddingData(`couple.${field}`, value)}
@@ -767,6 +827,9 @@ function WeddingEditorContent() {
                 dateLabel={panelText.dateLabel}
                 xvTimes={isXv}
               />
+            )}
+            {isCorporate && weddingData && activeTab === 'event' && (
+              <CorporateDressColors data={weddingData} update={(field, value) => updateWeddingData(field, value)} />
             )}
             {activeTab === 'venues' && (
               <VenuesSection

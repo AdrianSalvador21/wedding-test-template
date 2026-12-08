@@ -72,12 +72,31 @@ const XV: PanelText = {
   activateMessage: (id) => `Hola! Quiero activar mis XV "${id}" con una invitación digital.`,
 };
 
+// Spec 40 — evento de empresa: habla la empresa a su equipo.
+const CORPORATE: PanelText = {
+  noun: 'evento',
+  the: 'el evento',
+  your: 'tu evento',
+  tag: 'Evento de empresa',
+  dateLabel: 'Fecha del evento',
+  countdownLong: 'DÍAS PARA EL EVENTO',
+  countdownLongOne: 'DÍA PARA EL EVENTO',
+  bandOverline: 'EVENTO DE EMPRESA',
+  bandOverlinePast: 'EVENTO DE EMPRESA · CELEBRADO',
+  editorHeader: 'Contenido del evento',
+  eventDayLabel: 'día del evento',
+  dashboardCountdown: 'para el evento',
+  noDietQuestion: 'Este evento no pregunta restricciones alimenticias',
+  activateMessage: (id) => `Hola! Quiero activar el evento de mi empresa "${id}" con una invitación digital.`,
+};
+
 const PANEL: Record<EventType, PanelText> = {
   wedding: WEDDING,
   xv: XV,
   baptism: XV,
   baby_shower: XV,
   graduation: XV,
+  corporate: CORPORATE,
 };
 
 export function getPanelText(type: EventType): PanelText {
@@ -95,6 +114,12 @@ const AI: Record<EventType, AiContext> = {
   baptism: { eventNoun: 'bautizo', voice: 'los papás', protagonist: 'el bebé', timelineHints: [] },
   baby_shower: { eventNoun: 'baby shower', voice: 'los papás', protagonist: 'el bebé', timelineHints: [] },
   graduation: { eventNoun: 'graduación', voice: 'quien se gradúa, en primera persona', protagonist: 'quien se gradúa', timelineHints: [] },
+  corporate: {
+    eventNoun: 'evento de empresa',
+    voice: 'la dirección de la empresa, en primera persona del plural, dirigiéndose a su equipo',
+    protagonist: 'el equipo de la empresa',
+    timelineHints: ['bienvenida y cóctel', 'comida', 'palabras de la dirección', 'reconocimientos', 'rifa', 'brindis', 'música y convivencia'],
+  },
 };
 
 export function getAiContext(type: EventType): AiContext {

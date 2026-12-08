@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { motion, useInView, useReducedMotion, type Variants } from 'framer-motion';
+import { useRef } from 'react';
 import type React from 'react';
 
 // Spec 37 — efectos de entrada de los templates de XV. Mismos valores que V2Reveal/V2Stagger de
@@ -92,18 +93,24 @@ export function XvStaggerItem({ children, as = 'div', className, style, ...rest 
 }
 
 // Entrada al montar (portadas y pantallas completas): no espera al scroll. `show` permite
-// retrasarla mientras un overlay tapa la portada, igual que HeroV2.
-export function XvEnter({ children, as = 'div', className, style, delay = 0, show = true, ...rest }: Props & { show?: boolean }) {
+// retrasarla mientras un overlay tapa la portada, igual que HeroV2. Spec 40 — `inView` además espera a
+// que el elemento esté en pantalla (portadas altas: lo que queda debajo del pliegue no se anima a
+// escondidas). Apagado por defecto: XV y bodas no cambian.
+export function XvEnter({ children, as = 'div', className, style, delay = 0, show = true, inView = false, duration = 0.8, ...rest }: Props & { show?: boolean; inView?: boolean; duration?: number }) {
   const reduce = useReducedMotion();
   const Tag = tags[as] as typeof motion.div;
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, VIEWPORT);
+  const go = show && (!inView || seen);
   return (
     <Tag
       {...(rest as Record<string, unknown>)}
+      ref={ref}
       className={className}
       style={style}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 22 }}
-      animate={show ? (reduce ? { opacity: 1 } : { opacity: 1, y: 0 }) : undefined}
-      transition={reduce ? { duration: 0.3, delay } : { duration: 0.8, ease: EASE, delay }}
+      animate={go ? (reduce ? { opacity: 1 } : { opacity: 1, y: 0 }) : undefined}
+      transition={reduce ? { duration: 0.3, delay } : { duration, ease: EASE, delay }}
     >
       {children}
     </Tag>

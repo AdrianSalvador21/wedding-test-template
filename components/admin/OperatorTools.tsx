@@ -12,7 +12,9 @@ import { ALBUM_PRICE } from '../../lib/marketing-content';
 import type { EventType } from '../../src/types/wedding';
 import { EventTypePicker } from './EventTypePicker';
 import { NewXvEventForm, XvTemplatePicker } from './NewXvEventForm';
+import { CorporateTemplatePicker, NewCorporateEventForm } from './NewCorporateEventForm';
 import type { XvTemplateId } from '../../lib/xv/templates';
+import type { CorporateTemplateId } from '../../lib/corporate/templates';
 
 // Alta de invitaciones y edición de correos con acceso (solo operador, spec 08).
 
@@ -365,13 +367,22 @@ export function NewWeddingModal({ onClose, onCreated }: { onClose: () => void; o
 
   return (
     <Modal
-      title={eventType === 'xv' && xvDone ? 'Invitación creada' : 'Nuevo evento'}
-      sub={eventType === 'xv' ? 'Crea la base de los XV. La quinceañera o su familia entra con su correo y ve su panel.' : 'Crea la base de la boda. La pareja entra con su correo y ve su panel.'}
+      title={(eventType === 'xv' || eventType === 'corporate') && xvDone ? 'Invitación creada' : 'Nuevo evento'}
+      sub={
+        eventType === 'xv'
+          ? 'Crea la base de los XV. La quinceañera o su familia entra con su correo y ve su panel.'
+          : eventType === 'corporate'
+            ? 'Crea la base del evento. La empresa entra con su correo y ve sus confirmaciones.'
+            : 'Crea la base de la boda. La pareja entra con su correo y ve su panel.'
+      }
       onClose={onClose}
     >
-      {!xvDone && <EventTypePicker value={eventType} onChange={setEventType} />}
+      {/* Spec 40 — solo el operador ve "Evento de empresa". */}
+      {!xvDone && <EventTypePicker value={eventType} onChange={setEventType} withCorporate />}
       {eventType === 'xv' ? (
         <NewXvEventForm locale={locale} onClose={onClose} onCreated={onCreated} onDone={setXvDone} />
+      ) : eventType === 'corporate' ? (
+        <NewCorporateEventForm locale={locale} onClose={onClose} onCreated={onCreated} onDone={setXvDone} />
       ) : (
       <form onSubmit={submit} noValidate className="flex flex-col gap-[22px]">
         {banner && (
@@ -650,6 +661,7 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
   const [loadError, setLoadError] = useState(false);
   // Spec 39 — un XV elige entre los templates de XV y su dirección es /xv/.
   const isXv = wedding.eventType === 'xv';
+  const isCorporate = wedding.eventType === 'corporate'; // Spec 40 — plantillas de empresa y /evento/
   const [initial, setInitial] = useState<{
     templateId: string;
     guestCount: number;
@@ -657,8 +669,11 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
     tier: 'free' | 'template';
     albumEnabled: boolean;
     albumActivatedAt: string | null;
+    limited: boolean;
   } | null>(null);
   const [albumEnabled, setAlbumEnabled] = useState(false);
+  // Spec 40 — panel del cliente limitado a Dashboard y Confirmaciones (solo eventos de empresa).
+  const [limited, setLimited] = useState(false);
   const [templateId, setTemplateId] = useState<string>('template-01');
   const [newId, setNewId] = useState(wedding.id);
   const [plannerEmail, setPlannerEmail] = useState('');
@@ -683,8 +698,10 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
           tier: data.tier === 'free' ? 'free' : 'template',
           albumEnabled: data.photoAlbum?.enabled === true,
           albumActivatedAt: data.photoAlbum?.activatedAt ?? null,
+          limited: data.panelAccess === 'confirmations',
         });
         setAlbumEnabled(data.photoAlbum?.enabled === true);
+        setLimited(data.panelAccess === 'confirmations');
         setTemplateId(data.templateId);
         setPlannerEmail(data.plannerEmail || '');
       } catch {
@@ -709,7 +726,8 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
   // Spec 30 — el álbum se puede activar también en bodas gratis (álbum sin invitación).
   const albumAllowed = !!initial;
   const albumChanged = !!initial && albumEnabled !== initial.albumEnabled;
-  const changed = templateChanged || (!locked && idChanged) || plannerEmailChanged || albumChanged;
+  const limitedChanged = !!initial && limited !== initial.limited;
+  const changed = templateChanged || (!locked && idChanged) || plannerEmailChanged || albumChanged || limitedChanged;
 
   const save = async () => {
     setError(null);
@@ -738,6 +756,7 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
       if (!locked && idChanged) body.newWeddingId = trimmedId;
       if (plannerEmailChanged) body.plannerEmail = plannerEmailTrim || null;
       if (albumChanged) body.photoAlbum = { enabled: albumEnabled };
+      if (limitedChanged) body.panelAccess = limited ? 'confirmations' : null;
       const res = await auth.authedFetch(`/api/admin/weddings/${wedding.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -794,6 +813,8 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
         <>
           {isXv ? (
             <XvTemplatePicker value={templateId as XvTemplateId} onChange={setTemplateId} name={`${uid}-tpl`} />
+          ) : isCorporate ? (
+            <CorporateTemplatePicker value={templateId as CorporateTemplateId} onChange={setTemplateId} name={`${uid}-tpl`} />
           ) : (
             <TemplatePicker value={templateId as TemplateId} onChange={setTemplateId} name={`${uid}-tpl`} />
           )}
@@ -834,7 +855,7 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
             }
           >
             <div className={`flex items-stretch h-[46px] rounded-lg border overflow-hidden ${locked ? 'bg-[#F4F4F5]' : 'bg-white'} ${idProblem ? 'border-[#B91C1C]' : 'border-[rgba(0,0,0,0.14)]'}`}>
-              <span className="flex items-center px-3 bg-[#F4F4F5] text-[13px] text-[#71717A] font-mono">{isXv ? '/xv/' : '/wedding/'}</span>
+              <span className="flex items-center px-3 bg-[#F4F4F5] text-[13px] text-[#71717A] font-mono">{isXv ? '/xv/' : isCorporate ? '/evento/' : '/wedding/'}</span>
               <input
                 id={`${uid}-id`}
                 type="text"
@@ -884,6 +905,15 @@ export function SettingsModal({ wedding, onClose, onSaved }: { wedding: LinkedWe
             <span className="text-xs text-[#71717A] leading-normal">
               Actívalo cuando la pareja haya pagado. Al apagarlo no se borra ninguna foto.
             </span>
+            {isCorporate && (
+              <div className="flex items-center justify-between gap-4 border-t border-[rgba(0,0,0,0.06)] pt-3">
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-semibold text-[#0A0A0A]">Panel del cliente: solo confirmaciones</span>
+                  <span className="text-[13px] text-[#71717A] leading-normal">La empresa solo ve Dashboard, Confirmaciones, Lista de invitados y Fotos. La invitación la llena Invyta. Tú sigues viendo todo.</span>
+                </div>
+                <AdminToggle checked={limited} onChange={setLimited} ariaLabel="Panel del cliente: solo confirmaciones" />
+              </div>
+            )}
           </div>
           {!locked && idChanged && (
             <div className="flex gap-2.5 items-start bg-[#F4F4F5] rounded-[10px] px-3.5 py-3 text-[13px] leading-normal text-[#3F3F46]">

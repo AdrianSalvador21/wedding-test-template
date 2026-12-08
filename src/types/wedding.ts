@@ -40,6 +40,7 @@ export interface FirebaseGuest {
     dietaryRestrictions?: string;
     dietaryRestriction?: string; // Campo específico para select de dieta
     song?: string; // Spec 37 — "una canción que no puede faltar" (XV)
+    area?: string; // Spec 40 — área o departamento (evento de empresa)
     plusOne?: {
       attending: boolean;
       name?: string;
@@ -52,6 +53,9 @@ export interface FirebaseGuest {
   tableId?: string | null;
   // Spec 33 — invitación creada por una hostess para alguien que llegó sin invitación.
   addedAtDoor?: { by: string; at: string };
+  // Spec 40 — invitado creado por la confirmación abierta (un solo link) de un evento de empresa.
+  selfRegistered?: { at: string };
+  nameKey?: string; // nombre normalizado para detectar duplicados
   // Spec 28 — mensaje de WhatsApp editado por la pareja para este invitado.
   // Ausente = se usa el mensaje por defecto. Se guarda ya con el nombre y el link escritos.
   whatsappMessages?: {
@@ -424,7 +428,7 @@ export interface AlbumPhoto {
 // Spec 34 — tipo de evento. Ausente o desconocido = 'wedding' (ver `getEventType` en lib/event-types).
 // "Wedding" en nombres de colecciones, tipos y campos (`weddings`, `WeddingData`, `weddingId`) es un
 // término heredado que significa "evento"; no se renombra.
-export type EventType = 'wedding' | 'xv' | 'baptism' | 'baby_shower' | 'graduation';
+export type EventType = 'wedding' | 'xv' | 'baptism' | 'baby_shower' | 'graduation' | 'corporate';
 
 // Spec 34 — protagonista del evento (la quinceañera, el bebé, el graduado). No se usa en bodas:
 // la boda sigue con `couple`.
@@ -470,6 +474,36 @@ export interface XvDetails {
   songRequest?: boolean; // pedir la canción en el RSVP; ausente = sí
 }
 
+// Spec 40 — evento de empresa (comida de fin de año, aniversario…). La empresa va en `honorees[0]`.
+// Fecha, horas, lugar y vestimenta viven en `event`; el programa en `timeline`. Ausente = no se muestra.
+export type CorporateBi = { es: string; en: string };
+
+export interface CorporateData {
+  logoUrl?: string;
+  accent?: string; // color de marca (#RRGGBB): tiñe filetes, botones y secciones oscuras de la plantilla
+  eventName: CorporateBi; // "Comida de fin de año"
+  headline: CorporateBi; // "Cerramos el año juntos"
+  // Quién invita, en la portada: "Lic. José Antonio Reyes Duarte · Titular de la Notaría 29 · se complace en invitarlos a su"
+  host?: { name: string; role?: CorporateBi; line?: CorporateBi };
+  message?: {
+    quote?: CorporateBi;
+    paragraphs?: CorporateBi; // párrafos separados por una línea en blanco
+    signature?: string; // "Mariana Ortiz"
+    signatureRole?: CorporateBi; // "Directora general"
+  };
+  arrival?: { address?: string; parking?: CorporateBi; notes?: CorporateBi };
+  awards?: {
+    enabled: boolean;
+    intro?: CorporateBi;
+    categories: { name: CorporateBi; description?: CorporateBi }[];
+    raffle?: CorporateBi;
+  };
+  menu?: { enabled: boolean; courses: { name: CorporateBi; description?: CorporateBi }[] };
+  transport?: { enabled: boolean; items: { label: CorporateBi; time?: string; place?: CorporateBi }[] };
+  contact?: { enabled: boolean; name: string; role?: CorporateBi; phone?: string };
+  rsvp: { deadline?: string; askArea: boolean; askPhone?: boolean }; // deadline: YYYY-MM-DD; askPhone: pide teléfono (obligatorio)
+}
+
 // Tipo principal que contiene toda la información de la boda
 export interface WeddingData {
   eventType?: EventType; // Spec 34 — ausente = 'wedding'
@@ -477,6 +511,10 @@ export interface WeddingData {
   hosts?: EventHost[]; // Spec 34 — solo eventos que no son boda
   family?: EventFamily; // Spec 34 — todos los tipos; ausente = apagado
   xv?: XvDetails; // Spec 37 — solo XV
+  corporate?: CorporateData; // Spec 40 — solo evento de empresa
+  // Spec 40 — el operador limita lo que ve el cliente en su panel. 'confirmations' = solo Dashboard y
+  // Confirmaciones (Invyta llena la invitación). Ausente = panel completo, como siempre.
+  panelAccess?: 'confirmations';
   id: string;
   couple: Couple;
   event: EventInfo;

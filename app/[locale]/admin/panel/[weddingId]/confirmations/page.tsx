@@ -1,15 +1,43 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Check, Clock, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Clock, Download, Users } from 'lucide-react';
 import { usePanelData, computeGuestStats } from '../../../../../../components/admin/panel/PanelDataContext';
-import { resolveGuestAttendance } from '../../../../../../services/guestService';
+import { guestService, resolveGuestAttendance } from '../../../../../../services/guestService';
+import type { FirebaseGuest } from '../../../../../../src/types/wedding';
 import { manrope, displayFont, AdminStatCard, AdminStatusPill } from '../../../../../../components/admin/ui';
 import { getEventType } from '../../../../../../lib/event-types';
 import { getPanelText, panelTitle } from '../../../../../../lib/event-types/panel';
 import { Music } from 'lucide-react';
 
 type FilterStatus = 'all' | 'confirmed' | 'pending' | 'declined';
+
+// Spec 40 — lista de confirmaciones de un evento de empresa en CSV (Excel la abre con acentos gracias
+// al BOM de UTF-8). Se arma en el navegador con lo que ya está cargado.
+function downloadCorporateCsv(guests: FirebaseGuest[], askArea: boolean, askPhone: boolean, fileName: string) {
+  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  const header = ['Nombre', ...(askPhone ? ['Teléfono'] : []), ...(askArea ? ['Área'] : []), 'Asistirá', 'Restricciones alimenticias', 'Mensaje', 'Fecha de respuesta'];
+  const rows = guests.map((g) => {
+    const c = g.rsvpConfirmation;
+    const status = resolveGuestAttendance(g);
+    return [
+      g.name || '',
+      ...(askPhone ? [g.phone || ''] : []),
+      ...(askArea ? [c?.area || ''] : []),
+      status === 'confirmed' ? 'Sí' : status === 'declined' ? 'No' : 'Pendiente',
+      c?.dietaryRestrictions || '',
+      c?.message || '',
+      c?.submittedAt ? new Date(c.submittedAt).toLocaleString('es-MX') : '',
+    ];
+  });
+  const csv = '﻿' + [header, ...rows].map((r) => r.map((v) => esc(String(v))).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const STATUS_LABEL: Record<'confirmed' | 'pending' | 'declined', string> = {
   confirmed: 'Confirmado',
@@ -24,7 +52,7 @@ const STATUS_TONE: Record<'confirmed' | 'pending' | 'declined', 'confirmed' | 'p
 };
 
 export default function ConfirmationsPage() {
-  const { weddingData, guests } = usePanelData();
+  const { weddingData, guests, weddingId, setGuests } = usePanelData();
   const [filter, setFilter] = useState<FilterStatus>('all');
 
   const stats = useMemo(() => computeGuestStats(guests), [guests]);
@@ -41,8 +69,32 @@ export default function ConfirmationsPage() {
   // Spec 39 — en un XV: "Ximena · XV años" y la columna "Canción" (la del RSVP de los templates de XV).
   const eventType = getEventType(weddingData);
   const isXv = eventType === 'xv';
-  const coupleTitle = isXv ? `${panelTitle(weddingData)} · ${getPanelText(eventType).tag}` : panelTitle(weddingData);
-  const cols = isXv ? 'sm:grid-cols-[2fr_1fr_1fr_1.6fr]' : 'sm:grid-cols-[2fr_1fr_1fr]';
+  // Spec 40 — evento de empresa: cada confirmación es una persona; en lugar de "Personas" se ve el
+  // área (si el evento la pide) y las restricciones alimenticias.
+  const isCorporate = eventType === 'corporate';
+  const askArea = isCorporate && !!weddingData?.corporate?.rsvp?.askArea;
+  const askPhone = isCorporate && !!weddingData?.corporate?.rsvp?.askPhone;
+  // Spec 40 — en un evento de empresa las confirmaciones llegan solas desde el link: se refresca la
+  // lista cada 30 s mientras la página está abierta y visible.
+  useEffect(() => {
+    if (!isCorporate) return;
+    const tick = () => {
+      if (document.visibilityState !== 'visible') return;
+      guestService.getWeddingGuests(weddingId).then(setGuests).catch(() => {});
+    };
+    const timer = window.setInterval(tick, 30000);
+    return () => window.clearInterval(timer);
+  }, [isCorporate, weddingId, setGuests]);
+  const coupleTitle = isXv || isCorporate ? `${panelTitle(weddingData)} · ${getPanelText(eventType).tag}` : panelTitle(weddingData);
+  const cols = isXv
+    ? 'sm:grid-cols-[2fr_1fr_1fr_1.6fr]'
+    : isCorporate
+      ? askArea && askPhone
+        ? 'sm:grid-cols-[2fr_1.2fr_1.2fr_1fr_1.6fr]'
+        : askArea || askPhone
+          ? 'sm:grid-cols-[2fr_1.2fr_1fr_1.6fr]'
+          : 'sm:grid-cols-[2fr_1fr_1.6fr]'
+      : 'sm:grid-cols-[2fr_1fr_1fr]';
 
   const filters: { id: FilterStatus; label: string; count: number }[] = [
     { id: 'all', label: 'Todos', count: stats.total },
@@ -87,6 +139,16 @@ export default function ConfirmationsPage() {
         <div className="px-5 py-4 border-b border-[rgba(0,0,0,0.06)] flex items-center justify-between flex-wrap gap-3">
           <span className="text-sm font-semibold text-[#0A0A0A]">Invitados</span>
           <div className="flex gap-2 flex-wrap">
+            {isCorporate && (
+              <button
+                type="button"
+                onClick={() => downloadCorporateCsv(guests, askArea, askPhone, `confirmaciones-${weddingId}.csv`)}
+                className="inline-flex items-center gap-1.5 text-[13px] px-3.5 py-1.5 rounded-full border border-[rgba(0,0,0,0.14)] bg-white text-[#0A0A0A] font-semibold hover:bg-[#FAFAFA]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Descargar lista (Excel)
+              </button>
+            )}
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -109,16 +171,23 @@ export default function ConfirmationsPage() {
           <>
             <div className={`hidden sm:grid grid-cols-[2fr_1fr_1fr] ${cols} gap-3 px-5 py-3 bg-[#FAFAFA] text-[11px] font-semibold tracking-[0.04em] text-[#71717A] uppercase`}>
               <span>Invitado</span>
-              <span>Personas</span>
+              {isCorporate && askPhone && <span>Teléfono</span>}
+              {isCorporate ? askArea && <span>Área</span> : <span>Personas</span>}
               <span>Estado</span>
               {isXv && <span>Canción</span>}
+              {isCorporate && <span>Restricciones</span>}
             </div>
             {filteredGuests.map((guest) => {
               const status = resolveGuestAttendance(guest);
               return (
-                <div key={guest.id} className={`grid grid-cols-2 sm:grid-cols-[2fr_1fr_1fr] ${cols} gap-3 px-5 py-3.5 border-t border-[rgba(0,0,0,0.06)] items-center`}>
+                <div key={guest.id} className={`grid grid-cols-2 ${cols} gap-3 px-5 py-3.5 border-t border-[rgba(0,0,0,0.06)] items-center`}>
                   <span className="text-[13px] font-semibold text-[#0A0A0A]">{guest.name}</span>
-                  <span className="text-[13px] text-[#3F3F46]">{guest.rsvpConfirmation?.guestCount || guest.guestCount || 1} personas</span>
+                  {isCorporate && askPhone && <span className="text-[13px] text-[#3F3F46] truncate tabular-nums">{guest.phone?.trim() || '—'}</span>}
+                  {isCorporate ? (
+                    askArea && <span className="text-[13px] text-[#3F3F46] truncate">{guest.rsvpConfirmation?.area?.trim() || '—'}</span>
+                  ) : (
+                    <span className="text-[13px] text-[#3F3F46]">{guest.rsvpConfirmation?.guestCount || guest.guestCount || 1} personas</span>
+                  )}
                   <span className="justify-self-start">
                     <AdminStatusPill tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</AdminStatusPill>
                   </span>
@@ -132,6 +201,11 @@ export default function ConfirmationsPage() {
                       ) : (
                         <span className="text-[#9CA3AF]">—</span>
                       )}
+                    </span>
+                  )}
+                  {isCorporate && (
+                    <span className="col-span-2 sm:col-span-1 min-w-0 text-[13px] text-[#27272A] truncate" title={guest.rsvpConfirmation?.dietaryRestrictions || undefined}>
+                      {guest.rsvpConfirmation?.dietaryRestrictions?.trim() || <span className="text-[#9CA3AF]">—</span>}
                     </span>
                   )}
                 </div>

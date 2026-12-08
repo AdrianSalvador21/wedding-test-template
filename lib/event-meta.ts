@@ -15,6 +15,8 @@ export interface EventSummary {
   city: string; // nombre del lugar de la recepción, o de la ceremonia
   isDemo: boolean;
   unavailable?: boolean; // true = no se pudo leer (Firestore caído): no se redirige por segmento
+  spanishOnly?: boolean; // Spec 40 — evento de empresa sin inglés: /en/ redirige a /es/
+  eventName?: string; // Spec 40 — evento de empresa: "Comida de fin de año" (para el título al compartir)
 }
 
 export type EventSubpageMeta = 'aparta-la-fecha' | 'fotos' | undefined;
@@ -43,7 +45,21 @@ export function summaryFromDoc(doc: Partial<WeddingData> | null | undefined, isD
   const l = lang(locale);
   const city = localized(doc.event?.receptionVenue?.name, l) || localized(doc.event?.ceremonyVenue?.name, l);
   const date = typeof doc.event?.date === 'string' && doc.event.date ? doc.event.date : null;
-  return { exists: true, eventType: getEventType(doc), title: identity.title, names: identity.names, date, city, isDemo };
+  const eventType = getEventType(doc);
+  // En empresa el inglés se activa a propósito (casilla del editor); los textos EN de respaldo no cuentan.
+  const spanishOnly = eventType === 'corporate' && doc.hasEnglish !== true;
+  const eventName = eventType === 'corporate' ? localized(doc.corporate?.eventName, l) : '';
+  return {
+    exists: true,
+    eventType,
+    title: identity.title,
+    names: identity.names,
+    date,
+    city,
+    isDemo,
+    ...(spanishOnly ? { spanishOnly } : {}),
+    ...(eventName ? { eventName } : {}),
+  };
 }
 
 // "Sábado 13 de marzo de 2027" / "Saturday, March 13, 2027", en hora de CDMX. Vacío sin fecha válida.
@@ -72,7 +88,10 @@ const SUBPAGE_PREFIX: Record<Exclude<EventSubpageMeta, undefined>, Record<Lang, 
 // "Boda de Karen & Juan" · "XV años de Sofía" · "Karen & Juan's Wedding". Sin nombres: "Invitación".
 export function eventMetaTitle(summary: EventSummary, locale?: string, sub?: EventSubpageMeta): string {
   const l = lang(locale);
-  const base = summary.title
+  // Spec 40 — evento de empresa con nombre: "Comida de fin de año · Notaría 29".
+  const base = summary.eventType === 'corporate' && summary.eventName && summary.title
+    ? `${summary.eventName} · ${summary.title}`
+    : summary.title
     ? getEventProfile(summary.eventType).metaTitle[l].replace('{names}', summary.title)
     : l === 'en'
       ? 'Invitation'

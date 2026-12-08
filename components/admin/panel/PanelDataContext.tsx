@@ -196,3 +196,18 @@ export function usePanelData(): PanelDataValue {
   if (!ctx) throw new Error('usePanelData fuera de PanelDataProvider');
   return ctx;
 }
+
+// Spec 40 — secciones que ve el cliente cuando el operador limitó su panel (Invyta llena la invitación):
+// Dashboard, Confirmaciones, Lista de invitados (para agregar a alguien a mano) y Fotos. Editor, Mesas
+// y Check-in quedan ocultos.
+export const LIMITED_PANEL_SECTIONS = ['dashboard', 'confirmations', 'guests', 'photos'] as const;
+
+/** El panel del cliente está limitado (Invyta llena la invitación). El operador siempre ve todo. */
+export function isPanelLimited(weddingData: { panelAccess?: string } | null | undefined, isAdmin: boolean | undefined): boolean {
+  return weddingData?.panelAccess === 'confirmations' && !isAdmin;
+}
+
+/** Igual que `usePanelData`, pero devuelve null fuera del panel (componentes compartidos). */
+export function usePanelDataOptional(): PanelDataValue | null {
+  return useContext(PanelDataContext);
+}
