@@ -65,14 +65,18 @@ function LogoMark({ size, className }: { size: number; className?: string }) {
   );
 }
 
+const RING_CHARS = 56;
+
 /** Sello notarial: dos círculos, texto en anillo y el logo al centro. */
 export function Seal({ className, style }: { className?: string; style?: React.CSSProperties }) {
   const { wedding } = useXv();
   const uid = useId().replace(/:/g, '');
   const logo = corp(wedding).logoUrl;
-  // "NOTARÍA 29 · 2026 ·" dos veces alrededor del sello (el evento ya se nombra en la invitación).
+  // "GRUPO ALTAVISTA · 2026 ·" dos veces alrededor del sello (el evento ya se nombra en la invitación).
+  // Un nombre largo ("NOTARÍA 29 DEL ESTADO DE MÉXICO · 2026") va una sola vez y completo: repetido no
+  // cabe en el anillo y las letras se enciman. Caben unos 56 caracteres a este tamaño.
   const unit = [companyName(wedding), String(year(wedding))].filter(Boolean).join(' · ').toUpperCase() + ' · ';
-  const ring = (unit + unit).trim();
+  const ring = unit.repeat(unit.length * 2 <= RING_CHARS ? 2 : 1).trim();
   return (
     <svg className={`seal ${className ?? ''}`} style={style} viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -86,7 +90,7 @@ export function Seal({ className, style }: { className?: string; style?: React.C
         </textPath>
       </text>
       {logo ? (
-        <image href={logo} x="70" y="62" width="60" height="76" preserveAspectRatio="xMidYMid meet" />
+        <image href={logo} x="65" y="56" width="70" height="88" preserveAspectRatio="xMidYMid meet" />
       ) : (
         <text x="100" y="112" textAnchor="middle" fontFamily="var(--serif)" fontSize="36" fill="currentColor">
           {companyInitials(companyName(wedding))}
@@ -197,7 +201,7 @@ export function Letterhead({ show }: { show: boolean }) {
   return (
     <XvEnter className="letterhead" show={show}>
       <div className="lh-brand">
-        <LogoMark size={44} className="lh-logo" />
+        <LogoMark size={72} className="lh-logo" />
         <div>
           <p className="lh-name">{company}</p>
           {full && full !== company && <p className="lh-sub">{full}</p>}

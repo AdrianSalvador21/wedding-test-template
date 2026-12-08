@@ -9,7 +9,11 @@
 .ces .welcome .w-in > div { display: grid; justify-items: center; }
 
 /* Membrete con el logo real */
-.ces .lh-logo { flex: none; }
+.ces .lh-logo { flex: none; margin-right: 5px; }
+@media (min-width: 900px) { .ces img.lh-logo { height: 80px !important; } } /* el logo pesa más en escritorio */
+/* Sello del cierre más grande, para que el logo del centro se note. */
+.ces .close .seal { width: 172px; height: 172px; }
+@media (min-width: 900px) { .ces .close .seal { width: 208px; height: 208px; } }
 .ces .ces-initials { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--wine); color: var(--wine); font-family: var(--serif); }
 
 /* Portada: con 2 datos, dos columnas en escritorio */
@@ -160,9 +164,12 @@
 .ces .datebig .d { font-size: clamp(120px, 32cqi, 168px); }
 .ces .dress .h2 { font-size: var(--fs-h2); }
 .ces .host-name { font-size: var(--fs-h3); }
-.ces .lh-name { font: 500 var(--fs-lead)/1 var(--serif); letter-spacing: 0; }
+.ces .lh-name { font: 500 var(--fs-lead)/1.1 var(--serif); letter-spacing: 0; text-wrap: balance; }
 .ces .choice label { font-size: var(--fs-body); }
-.ces .host-role { font: 500 11px/1.5 var(--sans); letter-spacing: .28em; }
+/* Cargo de quien invita y texto de botones: legibles en celular (auditoría de tipografía, 2026-12-08). */
+.ces .host-role { font: 500 13px/1.5 var(--sans); letter-spacing: .18em; color: #4B525A; }
+.ces .btn, .ces .w-in .btn { font-size: 13px; letter-spacing: .16em; }
+@media (min-width: 900px) { .ces .btn, .ces .w-in .btn { font-size: 14px; } }
 .ces .h2 { letter-spacing: -.015em; }
 @container inv (max-width: 480px) {
   .ces .choice label { font-size: 18px; }
