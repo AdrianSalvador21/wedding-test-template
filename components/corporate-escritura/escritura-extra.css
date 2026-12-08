@@ -235,3 +235,14 @@
   .ces .welcome, .ces .welcome .w-in > * { transition: opacity .3s; }
   .ces .welcome.opening .w-in > *, .ces .welcome.gone .w-in > * { transform: none !important; }
 }
+
+/* Palabras con la foto a lo ancho y sin retrato: en escritorio la foto va a la derecha del texto, a la
+   altura de la cláusula (recortada en vertical para que se vean la pluma y el sello); en celular sigue
+   debajo de la firma. */
+.ces .ces-words-side { display: none; }
+@container inv (min-width: 760px) {
+  .ces .words.ces-side { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: var(--s6); align-items: stretch; }
+  .ces .words.ces-side .ces-words-band { display: none; }
+  .ces .words.ces-side .ces-words-side { display: block; min-height: 520px; }
+  .ces .ces-words-side img { object-position: 17% 50%; }
+}

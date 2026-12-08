@@ -16,6 +16,8 @@ import { useInvitationOpened } from '../lib/analytics/useInvitationOpened';
 import InvitationNotActivated from './InvitationNotActivated';
 import SaveTheDate from './SaveTheDate';
 import InvitationLoading from './InvitationLoading';
+import LoaderEscritura, { ESCRITURA_LOADER_MIN_MS } from './corporate-escritura/LoaderEscritura';
+import type { BrandLoader } from '../lib/event-meta';
 import SaveTheDatePreviewBar from './SaveTheDatePreviewBar';
 import { eventPath } from '../lib/event-links';
 import { getEventIdentity } from '../lib/event-identity';
@@ -47,10 +49,20 @@ interface WeddingTemplateProps {
   previewSaveTheDate?: boolean; // Spec 27 — ?preview=save-the-date o /aparta-la-fecha: muestra el save the date aunque esté apagado
   demoGuestName?: string | null; // Spec 27 — nombre de muestra (?invitado=) en las demos de save the date
   previewEventDay?: boolean; // Spec 32 — ?preview=event-day: el pase del día del evento con cualquier fecha (solo admin o dueño)
+  brandLoader?: BrandLoader | null; // Spec 40 — sello de carga de la plantilla Escritura (resumen del servidor)
 }
 
-export default function WeddingTemplate({ guestId, weddingId, previewFull = false, previewSaveTheDate = false, demoGuestName = null, previewEventDay = false }: WeddingTemplateProps) {
+export default function WeddingTemplate({ guestId, weddingId, previewFull = false, previewSaveTheDate = false, demoGuestName = null, previewEventDay = false, brandLoader = null }: WeddingTemplateProps) {
   const { currentWedding, loading, error, initialized } = useWedding();
+  // Spec 40 — con sello de carga (Escritura), la carga dura al menos lo que tarda en dibujarse y al
+  // terminar se desvanece sobre la bienvenida. Sin sello, todo sigue como siempre.
+  const [brandHold, setBrandHold] = useState(!!brandLoader);
+  const [brandGone, setBrandGone] = useState(!brandLoader);
+  useEffect(() => {
+    if (!brandLoader) return;
+    const t = window.setTimeout(() => setBrandHold(false), ESCRITURA_LOADER_MIN_MS);
+    return () => window.clearTimeout(t);
+  }, [brandLoader]);
   const { t } = useTranslations('template');
   const [showOverlay, setShowOverlay] = useState(false);
   const [guestInfo, setGuestInfo] = useState<FirebaseGuest | null>(null);
@@ -227,7 +239,15 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
 
   // Estado de carga
   // Spec 32 — con el pase en pantalla, la carga sigue hasta tener sus mesas: así se pinta completo.
-  if (!initialized || loading || guestLoading || checkingPreview || checkingEventDayPreview || (showPass && passData.loading) || !xvReady) {
+  const isLoading = !initialized || loading || guestLoading || checkingPreview || checkingEventDayPreview || (showPass && passData.loading) || !xvReady;
+  const brandLoading = !!brandLoader && (isLoading || brandHold);
+  useEffect(() => {
+    if (!brandLoader || brandLoading || brandGone) return;
+    const t = window.setTimeout(() => setBrandGone(true), 900);
+    return () => window.clearTimeout(t);
+  }, [brandLoader, brandLoading, brandGone]);
+  if (brandLoader && brandLoading) return <LoaderEscritura loader={brandLoader} />;
+  if (isLoading) {
     return <InvitationLoading message={guestLoading ? 'Cargando información del invitado...' : t('loading')} />;
   }
 
@@ -301,6 +321,7 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
     <ThemeProvider weddingTheme={weddingTheme}>
       <MusicControlProvider>
       <EventDayContext.Provider value={reopenValue}>
+      {brandLoader && !brandGone && <LoaderEscritura loader={brandLoader} leaving />}
       {saveTheDateOn && canPreviewFull && <SaveTheDatePreviewBar weddingId={currentWedding.id} eventType={currentWedding.eventType} />}
       <main className="min-h-screen">
         {(() => {

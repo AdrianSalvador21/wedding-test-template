@@ -532,7 +532,7 @@ function WeddingEditorContent() {
         { id: 'company', label: 'Empresa', icon: Building2 },
         { id: 'event', label: 'Evento', icon: Calendar },
         { id: 'venue', label: 'Lugar y cómo llegar', icon: MapPin },
-        { id: 'timeline', label: 'Programa', icon: Clock },
+        { id: 'timeline', label: 'Cronograma', icon: Clock },
         { id: 'awards', label: 'Reconocimientos y rifa', icon: Award },
         { id: 'menu', label: 'Menú', icon: UtensilsCrossed },
         { id: 'transport', label: 'Transporte', icon: Bus },

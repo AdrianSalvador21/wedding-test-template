@@ -297,9 +297,13 @@ export function EscrituraMessage() {
   const role = bi(msg?.signatureRole, lang);
   const notary = /notar/i.test(`${role} ${bi(corp(wedding).host?.role, lang)}`);
   const portrait = images.slots.message;
+  const band = images.slots.band;
+  // Sin retrato pero con la foto a lo ancho: en escritorio esa foto acompaña al texto a la derecha
+  // (recortada en vertical); en celular se queda debajo de la firma.
+  const side = !portrait && !!band;
   return (
     <Clause section="message" tag={notary ? c.message.tag : c.message.tagCompany} id="e-msg">
-      <div className={`words${portrait ? '' : ' ces-nophoto'}`}>
+      <div className={`words${portrait ? '' : side ? ' ces-side' : ' ces-nophoto'}`}>
         <div>
           {quote && (
             <XvReveal as="h2" className="h2">
@@ -324,6 +328,7 @@ export function EscrituraMessage() {
           <Photo src={images.slots.band} alt={msg?.signature || companyName(wedding)} className="band ces-words-band" />
         </div>
         {portrait && <Photo src={portrait} alt={msg?.signature || companyName(wedding)} className="portrait" />}
+        {side && <Photo src={band} alt={msg?.signature || companyName(wedding)} className="ces-words-side" />}
       </div>
     </Clause>
   );

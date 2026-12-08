@@ -107,5 +107,5 @@ export async function renderWeddingPage(
   // Spec 32 — vista previa del pase del día del evento (botón "Ver pase" del Editor)
   const previewEventDay = preview === 'event-day';
 
-  return <WeddingPageClient weddingId={weddingId} guestId={guestId} previewFull={previewFull} previewSaveTheDate={previewSaveTheDate} demoGuestName={demoGuestName} previewEventDay={previewEventDay} />;
+  return <WeddingPageClient weddingId={weddingId} guestId={guestId} previewFull={previewFull} previewSaveTheDate={previewSaveTheDate} demoGuestName={demoGuestName} previewEventDay={previewEventDay} brandLoader={summary.loader ?? null} />;
 }

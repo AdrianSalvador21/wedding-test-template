@@ -17,6 +17,13 @@ export interface EventSummary {
   unavailable?: boolean; // true = no se pudo leer (Firestore caído): no se redirige por segmento
   spanishOnly?: boolean; // Spec 40 — evento de empresa sin inglés: /en/ redirige a /es/
   eventName?: string; // Spec 40 — evento de empresa: "Comida de fin de año" (para el título al compartir)
+  loader?: BrandLoader; // Spec 40 — carga con los anillos del sello de la plantilla Escritura
+}
+
+/** Datos para pintar la carga propia antes de tener el evento completo (plantilla Escritura). */
+export interface BrandLoader {
+  templateId: 'corporate-escritura';
+  accent: string | null;
 }
 
 export type EventSubpageMeta = 'aparta-la-fecha' | 'fotos' | undefined;
@@ -49,6 +56,7 @@ export function summaryFromDoc(doc: Partial<WeddingData> | null | undefined, isD
   // En empresa el inglés se activa a propósito (casilla del editor); los textos EN de respaldo no cuentan.
   const spanishOnly = eventType === 'corporate' && doc.hasEnglish !== true;
   const eventName = eventType === 'corporate' ? localized(doc.corporate?.eventName, l) : '';
+  const loader = eventType === 'corporate' && doc.template?.id === 'corporate-escritura' ? brandLoader(doc) : null;
   return {
     exists: true,
     eventType,
@@ -59,6 +67,16 @@ export function summaryFromDoc(doc: Partial<WeddingData> | null | undefined, isD
     isDemo,
     ...(spanishOnly ? { spanishOnly } : {}),
     ...(eventName ? { eventName } : {}),
+    ...(loader ? { loader } : {}),
+  };
+}
+
+// La tinta de la carga es el color de marca del evento (sin él, la plantilla usa su vino).
+function brandLoader(doc: Partial<WeddingData>): BrandLoader {
+  const accent = doc.corporate?.accent;
+  return {
+    templateId: 'corporate-escritura',
+    accent: typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent.trim()) ? accent.trim() : null,
   };
 }
 
