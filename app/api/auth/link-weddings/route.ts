@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 // Spec 39 — `eventType`, `honorees` y `template.id` para los eventos que no son boda (XV): título con
 // el nombre de la quinceañera, link `/xv/` y template en la tarjeta del operador. En una boda no cambian
 // nada: `eventType` no existe y el título sigue saliendo de `couple`.
-const FIELDS = ['couple.bride.name', 'couple.groom.name', 'event.date', 'tier', 'plannerEmail', 'eventType', 'honorees', 'template.id'];
+const FIELDS = ['couple.bride.name', 'couple.groom.name', 'event.date', 'tier', 'plannerEmail', 'eventType', 'honorees', 'template.id', 'panelAccess'];
 
 interface LinkedWedding {
   id: string;
@@ -24,6 +24,8 @@ interface LinkedWedding {
   // Spec 39 — solo en eventos que no son boda
   eventType?: EventType;
   templateId?: string;
+  // Spec 40 — panel del cliente limitado a confirmaciones
+  panelAccess?: 'confirmations';
 }
 
 function toWedding(id: string, data: FirebaseFirestore.DocumentData | undefined): LinkedWedding {
@@ -36,7 +38,8 @@ function toWedding(id: string, data: FirebaseFirestore.DocumentData | undefined)
       ? data.honorees.map((h: { name?: unknown }) => (typeof h?.name === 'string' ? h.name.trim() : '')).filter(Boolean)
       : [];
     const templateId = typeof data?.template?.id === 'string' ? data.template.id : undefined;
-    return { id, title: names.length ? names.join(' y ') : id, date, tier, plannerEmail, eventType, ...(templateId ? { templateId } : {}) };
+    const panelAccess = data?.panelAccess === 'confirmations' ? ('confirmations' as const) : undefined;
+    return { id, title: names.length ? names.join(' y ') : id, date, tier, plannerEmail, eventType, ...(templateId ? { templateId } : {}), ...(panelAccess ? { panelAccess } : {}) };
   }
   const bride = data?.couple?.bride?.name || '';
   const groom = data?.couple?.groom?.name || '';

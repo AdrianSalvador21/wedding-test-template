@@ -9,7 +9,7 @@ import { SITE } from '../../lib/site';
 import { compressImage, UnsupportedImageError } from '../../lib/imageCompress';
 import { ALBUM_PHOTO_LIMIT, formatAlbumDate, formatAlbumTime, type AlbumMode, type AlbumPhase } from '../../lib/album';
 import { getAlbumTheme, type AlbumTheme } from './albumThemes';
-import { isXvTemplate } from '../../lib/xv/templates';
+import { isModuleTemplate } from '../../lib/xv/templates';
 import { XvAlbumScreen } from '../xv/screens';
 
 // Spec 29 — página pública del álbum (/[locale]/wedding/[id]/fotos), pintada con el estilo del
@@ -615,7 +615,7 @@ export default function GuestAlbum({ weddingId, locale, guestId }: { weddingId: 
     );
 
   // Spec 37/38 — cada template de XV tiene su álbum propio; la lógica de subida y el visor son los mismos.
-  if (isXvTemplate(data.templateId)) {
+  if (isModuleTemplate(data.templateId)) {
     const isOpen = phase === 'open';
     const isRevealed = data.revealed ?? true;
     return (

@@ -1,0 +1,253 @@
+/* Spec 40 — plantilla de empresa "Escritura" (corporate-escritura). Portado del diseño aprobado
+   (scratchpad/spec40/v4/notaria-v4.html): todo vive bajo .ces. No editar a mano; los ajustes van en
+   escritura-extra.css. Los colores de tinta (--wine*) los pone el contenedor según el color de marca. */
+.ces {color-scheme: light;
+  --paper: #FAF8F4;
+  --sheet: #FFFFFF;
+  --stone: #EFEBE4;
+  --ink: #1E2731;
+  --gray: #6A6F76;
+  --hair: #E2DCD2;
+  --frame: #26282B;
+  --serif: var(--ces-serif), "Cormorant Garamond", "EB Garamond", Garamond, "Times New Roman", serif;
+  --sans: var(--ces-sans), "Jost", "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.19, 1, .22, 1);}
+.ces .inv {container: inv / inline-size; position: relative; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.55; -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums;}
+.ces :where(.inv, .welcome) :where(p, h1, h2, h3, figure, ul, dl, dd) {margin: 0;}
+.ces :where(.inv) :where(ul) {padding: 0; list-style: none;}
+.ces .label {font: 500 11px/1.4 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gray);}
+.ces .label.wine {color: var(--wine);}
+.ces .it {font-style: italic;}
+.ces .desk {padding: 0;}
+.ces .sheet {position: relative; background: var(--sheet);}
+.ces .sheet::before {content: ""; position: absolute; top: 0; bottom: 0; left: 22px; width: 1px; background: var(--wine-line);}
+.ces .sheet::after {content: ""; position: absolute; top: 0; bottom: 0; left: 26px; width: 1px; background: var(--wine-line);}
+.ces .pad {padding: 0 22px 0 46px;}
+@container inv (min-width: 760px) {
+  .ces .desk {padding: 56px 40px 72px; background: var(--stone);}
+  .ces .sheet {max-width: 920px; margin-inline: auto; box-shadow: 0 1px 0 var(--hair), 0 30px 60px -40px rgba(30, 39, 49, .35);}
+  .ces .sheet::before {left: 64px;}
+  .ces .sheet::after {left: 69px;}
+  .ces .pad {padding: 0 72px 0 120px;}
+}
+.ces .letterhead {display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 26px 22px; border-bottom: 1px solid var(--hair);}
+.ces .lh-brand {display: flex; align-items: center; gap: 14px;}
+.ces .lh-brand svg {width: 34px; height: auto; flex: none;}
+.ces .lh-name {font: 600 22px/1 var(--serif); letter-spacing: .01em;}
+.ces .lh-sub {font: 400 10.5px/1.3 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gray); margin-top: 5px;}
+.ces .lh-right {text-align: right; display: none;}
+@container inv (min-width: 760px) {
+  .ces .lh-right {display: block;}
+}
+.ces .cover {padding-block: 44px 48px; display: grid; gap: 28px;}
+.ces .host {display: grid; gap: 8px;}
+.ces .host-name {font: 500 clamp(30px, 8.4cqi, 44px)/1.05 var(--serif); font-style: italic; letter-spacing: -.005em; text-wrap: balance;}
+.ces .host-role {font: 400 12px/1.5 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gray); text-wrap: balance;}
+.ces .host-line {font: 500 21px/1.3 var(--serif); font-style: italic; color: var(--wine); margin-top: 10px;}
+.ces .title {font: 500 clamp(54px, 15.5cqi, 112px)/.92 var(--serif); letter-spacing: -.025em; text-wrap: balance;}
+.ces .title span {display: block;}
+.ces .title .soft {font-style: italic; color: var(--wine);}
+.ces .when {display: grid; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair);}
+.ces .when > div {display: grid; gap: 4px; padding-block: 14px;}
+.ces .when > div + div {border-top: 1px solid var(--hair);}
+.ces .when .v {font: 500 23px/1.2 var(--serif);}
+.ces .when .v small {display: block; font: 400 13px/1.5 var(--sans); color: var(--gray); margin-top: 3px; letter-spacing: .02em;}
+@container inv (min-width: 760px) {
+  .ces .cover {padding-block: 64px 72px; gap: 36px;}
+  .ces .when {grid-template-columns: 1fr 1fr 1.3fr;}
+  .ces .when > div {padding: 18px 20px 18px 0;}
+  .ces .when > div + div {border-top: 0; border-left: 1px solid var(--hair); padding-left: 20px;}
+}
+.ces .actions {display: flex; flex-wrap: wrap; gap: 10px;}
+.ces .btn {display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding-inline: 26px; font: 500 11.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--wine); background: var(--wine); color: #fff; cursor: pointer; transition: background-color .25s, color .25s;}
+.ces .btn:hover {background: transparent; color: var(--wine);}
+.ces .btn.ghost {background: transparent; color: var(--ink); border-color: var(--ink);}
+.ces .btn.ghost:hover {background: var(--ink); color: #fff;}
+.ces .btn svg {width: 15px; height: 15px;}
+.ces .band {aspect-ratio: 16 / 7; max-width: 100%;}
+.ces .clause {padding-block: 52px; border-top: 1px solid var(--hair);}
+.ces .c-head {display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px;}
+.ces .c-head .foja {font: italic 500 16px/1 var(--serif); color: var(--gray); white-space: nowrap;}
+.ces .h2 {font: 500 clamp(36px, 9cqi, 56px)/1.02 var(--serif); letter-spacing: -.015em; text-wrap: balance; margin-bottom: 18px;}
+.ces .h2 em {font-style: italic; color: var(--wine);}
+.ces .prose {display: grid; gap: 14px; max-width: 58ch;}
+.ces .prose p {text-wrap: pretty;}
+@container inv (min-width: 760px) {
+  .ces .clause {padding-block: 72px;}
+}
+.ces .words {display: grid; gap: 28px;}
+.ces .words .portrait {aspect-ratio: 4 / 5; max-width: 100%;}
+@container inv (min-width: 760px) {
+  .ces .words {grid-template-columns: 1fr 260px; gap: 48px; align-items: start;}
+}
+.ces .sign {margin-top: 26px; display: grid; gap: 4px; max-width: 360px;}
+.ces .sign .line {height: 1px; background: var(--ink); margin-bottom: 10px;}
+.ces .sign .who {font: 500 22px/1.2 var(--serif); font-style: italic;}
+.ces .place {display: grid; gap: 26px;}
+.ces .datebig {display: flex; align-items: flex-end; gap: 16px;}
+.ces .datebig .d {font: 500 clamp(110px, 30cqi, 168px)/.8 var(--serif); letter-spacing: -.04em;}
+.ces .datebig .m {display: grid; gap: 2px; padding-bottom: 8px;}
+.ces .datebig .m span:first-child {font: italic 500 28px/1 var(--serif); color: var(--wine);}
+.ces .facts {display: grid; border-top: 1px solid var(--ink); margin-top: 6px;}
+.ces .facts li {display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--hair);}
+.ces .facts .v {font: 500 21px/1.3 var(--serif);}
+.ces .facts .v small {display: block; font: 400 14px/1.5 var(--sans); color: var(--gray); margin-top: 4px;}
+@container inv (min-width: 760px) {
+  .ces .place {grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: start;}
+  .ces .place .h2 {margin-top: -6px;}
+}
+.ces .dress {display: grid; gap: 22px;}
+.ces .dress-tags {display: flex; flex-wrap: wrap; gap: 10px;}
+.ces .tag {display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--hair); background: var(--paper); font: 500 19px/1.2 var(--serif);}
+.ces .tag i {width: 12px; height: 12px; border-radius: 50%; flex: none;}
+.ces .rsvp {display: grid; gap: 30px;}
+@container inv (min-width: 760px) {
+  .ces .rsvp {grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start;}
+}
+.ces .form {display: grid; gap: 20px; background: var(--paper); border: 1px solid var(--hair); padding: 26px 22px;}
+@container inv (min-width: 760px) {
+  .ces .form {padding: 34px 32px;}
+}
+.ces .field {display: grid; gap: 8px;}
+.ces .field input, .ces .field textarea {width: 100%; border: 0; border-bottom: 1px solid #BEB7AC; background: transparent; padding: 8px 0 10px; font: 500 20px/1.35 var(--serif); outline: none; border-radius: 0;}
+.ces .field input::placeholder, .ces .field textarea::placeholder {color: #A8A39B; font-style: italic;}
+.ces .field input:focus, .ces .field textarea:focus {border-bottom-color: var(--wine);}
+.ces .field textarea {resize: vertical; min-height: 64px;}
+.ces .choice {display: grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+.ces .choice input {position: absolute; opacity: 0; pointer-events: none;}
+.ces .choice label {display: grid; place-items: center; min-height: 52px; border: 1px solid #BEB7AC; background: var(--sheet); font: 500 19px/1.2 var(--serif); cursor: pointer; transition: border-color .2s, background-color .2s, color .2s;}
+.ces .choice input:checked + label {border-color: var(--wine); background: var(--wine-tint); color: var(--wine);}
+.ces .choice input:focus-visible + label {outline: 2px solid var(--wine); outline-offset: 2px;}
+.ces .form .btn {width: 100%;}
+.ces .err {font: 400 13px/1.4 var(--sans); color: var(--wine); min-height: 0;}
+.ces .done {display: none; gap: 16px; background: var(--paper); border: 1px solid var(--hair); padding: 30px 26px;}
+.ces .rsvp.sent .form {display: none;}
+.ces .rsvp.sent .done {display: grid;}
+.ces .stamp {width: 92px; height: 92px; border: 1.5px solid var(--wine); border-radius: 50%; display: grid; place-items: center; transform: rotate(-8deg); color: var(--wine); font: 500 10px/1.25 var(--sans); letter-spacing: .18em; text-transform: uppercase; text-align: center; box-shadow: inset 0 0 0 4px var(--sheet), inset 0 0 0 5px var(--wine-line);}
+.ces .done h3 {font: 500 32px/1.1 var(--serif);}
+.ces .done h3 em {color: var(--wine);}
+.ces .summary {display: grid; gap: 6px; border-top: 1px solid var(--hair); padding-top: 14px; font: 400 14px/1.5 var(--sans); color: var(--gray);}
+.ces .summary b {color: var(--ink); font-weight: 500;}
+.ces .link {background: none; border: 0; padding: 0; font: 500 11.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; justify-self: start;}
+.ces .close {padding-block: 56px 64px; border-top: 1px solid var(--hair); display: grid; justify-items: center; text-align: center; gap: 18px;}
+.ces .close .team {width: 100%; aspect-ratio: 16 / 7; max-width: 100%; margin-bottom: 18px;}
+.ces .seal {width: 132px; height: 132px;}
+.ces .close .h {font: 500 clamp(30px, 7.4cqi, 44px)/1.1 var(--serif); text-wrap: balance;}
+.ces .close .h em {color: var(--wine);}
+.ces .strip {background: var(--wine-deep); color: #F3E8EA; text-align: center; padding: 12px 16px; font: 600 16px/1 var(--serif); letter-spacing: .04em;}
+.ces .welcome {font-variant-numeric: lining-nums; container: inv / inline-size; position: fixed; inset: 0; z-index: 40; background: var(--paper); color: var(--ink); font-family: var(--serif); display: grid; place-items: center; padding: 72px 22px 32px; text-align: center; overflow: hidden; transition: transform 1.1s var(--ease), opacity .8s ease;}
+.ces .welcome::before, .ces .welcome::after {content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--wine-line); left: 22px;}
+.ces .welcome::after {left: 26px;}
+.ces .welcome.gone {transform: translateY(-100%); opacity: 0; pointer-events: none;}
+.ces .w-in {display: grid; justify-items: center; gap: 18px; max-width: 520px;}
+.ces .w-in .seal {width: 168px; height: 168px;}
+.ces .w-in .kicker {font: 500 11px/1.4 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--gray);}
+.ces .w-in h1 {font: 500 clamp(34px, 9cqi, 50px)/1.08 var(--serif); text-wrap: balance;}
+.ces .w-in h1 em {color: var(--wine);}
+.ces .w-in p {font: italic 500 20px/1.4 var(--serif); color: var(--gray);}
+.ces .welcome.opening .seal {transform: scale(.86); opacity: .5; transition: transform .6s var(--ease), opacity .6s;}
+.ces .inv, .ces .welcome {--fs-label: 11px; --fs-small: 14px; --fs-body: 19px; --fs-lead: 22px; --fs-h3: 28px;
+  --fs-h2: clamp(40px, 11cqi, 64px); --fs-display: clamp(60px, 17cqi, 128px);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px; --s7: 128px;
+  --sec: 80px;}
+@container inv (min-width: 760px) {
+  .ces .sheet {--fs-body: 20px; --fs-lead: 24px; --fs-h3: 32px; --sec: 128px;}
+}
+.ces .inv, .ces .sheet {font-size: var(--fs-body); line-height: 1.7;}
+.ces .label {font-size: var(--fs-label); letter-spacing: .28em;}
+.ces .sheet::before {left: 16px;}
+.ces .sheet::after {left: 20px;}
+.ces .pad {padding: 0 24px 0 44px;}
+@container inv (min-width: 760px) {
+  .ces .desk {padding: var(--s6) var(--s4) var(--s7);}
+  .ces .sheet {max-width: 1040px;}
+  .ces .sheet::before {left: clamp(36px, 5cqi, 64px);}
+  .ces .sheet::after {left: calc(clamp(36px, 5cqi, 64px) + 5px);}
+  .ces .pad {padding: 0 clamp(48px, 8cqi, 104px) 0 clamp(80px, 12cqi, 152px);}
+  .ces .desk {padding-inline: clamp(16px, 3cqi, 40px);}
+}
+.ces .letterhead {padding-block: var(--s4) var(--s3);}
+.ces .cover {padding-block: var(--s5) var(--sec); gap: 0;}
+.ces .host {gap: var(--s1); margin-bottom: var(--s5);}
+.ces .host-name {font-size: clamp(30px, 7.6cqi, 44px);}
+.ces .host-role {font-size: 12px; letter-spacing: .22em;}
+.ces .host-line {font-size: var(--fs-lead); margin-top: var(--s2);}
+.ces .title {font-size: var(--fs-display); line-height: .94; margin-bottom: var(--s5);}
+.ces .when {border-bottom: 0;}
+.ces .when > div {gap: var(--s1); padding-block: var(--s3);}
+.ces .when > div + div {border-top: 0;}
+.ces .when .v {font-size: var(--fs-lead);}
+.ces .when .v small {font-size: var(--fs-small); margin-top: var(--s1);}
+.ces .actions {gap: var(--s2);}
+.ces .cover .actions {margin-top: var(--s4);}
+@container inv (min-width: 760px) {
+  .ces .cover {padding-block: var(--s6) var(--sec);}
+  .ces .when > div {padding: var(--s3) var(--s4) var(--s3) 0;}
+  .ces .when > div + div {padding-left: var(--s4); border-left: 1px solid var(--hair);}
+}
+.ces .clause {padding-block: var(--sec) 0; border-top: 0;}
+.ces .clause:last-child {padding-bottom: var(--sec);}
+.ces .c-head {margin-bottom: var(--s4); padding-bottom: var(--s2); border-bottom: 1px solid var(--hair);}
+.ces .h2 {font-size: var(--fs-h2); line-height: 1.04; margin-bottom: var(--s4);}
+.ces .prose {gap: var(--s3); max-width: 62ch; color: #2E3742;}
+.ces .prose p {font-size: var(--fs-body); line-height: 1.7;}
+.ces .words {gap: var(--s5);}
+.ces .sign {margin-top: var(--s5); gap: var(--s1);}
+.ces .sign .line {margin-bottom: var(--s2);}
+.ces .sign .who {font-size: var(--fs-h3);}
+@container inv (min-width: 760px) {
+  .ces .words {grid-template-columns: 1fr 280px; gap: var(--s6);}
+}
+.ces .place {gap: var(--s5);}
+.ces .datebig {gap: var(--s3);}
+.ces .datebig .d {font-size: clamp(132px, 36cqi, 200px);}
+.ces .datebig .m span:first-child {font-size: 32px;}
+.ces .place > div > .label {margin-bottom: var(--s2); display: block;}
+.ces .facts li {grid-template-columns: 104px 1fr; gap: var(--s2); padding-block: var(--s3);}
+.ces .facts .v {font-size: var(--fs-lead);}
+.ces .facts .v small {font-size: var(--fs-small); margin-top: var(--s1); line-height: 1.6;}
+.ces .place .actions {margin-top: var(--s4) !important;}
+@container inv (min-width: 760px) {
+  .ces .place {gap: var(--s6);}
+}
+.ces .dress {gap: var(--s3);}
+.ces .dress .h2 {margin-bottom: 0; font-size: clamp(56px, 14cqi, 88px);}
+.ces .dress-tags {gap: var(--s2);}
+.ces .tag {padding: var(--s2) var(--s3); font-size: 20px;}
+.ces .rsvp {gap: var(--s5);}
+@container inv (min-width: 760px) {
+  .ces .rsvp {gap: var(--s6);}
+}
+.ces .form {gap: var(--s4); padding: var(--s4) var(--s3);}
+@container inv (min-width: 760px) {
+  .ces .form {padding: var(--s5) var(--s5);}
+}
+.ces .field {gap: var(--s2);}
+.ces .choice {gap: var(--s2);}
+.ces .done {gap: var(--s3); padding: var(--s5) var(--s4);}
+.ces .summary {gap: var(--s1); padding-top: var(--s3); font-size: var(--fs-small);}
+.ces .close {padding-block: var(--sec); border-top: 0; gap: var(--s3);}
+.ces .close .team {margin-bottom: var(--s5);}
+.ces .close .h {font-size: var(--fs-h2);}
+.ces .w-in {gap: var(--s3);}
+.ces .w-in .seal {margin-bottom: var(--s3);}
+.ces .w-in h1 {font-size: clamp(40px, 10cqi, 60px);}
+.ces .w-in .btn {margin-top: var(--s3);}
+@container inv (min-width: 760px) {
+  .ces .welcome {padding: var(--s6) var(--s5);}
+  .ces .welcome::before {left: clamp(36px, 5cqi, 64px);}
+  .ces .welcome::after {left: calc(clamp(36px, 5cqi, 64px) + 5px);}
+  .ces .w-in {max-width: 880px; gap: var(--s3);}
+  .ces .w-in .seal {width: clamp(240px, 26cqi, 320px); height: clamp(240px, 26cqi, 320px); margin-bottom: var(--s4);}
+  .ces .w-in .kicker {font-size: 13px; letter-spacing: .34em;}
+  .ces .w-in h1 {font-size: clamp(64px, 7.2cqi, 96px); line-height: 1.02;}
+  .ces .w-in p {font-size: 26px;}
+  .ces .w-in .btn {margin-top: var(--s4); min-height: 58px; padding-inline: 40px; font-size: 12.5px;}
+  .ces .rsvp {grid-template-columns: 1fr; gap: var(--s5);}
+  .ces .rsvp > div:first-child .prose {max-width: 56ch;}
+  .ces .form {grid-template-columns: 1fr 1fr; column-gap: var(--s5); row-gap: var(--s4); padding: var(--s5) var(--s5) var(--s5);}
+  .ces .form > .field:nth-child(1), .ces .form > .field:nth-child(2), .ces .form > .err, .ces .form > .btn {grid-column: 1 / -1;}
+  .ces .form > .btn {justify-self: start; width: auto; min-width: 280px;}
+  .ces .done {max-width: 720px;}
+}
+@keyframes ces-rise{from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; }}

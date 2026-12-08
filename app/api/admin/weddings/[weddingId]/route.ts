@@ -80,6 +80,8 @@ export async function GET(request: NextRequest, { params }: { params: { weddingI
         enabled: photoAlbum?.enabled === true,
         activatedAt: typeof photoAlbum?.activatedAt === 'string' ? photoAlbum.activatedAt : null,
       },
+      // Spec 40 — panel del cliente limitado a confirmaciones
+      panelAccess: snap.data()?.panelAccess === 'confirmations' ? 'confirmations' : null,
     });
   } catch (error) {
     console.error('Error en GET /api/admin/weddings/[weddingId]:', error);
@@ -95,7 +97,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
   const id = params.weddingId;
   if (!isValidWeddingId(id)) return notFound();
 
-  let body: { templateId?: unknown; newWeddingId?: unknown; plannerEmail?: unknown; photoAlbum?: unknown };
+  let body: { templateId?: unknown; newWeddingId?: unknown; plannerEmail?: unknown; photoAlbum?: unknown; panelAccess?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -128,7 +130,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
     if (!raw || typeof raw !== 'object' || typeof raw.enabled !== 'boolean') return invalid('photoAlbum');
     albumEnabled = raw.enabled;
   }
-  if (!hasTemplate && !renaming && !hasPlannerChange && !hasAlbumChange) return invalid('body');
+  // Spec 40 — panelAccess: 'confirmations' limita el panel del cliente; null lo regresa a completo.
+  const hasPanelAccessChange = body.panelAccess !== undefined;
+  if (hasPanelAccessChange && body.panelAccess !== null && body.panelAccess !== 'confirmations') return invalid('panelAccess');
+  const panelAccessValue = body.panelAccess === 'confirmations' ? 'confirmations' : null;
+  if (!hasTemplate && !renaming && !hasPlannerChange && !hasAlbumChange && !hasPanelAccessChange) return invalid('body');
 
   let db: FirebaseFirestore.Firestore;
   try {
@@ -151,6 +157,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
       if (hasTemplate && !isTemplateIdFor(getEventType(data), body.templateId)) return invalid('templateId');
 
       const update: Record<string, unknown> = { updatedAt: now };
+      if (hasPanelAccessChange) update.panelAccess = panelAccessValue;
       if (hasAlbumChange) {
         // Spec 30 — el álbum también se puede encender en bodas gratis (álbum sin invitación).
         const album = nextPhotoAlbum(data.photoAlbum, albumEnabled, now);
@@ -215,6 +222,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { weddin
         updatedAt: now,
         ...(hasTemplate ? { template: { id: body.templateId }, tier: 'template' } : {}),
         ...(hasPlannerChange ? { plannerEmail: plannerEmailValue } : {}),
+        ...(hasPanelAccessChange ? { panelAccess: panelAccessValue } : {}),
       };
       if (hasAlbumChange) {
         const album = nextPhotoAlbum(data.photoAlbum, albumEnabled, now);

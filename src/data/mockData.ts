@@ -3,6 +3,10 @@ import { mockXvMaisonDemo } from './xvMaisonDemo';
 import { mockXvGalaDemo } from './xvGalaDemo';
 import { mockXvRomanceDemo } from './xvRomanceDemo';
 import { mockXvCelestialDemo } from './xvCelestialDemo';
+import { mockCorporateGrabadoDemo } from './corporateGrabadoDemo';
+import { mockCorporatePaseDemo } from './corporatePaseDemo';
+import { mockCorporateEditorialDemo } from './corporateEditorialDemo';
+import { mockCorporateEscrituraDemo } from './corporateEscrituraDemo';
 import { WeddingData } from '../types/wedding';
 
 // Datos de prueba para María & Carlos
@@ -2835,6 +2839,10 @@ export const mockWeddings: Record<string, WeddingData> = {
   'xv-gala-demo': mockXvGalaDemo, // Spec 38
   'xv-romance-demo': mockXvRomanceDemo, // Spec 38
   'xv-celestial-demo': mockXvCelestialDemo, // Spec 38
+  'corporate-grabado-demo': mockCorporateGrabadoDemo, // Spec 40
+  'corporate-pase-demo': mockCorporatePaseDemo, // Spec 40
+  'corporate-editorial-demo': mockCorporateEditorialDemo, // Spec 40
+  'corporate-escritura-demo': mockCorporateEscrituraDemo, // Spec 40
   'friends-test': mockWeddingFriendsTest,
   'valentina-mateo-2026': mockWeddingValentinaMateo
 };

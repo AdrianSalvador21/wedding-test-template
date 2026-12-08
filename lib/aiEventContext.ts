@@ -20,9 +20,19 @@ const XV_REPLACEMENTS: [RegExp, string][] = [
   [/el viaje a una boda/g, 'el viaje a una fiesta de XV años'],
 ];
 
+// Spec 40 — evento de empresa.
+const CORPORATE_REPLACEMENTS: [RegExp, string][] = [
+  [/invitaciones de boda/g, 'invitaciones de eventos de empresa'],
+  [/invitación de boda/g, 'invitación de evento de empresa'],
+  [/planeador de bodas/g, 'planeador de eventos corporativos'],
+  [/invitados de una boda/g, 'invitados de un evento de empresa'],
+  [/el viaje a una boda/g, 'el traslado a un evento de empresa'],
+];
+
 export function adaptPrompt(text: string, eventType: EventType): string {
   if (eventType === 'wedding') return text;
-  return XV_REPLACEMENTS.reduce((acc, [re, to]) => acc.replace(re, to), text);
+  const replacements = eventType === 'corporate' ? CORPORATE_REPLACEMENTS : XV_REPLACEMENTS;
+  return replacements.reduce((acc, [re, to]) => acc.replace(re, to), text);
 }
 
 export { getAiContext };

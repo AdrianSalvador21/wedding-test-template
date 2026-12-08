@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowRight,
+  Camera,
   Check,
   CheckSquare,
   ExternalLink,
@@ -31,7 +32,7 @@ import { NewWeddingModal, OwnersModal, SettingsModal } from '../../../components
 import { FreeWeddingModal } from '../../../components/admin/FreeWeddingTools';
 import { useAuth, type LinkedWedding } from '../../../lib/auth-context';
 import { getPanelText } from '../../../lib/event-types/panel';
-import { XV_TEMPLATE_OPTIONS } from '../../../lib/admin-validation';
+import { CORPORATE_TEMPLATE_OPTIONS, XV_TEMPLATE_OPTIONS } from '../../../lib/admin-validation';
 import { eventPath } from '../../../lib/event-links';
 import BrandWordmark from '../../../components/BrandWordmark';
 
@@ -40,6 +41,7 @@ import BrandWordmark from '../../../components/BrandWordmark';
 // Spec 39 — textos por tipo de evento (XV) en tarjetas y botones; en una boda son los de siempre.
 const panelOf = (w: LinkedWedding) => getPanelText(w.eventType ?? 'wedding');
 const isXvCard = (w: LinkedWedding) => w.eventType === 'xv';
+const isCorporateCard = (w: LinkedWedding) => w.eventType === 'corporate'; // Spec 40
 
 const moderno = { fontFamily: "'Bricolage Grotesque', var(--font-manrope), sans-serif" };
 
@@ -117,17 +119,19 @@ type BandTheme = {
   rule: string;
 };
 
-const BAND: Record<'template' | 'free' | 'past' | 'templateXv', BandTheme> = {
+const BAND: Record<'template' | 'free' | 'past' | 'templateXv' | 'templateCorporate', BandTheme> = {
   template: { bg: 'bg-[#1E1C19]', text: 'text-[#FBFAF7]', ring: '#C9A882', overline: 'text-[#A49C91]', accent: 'text-[#C9A882]', rule: 'border-[#4A4640]' },
   free: { bg: 'bg-[#F2EFEA]', text: 'text-[#1E1C19]', ring: '#B79A7A', overline: 'text-[#57524B]', accent: 'text-[#7A5A3C]', rule: 'border-[#D9D3C9]' },
   past: { bg: 'bg-[#F2EFEA]', text: 'text-[#57524B]', ring: '#A1A1AA', overline: 'text-[#57524B]', accent: 'text-[#57524B]', rule: 'border-[#D9D3C9]' },
   // Spec 39 — XV con plantilla: ciruela en lugar de carbón
   templateXv: { bg: 'bg-[#241B2A]', text: 'text-[#FBF7FB]', ring: '#D7B8C9', overline: 'text-[#B9A6C4]', accent: 'text-[#D7B8C9]', rule: 'border-[#4A3D52]' },
+  // Spec 40 — evento de empresa: verde bosque de sus plantillas
+  templateCorporate: { bg: 'bg-[#16302A]', text: 'text-[#FBFAF8]', ring: '#C9B48A', overline: 'text-[#A9B8B1]', accent: 'text-[#C9B48A]', rule: 'border-[#2F4A42]' },
 };
 
-function bandFor(tier: 'free' | 'template', days: number | null, xv = false): BandTheme {
+function bandFor(tier: 'free' | 'template', days: number | null, xv = false, corporate = false): BandTheme {
   if (days !== null && days < 0) return BAND.past;
-  return tier === 'free' ? BAND.free : xv ? BAND.templateXv : BAND.template;
+  return tier === 'free' ? BAND.free : xv ? BAND.templateXv : corporate ? BAND.templateCorporate : BAND.template;
 }
 
 function Rings({ color, className }: { color: string; className?: string }) {
@@ -150,12 +154,23 @@ function Tiara({ color, className }: { color: string; className?: string }) {
   );
 }
 
-function Motif({ xv, color, className }: { xv: boolean; color: string; className?: string }) {
+// Spec 40 — pase de línea con talón perforado, el motivo de un evento de empresa.
+function Ticket({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 64 40" fill="none" aria-hidden="true" className={className}>
+      <path d="M4 8h56v8a4 4 0 0 0 0 8v8H4v-8a4 4 0 0 0 0-8V8Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M44 10v20" stroke={color} strokeWidth="2" strokeDasharray="2 3" />
+    </svg>
+  );
+}
+
+function Motif({ xv, corporate = false, color, className }: { xv: boolean; corporate?: boolean; color: string; className?: string }) {
+  if (corporate) return <Ticket color={color} className={className} />;
   return xv ? <Tiara color={color} className={className} /> : <Rings color={color} className={className} />;
 }
 
 function TypePill({ wedding }: { wedding: LinkedWedding }) {
-  if (!isXvCard(wedding)) return null;
+  if (!isXvCard(wedding) && !isCorporateCard(wedding)) return null;
   return <span className="w-fit text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F3EEF7] text-[#5B3A78]">{panelOf(wedding).tag}</span>;
 }
 
@@ -195,6 +210,14 @@ function CelebratedPill({ days }: { days: number }) {
 // El tier gratuito no tiene Editor (spec 16).
 function shortcutsFor(wedding: LinkedWedding, locale: string): { label: string; shortLabel: string; icon: LucideIcon; href: string }[] {
   const base = `/${locale}/admin/panel/${wedding.id}`;
+  // Spec 40 — panel limitado: solo Confirmaciones.
+  if (wedding.panelAccess === 'confirmations') {
+    return [
+      { label: 'Invitados', shortLabel: 'Invitados', icon: Users, href: `${base}/guests` },
+      { label: 'Confirmaciones', shortLabel: 'Confirmaciones', icon: CheckSquare, href: `${base}/confirmations` },
+      { label: 'Fotos', shortLabel: 'Fotos', icon: Camera, href: `${base}/photos` },
+    ];
+  }
   const items = [
     { label: 'Invitados', shortLabel: 'Invitados', icon: Users, href: `${base}/guests` },
     { label: 'Confirmaciones', shortLabel: 'Confirmaciones', icon: CheckSquare, href: `${base}/confirmations` },
@@ -251,7 +274,7 @@ function FeaturedWeddingCard({ wedding, locale }: { wedding: LinkedWedding; loca
   const parts = dateParts(wedding.date);
   const xv = isXvCard(wedding);
   const text = panelOf(wedding);
-  const band = bandFor(tier, days, xv);
+  const band = bandFor(tier, days, xv, isCorporateCard(wedding));
   const shortcuts = shortcutsFor(wedding, locale);
 
   // Móvil: dentro de la franja (colores de la franja). Escritorio: junto al título.
@@ -273,7 +296,7 @@ function FeaturedWeddingCard({ wedding, locale }: { wedding: LinkedWedding; loca
         <span className={`text-[11px] font-semibold tracking-[0.24em] ${band.overline}`}>{past ? text.bandOverlinePast : text.bandOverline}</span>
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-3 md:gap-3.5">
-            <Motif xv={xv} color={band.ring} className="w-[72px] h-[42px] md:w-[104px] md:h-[60px]" />
+            <Motif xv={xv} corporate={isCorporateCard(wedding)} color={band.ring} className="w-[72px] h-[42px] md:w-[104px] md:h-[60px]" />
             <Monogram title={wedding.title} dotClass={band.accent} className="text-[48px] md:text-[64px]" />
           </div>
           {days !== null && (
@@ -359,13 +382,13 @@ function WeddingCard({ wedding, locale }: { wedding: LinkedWedding; locale: stri
   const past = days !== null && days < 0;
   const parts = dateParts(wedding.date);
   const xv = isXvCard(wedding);
-  const band = bandFor(tier, days, xv);
+  const band = bandFor(tier, days, xv, isCorporateCard(wedding));
 
   return (
     <article className="bg-white border border-[rgba(0,0,0,0.08)] rounded-[18px] overflow-hidden flex flex-col min-w-0 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
       <div className={`${band.bg} ${band.text} h-[136px] p-5 box-border flex items-end justify-between gap-3`}>
         <div className="flex flex-col gap-2.5">
-          <Motif xv={xv} color={band.ring} className="w-[52px] h-[30px]" />
+          <Motif xv={xv} corporate={isCorporateCard(wedding)} color={band.ring} className="w-[52px] h-[30px]" />
           <Monogram title={wedding.title} dotClass={band.accent} className="text-[34px]" />
         </div>
         {days !== null &&
@@ -460,6 +483,8 @@ function OperatorWeddingCard({
         ? 'bg-[#F3EEF7] text-[#5B3A78]'
         : 'bg-[#F6ECE5] text-[#8F4524]';
   const xvTemplate = xv ? XV_TEMPLATE_OPTIONS.find((t) => t.id === wedding.templateId)?.name : undefined;
+  const corporate = isCorporateCard(wedding);
+  const corporateTemplate = corporate ? CORPORATE_TEMPLATE_OPTIONS.find((t) => t.id === wedding.templateId)?.name : undefined;
 
   return (
     <article className="bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl p-[18px] flex flex-col gap-3.5 min-w-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
@@ -498,6 +523,11 @@ function OperatorWeddingCard({
         {xv && (
           <DataRow label="Tipo">
             <span className="font-semibold text-[#5B3A78]">{[panelOf(wedding).tag, tier === 'free' ? null : xvTemplate].filter(Boolean).join(' · ')}</span>
+          </DataRow>
+        )}
+        {corporate && (
+          <DataRow label="Tipo">
+            <span className="font-semibold text-[#16302A]">{[panelOf(wedding).tag, corporateTemplate].filter(Boolean).join(' · ')}</span>
           </DataRow>
         )}
         <DataRow label="Plan">
@@ -590,13 +620,16 @@ export default function AdminHomePage() {
   const templateCount = auth.weddings.filter((w) => (w.tier ?? 'template') !== 'free').length;
   const freeCount = auth.weddings.length - templateCount;
   const xvCount = auth.weddings.filter((w) => w.eventType === 'xv').length;
+  const corporateCount = auth.weddings.filter((w) => w.eventType === 'corporate').length;
 
   const subtitle = auth.isAdmin
     ? 'Como administrador ves todas las invitaciones.'
     : single
       ? auth.weddings[0]?.eventType === 'xv'
         ? `Todo lo de ${getPanelText('xv').your}, a un clic.`
-        : 'Todo lo de tu boda, a un clic.'
+        : auth.weddings[0]?.eventType === 'corporate'
+          ? 'Todo lo de tu evento, a un clic.'
+          : 'Todo lo de tu boda, a un clic.'
       : auth.weddings.some((w) => w.eventType && w.eventType !== 'wedding')
         ? 'Ordenadas por el evento más próximo.'
         : 'Ordenadas por la boda más próxima.';
@@ -635,6 +668,7 @@ export default function AdminHomePage() {
                     </span>
                   )}
                   {xvCount > 0 && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F3EEF7] text-[#5B3A78]">{xvCount} XV</span>}
+                  {corporateCount > 0 && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#E8EFEC] text-[#16302A]">{corporateCount} {corporateCount === 1 ? 'empresa' : 'empresas'}</span>}
                 </div>
               )}
             </div>

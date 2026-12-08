@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Activity, CalendarDays, CheckSquare, MapPin, MessageSquare, Table2, Upload, UserPlus, UtensilsCrossed, XCircle } from 'lucide-react';
+import { Activity, CalendarDays, Check, CheckSquare, Copy, ExternalLink, MapPin, MessageSquare, Table2, Upload, UserPlus, UtensilsCrossed, XCircle } from 'lucide-react';
+import { eventUrl } from '../../../../../../lib/event-links';
 import { usePanelData, computeGuestStats, computeTableStats } from '../../../../../../components/admin/panel/PanelDataContext';
-import { getSeatedGuestCount } from '../../../../../../services/guestService';
+import { getSeatedGuestCount, resolveGuestAttendance } from '../../../../../../services/guestService';
 import { activityService, type ActivityLogEntry, type ActivityType } from '../../../../../../services/activityService';
 import { manrope, displayFont, AdminStatusPill } from '../../../../../../components/admin/ui';
 import { getEventType } from '../../../../../../lib/event-types';
@@ -97,6 +98,10 @@ export default function DashboardPage() {
   }, [guests]);
 
   const confirmedPersons = guestStats.totalConfirmedPersons;
+  const corporateDiet = useMemo(
+    () => guests.filter((g) => resolveGuestAttendance(g) === 'confirmed' && g.rsvpConfirmation?.dietaryRestrictions?.trim()),
+    [guests]
+  );
 
   const daysToEvent = useMemo(() => {
     if (!weddingData?.event?.date) return null;
@@ -111,6 +116,19 @@ export default function DashboardPage() {
   // Spec 39 — en un XV el título es la quinceañera; en una boda, la expresión de siempre.
   const coupleTitle = panelTitle(weddingData);
   const isXv = getEventType(weddingData) === 'xv';
+  const isCorporate = getEventType(weddingData) === 'corporate'; // Spec 40
+  // Spec 40 — link de la invitación (un solo link para todos) para abrirla o copiarlo desde el Dashboard.
+  const [linkCopied, setLinkCopied] = useState(false);
+  const inviteUrl = isCorporate && typeof window !== 'undefined' ? eventUrl(window.location.origin, { eventType: 'corporate', id: weddingId, locale: 'es' }) : '';
+  const copyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      window.prompt('Copia el link de la invitación', inviteUrl);
+    }
+  };
   const text = getPanelText(getEventType(weddingData));
 
   return (
@@ -120,9 +138,12 @@ export default function DashboardPage() {
           <div className="text-[11px] font-semibold tracking-[0.08em] text-[#AE5730] uppercase mb-1.5">Panorama general</div>
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="m-0 text-[28px] sm:text-[32px] text-[#0A0A0A] leading-tight" style={displayFont}>{coupleTitle}</h1>
-            <AdminStatusPill tone={weddingData?.isActive ? 'active' : 'draft'}>
-              {weddingData?.isActive ? 'Activa' : 'Borrador'}
-            </AdminStatusPill>
+            {/* Spec 40 — en un evento de empresa la invitación ya está publicada: no se muestra "Borrador". */}
+            {!isCorporate && (
+              <AdminStatusPill tone={weddingData?.isActive ? 'active' : 'draft'}>
+                {weddingData?.isActive ? 'Activa' : 'Borrador'}
+              </AdminStatusPill>
+            )}
           </div>
           <div className="flex items-center gap-3.5 flex-wrap mt-2.5">
             {eventDateLabel && (
@@ -151,6 +172,10 @@ export default function DashboardPage() {
                     <>
                       días<br />para tus<br />XV
                     </>
+                  ) : isCorporate ? (
+                    <>
+                      días<br />para el<br />evento
+                    </>
                   ) : (
                     <>
                       días<br />para el<br />gran día
@@ -163,7 +188,36 @@ export default function DashboardPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+      {isCorporate && inviteUrl && (
+        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl p-5 mb-5 flex flex-col md:flex-row md:items-center gap-4 md:justify-between">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold tracking-[0.08em] text-[#AE5730] uppercase mb-1.5">Tu invitación</div>
+            <div className="text-[13px] text-[#3F3F46]">Un solo link para todos tus invitados. Compártelo por WhatsApp o correo.</div>
+            <div className="text-[13px] text-[#0A0A0A] font-semibold mt-1 truncate">{inviteUrl.replace(/^https?:\/\//, '')}</div>
+          </div>
+          <div className="flex gap-2.5 flex-shrink-0">
+            <a
+              href={inviteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-lg bg-[#AE5730] text-white text-sm font-semibold hover:bg-[#8F4524]"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Ver invitación
+            </a>
+            <button
+              type="button"
+              onClick={copyInvite}
+              className="inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-lg bg-white text-[#0A0A0A] border border-[rgba(0,0,0,0.14)] text-sm font-semibold hover:bg-[#FAFAFA]"
+            >
+              {linkCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {linkCopied ? 'Link copiado' : 'Copiar link'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${isCorporate ? 'xl:grid-cols-3' : 'xl:grid-cols-4'} gap-5`}>
         <a
           href={`/${locale}/admin/panel/${weddingData?.id}/confirmations`}
           className="block no-underline text-inherit bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl p-5"
@@ -197,6 +251,8 @@ export default function DashboardPage() {
           </div>
         </a>
 
+        {/* Spec 40 — un evento de empresa no acomoda mesas desde aquí. */}
+        {!isCorporate && (
         <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3.5">
             <Table2 className="h-3.5 w-3.5 text-[#AE5730]" />
@@ -226,13 +282,31 @@ export default function DashboardPage() {
             <p className="text-[12px] text-[#71717A]">Aún no hay mesas creadas.</p>
           )}
         </div>
+        )}
 
         <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3.5">
             <UtensilsCrossed className="h-3.5 w-3.5 text-[#AE5730]" />
             <span className="text-[11px] font-semibold tracking-[0.08em] text-[#AE5730] uppercase">Restricciones alimenticias</span>
           </div>
-          {weddingData?.hasDiet ? (
+          {isCorporate ? (
+            // Spec 40 — la confirmación de empresa pide las restricciones en texto libre.
+            <>
+              <div className="flex items-baseline gap-2 mb-4">
+                <span className="text-[28px] text-[#AE5730]" style={displayFont}>{corporateDiet.length}</span>
+                <span className="text-[13px] text-[#71717A] font-semibold">de {guestStats.confirmed} confirmados</span>
+              </div>
+              <div className="flex flex-col gap-2">
+                {corporateDiet.slice(0, 4).map((g) => (
+                  <div key={g.id} className="flex items-start justify-between gap-3 text-[13px] text-[#3F3F46] font-semibold">
+                    <span className="truncate">{g.name}</span>
+                    <span className="text-[#0A0A0A] text-right truncate max-w-[55%]">{g.rsvpConfirmation?.dietaryRestrictions}</span>
+                  </div>
+                ))}
+                {corporateDiet.length > 4 && <span className="text-[12px] text-[#71717A]">Ver todas en Confirmaciones.</span>}
+              </div>
+            </>
+          ) : weddingData?.hasDiet ? (
             <>
               <div className="flex items-baseline gap-2 mb-4">
                 <span className="text-[28px] text-[#AE5730]" style={displayFont}>{dietBreakdown.total}</span>

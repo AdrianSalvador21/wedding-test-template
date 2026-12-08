@@ -35,7 +35,8 @@ import { useEventDayPass } from '../hooks/useEventDayPass';
 import { eventDayConfig, isEventDayActive, isInEventDayWindow } from '../lib/eventDay';
 import { EntryQrSheet, guestInvitationUrl } from './checkIn/EntryQr';
 import { getSeatedGuestCount } from '../services/guestService';
-import { isXvTemplate, XV_FOOTER_BG } from '../lib/xv/templates';
+import { isModuleTemplate, isXvTemplate, XV_FOOTER_BG } from '../lib/xv/templates';
+import { accentDeep, isAccent } from '../lib/corporate/accent';
 import { useXvReady, useXvTemplate } from './xv/registry';
 import { XvTemplateView } from './xv/screens';
 
@@ -58,6 +59,8 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   // Spec 37/38 — en las demos de XV la bienvenida es lo primero que se ve (sin el segundo de espera de
   // las demos de boda): la invitación queda tapada y hace su entrada al cerrar la tarjeta.
   const [xvDemoClosed, setXvDemoClosed] = useState(false);
+  // Spec 40 — bienvenida del link único de un evento de empresa (no hay invitado personal).
+  const [openLinkClosed, setOpenLinkClosed] = useState(false);
   
   // Hook de música dinámico - debe estar antes de cualquier return condicional
   // Usar weddingId de props o currentWedding como fallback
@@ -218,7 +221,7 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
 
   // Spec 37/38 — en un XV la carga sigue hasta tener el módulo de su template, la portada y la foto de
   // la bienvenida (en aparta la fecha espera su propia pantalla). En las bodas no espera nada.
-  const xvTemplateId = isXvTemplate(currentWedding?.template?.id) ? currentWedding?.template?.id : null;
+  const xvTemplateId = isModuleTemplate(currentWedding?.template?.id) ? currentWedding?.template?.id : null;
   const xvReady = useXvReady(xvTemplateId && !showsSaveTheDate ? xvTemplateId : null, currentWedding?.id);
   const xvModule = useXvTemplate(xvTemplateId);
 
@@ -280,8 +283,17 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   console.log('🎨 Tema creado para boda:', currentWedding.id, 'tema:', weddingTheme.id, weddingTheme.name);
 
   const templateId = currentWedding.template?.id || 'template-01';
-  const xvFooterBg = isXvTemplate(templateId) ? XV_FOOTER_BG[templateId] : null;
-  const xvDemoOverlay = isXvTemplate(templateId) && !guestId && isDemoId(currentWedding.id) && !xvDemoClosed;
+  // Spec 40 — un evento de empresa con color de marca usa la versión profunda de ese color.
+  const brandAccent = currentWedding.corporate?.accent;
+  const xvFooterBg = isModuleTemplate(templateId)
+    ? (templateId === 'corporate-grabado' || templateId === 'corporate-escritura') && isAccent(brandAccent)
+      ? accentDeep(brandAccent)
+      : XV_FOOTER_BG[templateId]
+    : null;
+  const xvDemoOverlay = isModuleTemplate(templateId) && !guestId && isDemoId(currentWedding.id) && !xvDemoClosed;
+  // Spec 40 — el link único de un evento de empresa también abre con la bienvenida de su plantilla.
+  const openLinkOverlay =
+    isModuleTemplate(templateId) && currentWedding.eventType === 'corporate' && !guestId && !isDemoId(currentWedding.id) && !openLinkClosed;
 
   // Renderizar la invitación completa. Spec 36 — el tipo de evento llega a todos los textos.
   return (
@@ -295,10 +307,10 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
           // Spec 32 — durante la ventana del día del evento no hay overlay de bienvenida: lo
           // reemplaza el pase. Mientras el pase está abierto cuenta como overlay, así el Hero espera
           // y hace su animación de entrada al pulsar "Ver invitación", como al cerrar la bienvenida.
-          const overlayVisible = (showOverlay && !passEligible) || showDemoOverlay || xvDemoOverlay || showPass;
+          const overlayVisible = (showOverlay && !passEligible) || showDemoOverlay || xvDemoOverlay || openLinkOverlay || showPass;
 
           // Spec 37/38 — templates de XV (registro); los de boda siguen igual abajo.
-          if (isXvTemplate(templateId)) {
+          if (isModuleTemplate(templateId)) {
             return <XvTemplateView templateId={templateId} overlayVisible={overlayVisible} />;
           }
           if (templateId === 'template-04') {
@@ -331,6 +343,17 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
             weddingId={currentWedding.id}
             guestInfo={null}
             onClose={() => setXvDemoClosed(true)}
+            isDemoMode={true}
+            templateId={templateId}
+          />
+        )}
+
+        {openLinkOverlay && (
+          <InvitationOverlay
+            guestId="open-link"
+            weddingId={currentWedding.id}
+            guestInfo={null}
+            onClose={() => setOpenLinkClosed(true)}
             isDemoMode={true}
             templateId={templateId}
           />
@@ -389,7 +412,7 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
 
       {/* Footer Invyta. Spec 38 — los templates de XV llevan la misma franja, con el fondo oscuro de su diseño. */}
       <footer
-        className={`${xvFooterBg ? 'xv-footer-strip ' : 'footer-theme-bg '}from-primary via-secondary to-accent text-white py-2`}
+        className={`${xvFooterBg ? (isXvTemplate(templateId) ? 'xv-footer-strip ' : '') : 'footer-theme-bg '}from-primary via-secondary to-accent text-white py-2`}
         style={xvFooterBg ? { backgroundColor: xvFooterBg } : undefined}
       >
         <div className="max-w-7xl mx-auto px-6">

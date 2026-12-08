@@ -28,7 +28,7 @@ function trimTrailingSlash(path: string): string {
 
 // `/wedding/<id>`, `/wedding/<id>/aparta-la-fecha` y `/wedding/<id>/fotos`. Spec 35 — también los
 // segmentos de los demás tipos de evento (`/xv/<id>`…).
-const WEDDING_PATH = /^\/(?:wedding|xv|baptism|baby-shower|graduation)\/([^/]+)(?:\/(aparta-la-fecha|fotos))?\/?$/;
+const WEDDING_PATH = /^\/(?:wedding|xv|baptism|baby-shower|graduation|evento)\/([^/]+)(?:\/(aparta-la-fecha|fotos))?\/?$/;
 
 type WeddingSubpage = 'invitation' | 'save_the_date' | 'album';
 
@@ -98,7 +98,7 @@ export function pageTitleFor(pathname: string, scope: TrackingScope): string | n
 //   `/es/admin/panel/karen-y-juan/guests` -> `/admin/panel/:weddingId/guests`
 //   `/en/wedding/karen-y-juan/fotos`      -> `/en/wedding/:weddingId/fotos` (las demos se conservan)
 const ADMIN_WEDDING_PATH = /(?:\/(?:es|en))?\/admin\/panel\/[^/?#\s]+/g;
-const WEDDING_ID_PATH = /\/(wedding|xv|baptism|baby-shower|graduation)\/([^/?#\s]+)/g;
+const WEDDING_ID_PATH = /\/(wedding|xv|baptism|baby-shower|graduation|evento)\/([^/?#\s]+)/g;
 // Spec 33 — el código secreto del link de hostess nunca sale del navegador.
 const CHECK_IN_CODE_PATH = /\/check-in\/[^/?#\s]+/g;
 

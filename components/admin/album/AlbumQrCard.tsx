@@ -7,7 +7,7 @@ import { Download, QrCode } from 'lucide-react';
 import { track } from '../../../lib/analytics/client';
 import { SITE } from '../../../lib/site';
 import { getAlbumTheme, type AlbumTheme } from '../../album/albumThemes';
-import { isXvTemplate } from '../../../lib/xv/templates';
+import { isModuleTemplate } from '../../../lib/xv/templates';
 
 // Spec 29 — QR imprimible para las mesas: PNG de 1200 × 1600 px con el estilo del template de la
 // boda, "Álbum de la boda", los nombres, el QR del link general (/[idioma]/wedding/[id]/fotos, sin
@@ -256,7 +256,7 @@ export async function downloadAlbumQr(
   eventType?: EventType,
   event?: Partial<WeddingData> // Spec 37/38 — los templates de XV dibujan con el nombre, la fecha y la foto del evento
 ) {
-  if (isXvTemplate(templateId) && event) {
+  if (isModuleTemplate(templateId) && event) {
     const { loadXvTemplate } = await import('../../xv/registry');
     const mod = await loadXvTemplate(templateId);
     const blob = await mod.renderQrPng({ ...event, id: weddingId }, albumPublicUrl(weddingId, language, eventType), language === 'en' ? 'en' : 'es');

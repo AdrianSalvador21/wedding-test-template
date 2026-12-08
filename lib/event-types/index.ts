@@ -5,6 +5,7 @@ import { xvProfile } from './xv';
 import { baptismProfile } from './baptism';
 import { babyShowerProfile } from './babyShower';
 import { graduationProfile } from './graduation';
+import { corporateProfile } from './corporate';
 
 export type { EventTypeProfile, EventRouteSegment } from './types';
 
@@ -15,6 +16,7 @@ export const EVENT_TYPES: Record<EventType, EventTypeProfile> = {
   baptism: baptismProfile,
   baby_shower: babyShowerProfile,
   graduation: graduationProfile,
+  corporate: corporateProfile,
 };
 
 export function isEventType(value: unknown): value is EventType {

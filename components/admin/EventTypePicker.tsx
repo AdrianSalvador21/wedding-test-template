@@ -1,10 +1,13 @@
 'use client';
 
-import { Crown, Heart } from 'lucide-react';
+import { Building2, Crown, Heart } from 'lucide-react';
 import type { EventType } from '../../src/types/wedding';
 import { CREATABLE_EVENT_TYPES } from '../../lib/event-types/panel';
 
-const TYPE_ICONS: Record<string, typeof Heart> = { wedding: Heart, xv: Crown };
+const TYPE_ICONS: Record<string, typeof Heart> = { wedding: Heart, xv: Crown, corporate: Building2 };
+
+// Spec 40 — opción extra que solo ve el operador (variante `options`).
+const CORPORATE_OPTION = { type: 'corporate' as EventType, label: 'Evento de empresa', hint: 'Un solo link y confirmaciones en vivo.' };
 
 // Spec 39 — "¿Qué celebras?": Boda o XV años. `cards` en el onboarding; `options` en los modales.
 export function EventTypePicker({
@@ -12,11 +15,13 @@ export function EventTypePicker({
   onChange,
   variant = 'options',
   label = '¿Qué celebran?',
+  withCorporate = false,
 }: {
   value: EventType;
   onChange: (type: EventType) => void;
   variant?: 'cards' | 'options';
   label?: string;
+  withCorporate?: boolean;
 }) {
   if (variant === 'cards') {
     return (
@@ -49,8 +54,8 @@ export function EventTypePicker({
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[13px] font-semibold text-[#27272A]">{label}</span>
-      <div role="radiogroup" aria-label={label} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {CREATABLE_EVENT_TYPES.map(({ type, label: name }) => {
+      <div role="radiogroup" aria-label={label} className={`grid grid-cols-1 ${withCorporate ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5`}>
+        {(withCorporate ? [...CREATABLE_EVENT_TYPES, CORPORATE_OPTION] : CREATABLE_EVENT_TYPES).map(({ type, label: name, hint }) => {
           const on = value === type;
           return (
             <button
@@ -64,7 +69,7 @@ export function EventTypePicker({
               <span className={`mt-0.5 w-4 h-4 rounded-full flex-shrink-0 box-border ${on ? 'border-[5px] border-[#AE5730]' : 'border-[1.5px] border-[#A1A1AA]'}`} />
               <span className="flex flex-col">
                 <span className="text-sm font-semibold text-[#0A0A0A]">{name}</span>
-                <span className="text-[12.5px] leading-[1.45] text-[#71717A]">{type === 'wedding' ? 'Igual que siempre.' : 'Quinceañera, padrinos y corte.'}</span>
+                <span className="text-[12.5px] leading-[1.45] text-[#71717A]">{type === 'wedding' ? 'Igual que siempre.' : type === 'corporate' ? hint : 'Quinceañera, padrinos y corte.'}</span>
               </span>
             </button>
           );

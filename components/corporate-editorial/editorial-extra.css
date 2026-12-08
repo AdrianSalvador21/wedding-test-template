@@ -1,0 +1,91 @@
+/* Spec 40 — ajustes de Editorial sobre el CSS portado del diseño (editorial.css). Todo bajo .ced. */
+.ced { font-family: var(--sans); color: var(--ink); }
+.ced :is(button, input, select, textarea) { font: inherit; color: inherit; }
+.ced :is(h1, h2, h3, p, dl, dd, figure, blockquote) { margin: 0; }
+.ced a { color: inherit; }
+.ced .btn[disabled] { opacity: .6; cursor: progress; }
+.ced .cover-title .ln { display: block; }
+
+/* El body del sitio es contenedor de scroll (overflow-x: hidden): sticky no se queda arriba. Igual que
+   Maison, el menú va fijo; la portada ya deja su alto arriba (padding-top). */
+.ced .nav { position: fixed; left: 0; right: 0; top: 0; margin-bottom: 0; }
+
+/* Carta: foto real de la dirección (slot `message`); sin foto, el texto toma el ancho */
+.ced .ced-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--hair); }
+@container inv (min-width: 900px) {
+  .ced .letter.ced-nophoto .pull,
+  .ced .letter.ced-nophoto .body-cols,
+  .ced .letter.ced-nophoto .sign { grid-column: 1 / span 10; }
+}
+
+/* Fotos del equipo (carpeta gallery): mosaico de la galería del álbum */
+.ced #e-photos .tile .ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Vestimenta sin colores: el texto toma el ancho */
+@container inv (min-width: 900px) {
+  .ced .dress.ced-nospec .d-lead { grid-column: 1 / span 9; }
+}
+
+/* Menú: tantas columnas como tiempos (el diseño trae 3) */
+@container inv (min-width: 900px) {
+  .ced .menu-grid { grid-template-columns: repeat(var(--ced-cols, 3), minmax(0, 1fr)); }
+}
+
+/* Cómo llegar: el recuadro con las indicaciones */
+.ced .sidebar ul { list-style: none; padding: 0; margin: 0; }
+/* "Estacionamiento" no cabe en los 84 px del diseño */
+.ced .sidebar li { grid-template-columns: 132px 1fr; }
+
+/* Confirmación: error, aviso de demo y botón sobre el formulario claro */
+.ced .ced-error { color: #8A2A1F; font-size: 14px; }
+.ced .ced-demo { color: var(--gray); font-size: 12.5px; text-align: center; }
+.ced .form .btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ced .state .btn { color: var(--ink); }
+.ced .state .btn.solid { color: var(--paper); }
+.ced .state .serif { font-family: var(--serif); font-weight: 400; }
+.ced .field input[type="text"]::placeholder, .ced .field textarea::placeholder { color: #A39F98; }
+
+/* Pase: QR real dentro del recuadro */
+.ced .ced-qr { width: 132px; height: 132px; background: var(--paper); }
+.ced .ced-qr img { width: 100%; height: 100%; display: block; }
+
+/* Pantallas: el contenedor raíz llena la ventana */
+.ced.ced-scr { min-height: 100%; }
+.ced .welcome { min-height: 100vh; min-height: 100svh; }
+.ced .pass-screen { min-height: 100vh; min-height: 100svh; }
+@container inv (min-width: 900px) { .ced .w-cover { padding: 40px 72px 52px; } }
+
+/* Álbum: subir fotos y fotos reales */
+.ced .upload .btn.solid { justify-self: start; background: var(--on-pine); color: var(--pine); border-color: var(--on-pine); }
+.ced .upload .ced-name { display: grid; gap: 6px; max-width: 320px; }
+.ced .upload .ced-name input { border: 0; border-bottom: 1px solid var(--on-pine-mute); background: transparent; color: var(--on-pine); padding: 6px 0; font: 400 16px/1.4 var(--sans); outline: none; }
+.ced .gallery .tile button { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.ced .gallery .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ced .sample-note { color: var(--gray); text-align: center; padding-block: 24px; }
+
+/* Aparta la fecha (mínima) */
+.ced .ced-std { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 72px; }
+
+/* Títulos en la columna angosta (4 de 12): una palabra larga como "celebramos" no debe salirse */
+@container inv (min-width: 900px) {
+  .ced :is(.toc-wrap, .aw-wrap, .rsvp-wrap) .h2 { font-size: clamp(44px, 6cqi, 80px); }
+}
+
+/* Colores sugeridos: tantas columnas como muestras (hasta 4) para no dejar una sola abajo */
+.ced .swatches { grid-template-columns: repeat(var(--ced-sw, 3), minmax(0, 1fr)); }
+
+/* Cierre: el trazo de la "p" no toca la línea del colofón */
+.ced .closing .end { padding-bottom: .14em; }
+@container inv (max-width: 520px) { .ced .sidebar li { grid-template-columns: 1fr; gap: 4px; } }
+/* Columnas apiladas en celular: aire entre el título y la lista */
+@container inv (max-width: 899px) { .ced .toc-wrap .toc, .ced .aw-wrap .list-col { margin-top: 36px; } }
+
+/* Quién invita (corporate.host) en la portada: logo en blanco sobre el verde, nombre, cargo y frase. */
+.ced .cover-host { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ced .cover-host-logo { height: 64px; width: auto; display: block; margin-bottom: 14px; filter: brightness(0) invert(1); }
+.ced .cover-host-name { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(26px, 7cqi, 40px); line-height: 1.1; }
+.ced .cover-host .caps { letter-spacing: .22em; }
+.ced .cover-host-line { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--gold-soft); margin-top: 10px; }
+@container inv (min-width: 900px) {
+  .ced .cover-host-logo { height: 76px; }
+}

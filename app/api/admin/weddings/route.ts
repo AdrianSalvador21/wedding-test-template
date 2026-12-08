@@ -127,6 +127,8 @@ async function createNonWeddingEvent(eventType: EventType, body: Record<string, 
   } else {
     event.template = { id: body.templateId as string };
   }
+  // Spec 40 — evento de empresa armado por Invyta: el cliente solo ve Dashboard y Confirmaciones.
+  if (eventType === 'corporate' && body.panelAccess === 'confirmations') event.panelAccess = 'confirmations';
 
   try {
     const { getAdminDb } = await import('../../../../lib/firebase-admin');

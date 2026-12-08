@@ -501,7 +501,7 @@ const AdminGuestsContent = () => {
                           value={resolveGuestAttendance(guest)}
                           onChange={(e) => handleStatusChange(guest, e.target.value as 'pending' | 'confirmed' | 'declined')}
                           title={guest.rsvpConfirmation ? 'Confirmó por su enlace público' : 'Márcalo a mano'}
-                          className={`text-xs font-semibold rounded-full pl-2.5 pr-1.5 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.15)] ${
+                          className={`text-xs font-semibold rounded-full pl-2.5 pr-3 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.15)] ${
                             resolveGuestAttendance(guest) === 'confirmed'
                               ? 'text-[#15803D] bg-[rgba(21,128,61,0.1)]'
                               : resolveGuestAttendance(guest) === 'declined'
@@ -611,7 +611,7 @@ const AdminGuestsContent = () => {
                     <select
                       value={resolveGuestAttendance(guest)}
                       onChange={(e) => handleStatusChange(guest, e.target.value as 'pending' | 'confirmed' | 'declined')}
-                      className={`text-xs font-semibold rounded-full pl-2.5 pr-1.5 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.15)] ${
+                      className={`text-xs font-semibold rounded-full pl-2.5 pr-3 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[rgba(0,0,0,0.15)] ${
                         resolveGuestAttendance(guest) === 'confirmed'
                           ? 'text-[#15803D] bg-[rgba(21,128,61,0.1)]'
                           : resolveGuestAttendance(guest) === 'declined'

@@ -1,0 +1,51 @@
+/* Spec 40 — ajustes de Grabado sobre el CSS portado del diseño (grabado.css). Todo bajo .cgr. */
+.cgr { font-family: var(--sans); color: var(--ink); }
+.cgr :is(button, input, select, textarea) { font: inherit; color: inherit; }
+.cgr :is(h1, h2, h3, p, dl, dd, figure) { margin: 0; }
+.cgr a { color: inherit; }
+.cgr .btn { text-decoration: none; }
+.cgr .btn[disabled] { opacity: .6; cursor: progress; }
+.cgr .mono img { display: block; }
+
+/* Foto opcional de la carta de la dirección (slot `message`) */
+.cgr .cgr-photo { margin: 8px 0 0; border: 1px solid var(--hair); padding: 5px; background: #fff; }
+.cgr .cgr-photo img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: cover; }
+
+/* Fotos del equipo (carpeta gallery): fotos con marco blanco, como el álbum */
+.cgr #g-photos { padding-block: 56px; }
+.cgr .cgr-photos { max-width: 1080px; margin-inline: auto; columns: 2; column-gap: 10px; }
+.cgr .cgr-photos .ph { break-inside: avoid; margin: 0 0 10px; border: 1px solid var(--hair); padding: 5px; background: #fff; }
+.cgr .cgr-photos .ph img { display: block; width: 100%; height: auto; }
+@container inv (min-width: 700px) { .cgr .cgr-photos { columns: 3; } }
+
+/* Confirmación: error y aviso de demo */
+.cgr .cgr-error { color: #8A2A1F; font-size: 14px; text-align: center; }
+.cgr .cgr-demo { color: var(--gray); font-size: 12.5px; text-align: center; }
+
+/* La carta usa varios párrafos */
+.cgr .letter .pi > p.body + p.body { margin-top: -8px; }
+
+/* Pantallas: el contenedor raíz llena la ventana */
+.cgr.cgr-scr { min-height: 100%; }
+.cgr.cgr-scr .screen { min-height: 100vh; min-height: 100svh; }
+
+/* El filete dentro de un contenedor animado (XvEnter/XvReveal) conserva su ancho */
+.cgr div:has(> .rule:only-child) { align-self: stretch; display: flex; justify-content: center; }
+
+/* Tarjetas lado a lado con la misma altura (cada una va dentro de su contenedor animado) */
+.cgr :is(.pair, .trans, .awards) > div > .plate { height: 100%; }
+
+/* "¿Asistirás?": la leyenda del grupo con el mismo aire que las demás etiquetas */
+.cgr fieldset.field legend { margin-bottom: 8px; }
+.cgr .btns { align-items: center; }
+
+/* Quién invita (corporate.host): logo grande, nombre, cargo, frase y nombre del evento en la portada. */
+.cgr .hero .host { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 560px; }
+.cgr .hero .host-logo { height: 92px; width: auto; display: block; margin-bottom: 10px; }
+.cgr .hero .host-name { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 6.4cqi, 34px); line-height: 1.15; text-wrap: balance; }
+.cgr .hero .host .caps { letter-spacing: .22em; }
+.cgr .hero .host-line { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--ink); opacity: .78; margin-top: 6px; }
+.cgr .hero .host-event { font: 500 12px/1.5 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-top: 2px; }
+@container inv (min-width: 900px) {
+  .cgr .hero .host-logo { height: 110px; }
+}

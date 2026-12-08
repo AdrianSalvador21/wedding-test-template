@@ -5,7 +5,7 @@
 //    carga Google Ads;
 //  - el modo demo del formulario de confirmación (RSVP.tsx, RSVPV2.tsx, RSVPV3.tsx, RSVPV4.tsx): solo
 //    estas demos muestran el formulario sin `?guest=`, y no guarda nada.
-export const DEMO_IDS = ['template-01-demo', 'template-02-demo', 'valentina-mateo-2026', 'template-04-demo', 'xv-maison-demo', 'xv-gala-demo', 'xv-romance-demo', 'xv-celestial-demo'] as const;
+export const DEMO_IDS = ['template-01-demo', 'template-02-demo', 'valentina-mateo-2026', 'template-04-demo', 'xv-maison-demo', 'xv-gala-demo', 'xv-romance-demo', 'xv-celestial-demo', 'corporate-grabado-demo', 'corporate-pase-demo', 'corporate-editorial-demo', 'corporate-escritura-demo'] as const;
 
 export type DemoId = (typeof DEMO_IDS)[number];
 

@@ -76,7 +76,10 @@ export async function POST(request: NextRequest) {
       const json = await generateJson<{ events?: unknown[] }>(
         adaptPrompt(systemPrompt, ctx.eventType),
         xvHints.length
-          ? `${userPrompt}\nEs una fiesta de XV años en México: la ceremonia es la misa de acción de gracias. Momentos típicos para elegir: ${xvHints.join(', ')}.`
+          ? ctx.eventType === 'corporate'
+            ? // Spec 40 — evento de empresa: sin ceremonia; momentos de una comida o cena de empresa.
+              `${userPrompt}\nEs un evento de empresa en México (por ejemplo, la comida de fin de año): no hay ceremonia; la "hora de la ceremonia" es la hora de inicio. Momentos típicos para elegir: ${xvHints.join(', ')}.`
+            : `${userPrompt}\nEs una fiesta de XV años en México: la ceremonia es la misa de acción de gracias. Momentos típicos para elegir: ${xvHints.join(', ')}.`
           : userPrompt
       );
       const raw = (Array.isArray(json.events) ? json.events : [])

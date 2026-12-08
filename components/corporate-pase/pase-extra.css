@@ -1,0 +1,117 @@
+/* Spec 40 — ajustes de Pase de acceso sobre el CSS portado del diseño (pase.css). Todo bajo .cpa. */
+.cpa { font-family: var(--sans); color: var(--ink); }
+.cpa :is(button, input, select, textarea) { font: inherit; color: inherit; }
+.cpa a { color: inherit; }
+.cpa .btn { text-decoration: none; }
+.cpa .btn[disabled] { opacity: .6; cursor: progress; }
+.cpa .pine .btn, .cpa .closing .btn { color: var(--pine); }
+
+/* Nav: logo opcional de la empresa */
+.cpa .brand:has(img) { display: inline-flex; align-items: center; }
+.cpa .cpa-logo { display: block; height: 28px; width: auto; }
+
+/* Portada: los datos del boleto se acomodan a los que existan */
+.cpa .t-facts.cpa-facts-1 { grid-template-columns: 1fr; }
+.cpa .t-facts.cpa-facts-1 div:last-child, .cpa .t-facts.cpa-facts-2 div:last-child { grid-column: auto; }
+@container inv (min-width: 900px) {
+  .cpa .t-facts.cpa-facts-1 { grid-template-columns: 1fr; }
+  .cpa .t-facts.cpa-facts-2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Mensaje: foto real (slot `message`) o la carta sola, centrada */
+.cpa .cpa-photo { aspect-ratio: 4 / 3; max-width: 100%; overflow: hidden; border: 1px solid var(--hair); background: var(--paper); padding: 8px; margin: 0; }
+.cpa .cpa-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@container inv (min-width: 900px) { .cpa .cpa-photo { aspect-ratio: 4 / 5; } }
+.cpa .msg.cpa-nophoto { grid-template-columns: minmax(0, 820px); justify-content: center; }
+.cpa .letter > p.gray + p.gray { margin-top: -6px; }
+.cpa .stamp text { font-family: var(--sans); }
+
+/* Cuándo y dónde: cupones según los datos que existan */
+@container inv (min-width: 900px) {
+  .cpa .coupons.cpa-coupons-1 { grid-template-columns: 1fr; max-width: 560px; }
+  .cpa .coupons.cpa-coupons-2 { grid-template-columns: repeat(2, 1fr); }
+}
+.cpa .coupon .big .num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* Fotos del equipo (carpeta gallery): mismas tarjetas que el álbum */
+.cpa .cpa-team { padding-block: 40px 0; }
+.cpa .shot img { aspect-ratio: auto; height: auto; }
+.cpa .cpa-shot-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.cpa .cpa-shot-btn img { display: block; width: 100%; height: auto; }
+
+/* Reconocimientos: el número de categoría como folio */
+.cpa .cat .who { letter-spacing: .2em; }
+.cpa .raffle-num .n { font-size: 56px; display: flex; align-items: baseline; gap: 10px; }
+.cpa .cpa-blank { display: inline-block; width: 2.1em; border-bottom: 2px solid currentColor; opacity: .7; transform: translateY(-.06em); }
+@container inv (min-width: 900px) { .cpa .raffle-num .n { font-size: 64px; } }
+
+/* Transporte: hora de salida → punto de salida */
+.cpa .route .pt:last-child { text-align: right; align-items: flex-end; }
+.cpa .cpa-from { font-size: 10px; }
+.cpa .cpa-dest { font-family: var(--serif); font-size: 19px; line-height: 1.2; }
+.cpa .cpa-ride-gap { display: block; height: 14px; }
+@container inv (min-width: 900px) { .cpa .rides.cpa-one { grid-template-columns: minmax(0, 560px); } }
+
+/* Vestimenta: credencial sin notas, centrada */
+.cpa .dress .dress-notes li span.k:empty { display: none; }
+
+/* Confirmación: error, sello y aviso de demo */
+.cpa .cpa-error { color: #8A2A1F; font-size: 14px; }
+.cpa .form .field input::placeholder, .cpa .form .field textarea::placeholder { color: #A8A29A; }
+.cpa .app-stub .admit:not(.on) { display: none; }
+.cpa .state-panel .actions { margin-top: 4px; }
+
+/* Bienvenida, pase y SaveTheDate: pantallas a ventana completa */
+.cpa.cpa-scr { min-height: 100%; }
+.cpa.cpa-scr .welcome, .cpa.cpa-scr .pass-screen { min-height: 100vh; min-height: 100svh; }
+.cpa .welcome .btn { background: var(--on-pine); color: var(--pine); border-color: var(--on-pine); }
+.cpa .welcome .btn:hover { background: transparent; color: var(--on-pine); }
+.cpa .welcome .btn.ghost { background: transparent; color: var(--on-pine); }
+.cpa .pass .qr { width: 200px; height: 200px; object-fit: contain; }
+
+/* Álbum */
+.cpa .up-card .field { max-width: 360px; }
+.cpa .cpa-empty { text-align: center; padding-block: 40px 64px; }
+.cpa .alb-head + .upload .wrap { padding-bottom: 8px; }
+
+/* Movimiento reducido: el talón de la bienvenida no se anima */
+@media (prefers-reduced-motion: reduce) { .cpa .w-stub { transition: none; } }
+
+/* Nombre y área uno bajo otro: la columna del formulario es angosta junto al talón */
+.cpa .form .two { grid-template-columns: 1fr; }
+
+/* "¿Asistirás?": la leyenda con el mismo aire que las demás etiquetas */
+.cpa fieldset.field legend { margin-bottom: 8px; }
+
+/* Nav fija: vive fuera de .cpa-inv (el contenedor de @container), así que sus reglas van por @media */
+.cpa > .nav { position: fixed; left: 0; right: 0; top: 0; margin-bottom: 0; z-index: 30; }
+@media (min-width: 900px) { .cpa > .nav .wrap { padding-inline: 56px; } }
+@media (min-width: 1180px) { .cpa > .nav .nav-links { display: flex; } }
+
+/* Transporte en celular: la hora arriba y el punto de salida debajo, sin la flecha */
+@container inv (max-width: 600px) {
+  .cpa .route { grid-template-columns: 1fr; gap: 14px; padding-bottom: 4px; }
+  .cpa .route .line { display: none; }
+  .cpa .route .pt:last-child { text-align: left; align-items: flex-start; padding-top: 12px; border-top: 1px dotted rgba(17,17,17,.3); }
+  .cpa .cpa-dest { font-size: 18px; }
+}
+
+/* Quién invita (corporate.host): logo y credencial de quien invita, arriba del título del boleto. */
+.cpa .t-hostblock { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-bottom: 22px; border-bottom: 1px dotted rgba(17,17,17,.28); }
+.cpa .t-hostlogo { flex: none; height: 58px; width: auto; display: block; }
+.cpa .t-hosttext { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cpa .t-hostname { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 5.6cqi, 28px); line-height: 1.15; text-wrap: balance; }
+.cpa .t-hosttext .caps { letter-spacing: .2em; line-height: 1.6; }
+.cpa .t-hostline { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.35; color: var(--gray); margin-top: 4px; }
+@container inv (min-width: 900px) {
+  .cpa .t-hostblock { flex-direction: row; align-items: center; gap: 24px; }
+  .cpa .t-hostlogo { height: 84px; }
+}
+
+/* Bienvenida con quién invita: logo arriba y el nombre como firma */
+.cpa .w-logo { display: block; height: 56px; width: auto; margin-bottom: 6px; }
+.cpa .w-host { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--gray); }
+
+/* Logo en la barra: en blanco sobre el verde; con su color cuando la barra es clara */
+.cpa .nav:not(.solid) .cpa-logo { filter: brightness(0) invert(1); }
+.cpa .coupon .big.cpa-long { font-size: clamp(30px, 7cqi, 40px); line-height: 1.08; text-wrap: balance; }

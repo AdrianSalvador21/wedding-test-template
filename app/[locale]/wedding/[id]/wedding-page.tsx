@@ -2,7 +2,7 @@
 // equivalentes por tipo de evento (/xv/[id]…, spec 35). No es una ruta: los page.tsx solo pueden
 // exportar lo que Next.js reconoce, así que viven aquí.
 import type { Metadata } from 'next';
-import { permanentRedirect } from 'next/navigation';
+import { permanentRedirect, redirect } from 'next/navigation';
 import WeddingPageClient from '../../../../components/WeddingPageClient';
 import { isSaveTheDateDemo, sanitizeDemoGuestName } from '../../../../lib/save-the-date-demos';
 import { getEventSummary } from '../../../../lib/event-server';
@@ -79,13 +79,19 @@ export async function renderWeddingPage(
   segment: EventRouteSegment = 'wedding'
 ) {
   const weddingId = params.id;
-  redirectIfWrongSegment(
-    await getEventSummary(weddingId, params.locale),
-    segment,
-    params,
-    searchParams as SearchParams,
-    forceSaveTheDate ? 'aparta-la-fecha' : undefined
-  );
+  const summary = await getEventSummary(weddingId, params.locale);
+  redirectIfWrongSegment(summary, segment, params, searchParams as SearchParams, forceSaveTheDate ? 'aparta-la-fecha' : undefined);
+  // Spec 40 — un evento de empresa sin textos en inglés siempre se ve en español, aunque el navegador
+  // tenga guardada la preferencia de inglés (la ruta con /es/ además deja la preferencia en español).
+  if (summary.spanishOnly && params.locale === 'en') {
+    const qs = new URLSearchParams();
+    Object.entries(searchParams).forEach(([key, value]) => {
+      const v = Array.isArray(value) ? value[0] : value;
+      if (typeof v === 'string') qs.set(key, v);
+    });
+    const query = qs.toString();
+    redirect(`/es/${segment}/${weddingId}${forceSaveTheDate ? '/aparta-la-fecha' : ''}${query ? `?${query}` : ''}`);
+  }
 
   const guestId = searchParams.guest || null;
   // Vistas previas que abren los botones del Editor: ?preview=full | save-the-date | event-day.
