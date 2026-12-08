@@ -246,3 +246,8 @@
   .ces .words.ces-side .ces-words-side { display: block; min-height: 520px; }
   .ces .ces-words-side img { object-position: 17% 50%; }
 }
+
+/* Portada en celular: el nombre de quien invita a 26 px (28 px de la escala se sentía grande). */
+@container inv (max-width: 759px) {
+  .ces .host-name { font-size: 26px; }
+}
