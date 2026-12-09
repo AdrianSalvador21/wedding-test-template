@@ -306,7 +306,7 @@ export default function WeddingTemplate({ guestId, weddingId, previewFull = fals
   // Spec 40 — un evento de empresa con color de marca usa la versión profunda de ese color.
   const brandAccent = currentWedding.corporate?.accent;
   const xvFooterBg = isModuleTemplate(templateId)
-    ? (templateId === 'corporate-grabado' || templateId === 'corporate-escritura') && isAccent(brandAccent)
+    ? (templateId === 'corporate-grabado' || templateId === 'corporate-escritura' || templateId === 'corporate-temporada') && isAccent(brandAccent)
       ? accentDeep(brandAccent)
       : XV_FOOTER_BG[templateId]
     : null;

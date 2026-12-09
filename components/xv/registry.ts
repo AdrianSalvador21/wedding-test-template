@@ -37,6 +37,7 @@ const loaders: Record<string, () => Promise<XvTemplateModule>> = {
   'corporate-pase': () => import('../corporate-pase/module').then((m) => m.default),
   'corporate-editorial': () => import('../corporate-editorial/module').then((m) => m.default),
   'corporate-escritura': () => import('../corporate-escritura/module').then((m) => m.default),
+  'corporate-temporada': () => import('../corporate-temporada/module').then((m) => m.default),
 };
 
 const cache = new Map<string, XvTemplateModule>();
