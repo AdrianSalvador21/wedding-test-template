@@ -3,7 +3,7 @@
 // no existan. Los precios salen de PACKAGES (misma constante que la landing).
 
 import { SITE, absoluteUrl } from './site';
-import { PACKAGES, type FaqItem } from './marketing-content';
+import { EVENT_PATH, packagesFor, type FaqItem, type MarketingEvent } from './marketing-content';
 
 const ORG_ID = `${SITE.url}/#organization`;
 
@@ -15,7 +15,7 @@ export const organizationSchema = () => ({
   url: SITE.url,
   logo: absoluteUrl('/icons/512'),
   description:
-    'Invitaciones digitales para boda con enlace único por invitado y confirmación de asistencia en tiempo real.',
+    'Invitaciones digitales para bodas, XV años y eventos, con confirmación de asistencia en tiempo real.',
   email: SITE.email,
   telephone: SITE.phone,
   areaServed: 'MX',
@@ -51,23 +51,38 @@ export const breadcrumbSchema = (items: { name: string; path: string }[]) => ({
   })),
 });
 
-export const packagesSchema = () => ({
+// Spec 41 — un Service por evento, con sus ofertas de EVENT_PACKAGES. Sin evento: los tres
+// (lo usa /paquetes, que muestra las pestañas Bodas · XV años · Eventos).
+const SERVICE: Record<MarketingEvent, { name: string; serviceType: string }> = {
+  bodas: { name: 'Invitaciones digitales para boda', serviceType: 'Invitación digital de boda' },
+  xv: { name: 'Invitaciones digitales para XV años', serviceType: 'Invitación digital de XV años' },
+  eventos: { name: 'Invitaciones digitales para eventos', serviceType: 'Invitación digital para eventos' },
+};
+
+const serviceSchema = (event: MarketingEvent, url: string) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: 'Invitaciones digitales para boda',
-  serviceType: 'Invitación digital de boda',
-  url: absoluteUrl('/paquetes'),
+  name: SERVICE[event].name,
+  serviceType: SERVICE[event].serviceType,
+  url: absoluteUrl(url),
   areaServed: 'MX',
   provider: { '@id': ORG_ID },
-  offers: PACKAGES.map((pkg) => ({
+  offers: packagesFor(event).map((pkg) => ({
     '@type': 'Offer',
     name: pkg.name,
     description: pkg.forWho,
     price: pkg.price,
     priceCurrency: pkg.currency,
-    url: absoluteUrl('/paquetes'),
+    url: absoluteUrl(url),
   })),
 });
+
+export function packagesSchema(event: MarketingEvent): ReturnType<typeof serviceSchema>;
+export function packagesSchema(): ReturnType<typeof serviceSchema>[];
+export function packagesSchema(event?: MarketingEvent) {
+  if (event) return serviceSchema(event, EVENT_PATH[event]);
+  return (['bodas', 'xv', 'eventos'] as MarketingEvent[]).map((e) => serviceSchema(e, '/paquetes'));
+}
 
 export const faqSchema = (items: FaqItem[]) => ({
   '@context': 'https://schema.org',

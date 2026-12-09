@@ -9,6 +9,10 @@ import { SITE } from '../site';
 import { getSrc, track } from './client';
 import { INVITATION_ACTIONS, type InvitationAction } from './events';
 import { demoIdFromPath, pageKey, resolveScope } from './scope';
+import { EVENT_PACKAGES, type PackageId } from '../marketing-content';
+
+// Spec 41: paquetes de los tres eventos (basico, personalizado, xv-esencial, xv-album, eventos).
+const PACKAGE_IDS = new Set<PackageId>(EVENT_PACKAGES.map((p) => p.id));
 
 const WHATSAPP_PREFIX = `https://wa.me/${WHATSAPP_NUMBER}`;
 // El sitio con y sin www: el pie de las demos históricamente apuntaba al apex.
@@ -19,7 +23,7 @@ const LOCATION_SELECTOR = '[data-track-package], [data-track-location], section[
 
 interface Placement {
   location: string;
-  pkg?: 'basico' | 'personalizado';
+  pkg?: PackageId;
 }
 
 // Ubicación de un enlace: paquete (`data-track-package`), nombre explícito (`data-track-location`),
@@ -29,7 +33,7 @@ export function placementOf(el: Element): Placement {
   if (!container) return { location: 'page' };
 
   const pkg = container.getAttribute('data-track-package');
-  if (pkg === 'basico' || pkg === 'personalizado') return { location: pkg, pkg };
+  if (pkg && PACKAGE_IDS.has(pkg as PackageId)) return { location: pkg, pkg: pkg as PackageId };
 
   const named = container.getAttribute('data-track-location');
   if (named) return { location: named };

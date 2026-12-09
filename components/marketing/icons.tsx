@@ -57,7 +57,7 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 22, color = '#AE5730' }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 22, color = '#56624A' }: { name: IconName; size?: number; color?: string }) {
   return (
     <svg
       width={size}
@@ -79,7 +79,7 @@ export function Icon({ name, size = 22, color = '#AE5730' }: { name: IconName; s
 // Cuadro de color marfil con un ícono, para tarjetas de características.
 export function IconBadge({ name }: { name: IconName }) {
   return (
-    <div className="w-11 h-11 rounded-[14px] bg-[#F0E6D8] flex items-center justify-center">
+    <div className="w-11 h-11 rounded-[14px] bg-[#EFE9DF] flex items-center justify-center">
       <Icon name={name} />
     </div>
   );
