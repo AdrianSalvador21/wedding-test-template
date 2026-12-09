@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { L } from './brand';
+import { L, M } from './brand';
 import { SITE } from './site';
 
 // Íconos e imagen para compartir generados en código (spec 10, paso 4).
@@ -45,41 +45,32 @@ export async function brandIcon(size: number, rounded = false) {
   );
 }
 
-export async function brandOg() {
+// Spec 41 — fuente del sitio de marketing (Cormorant Garamond 500) para las imágenes para compartir.
+async function loadSiteFonts() {
+  const data = await fetch(new URL('../app/_fonts/CormorantGaramond-Medium.ttf', import.meta.url)).then((res) => res.arrayBuffer());
+  return [{ name: 'Cormorant', data, weight: 500 as const, style: 'normal' as const }];
+}
+
+// Imagen para compartir de cada página de marketing: marfil y tinta, con el acento del evento.
+export async function brandOg({
+  eyebrow = 'Invitaciones digitales para bodas, XV años y eventos',
+  headline = 'Invitaciones digitales que se sienten tuyas.',
+  accent = M.ink,
+}: { eyebrow?: string; headline?: string; accent?: string } = {}) {
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: L.ivory, fontFamily: 'Fraunces' }}>
-        <div style={{ width: 20, height: '100%', display: 'flex', background: L.terracota }} />
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            flexGrow: 1,
-            padding: '72px 80px',
-          }}
-        >
-          <div style={{ display: 'flex', fontSize: 64, color: L.charcoal, letterSpacing: -1 }}>invyta</div>
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: M.ivory, fontFamily: 'Cormorant' }}>
+        <div style={{ width: 20, height: '100%', display: 'flex', background: accent }} />
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flexGrow: 1, padding: '72px 80px' }}>
+          <div style={{ display: 'flex', fontSize: 68, color: M.ink, letterSpacing: -1 }}>invyta</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <div
-              style={{
-                display: 'flex',
-                fontSize: 26,
-                color: L.terracotaDark,
-                letterSpacing: 6,
-                textTransform: 'uppercase',
-              }}
-            >
-              Invitaciones digitales para boda
-            </div>
-            <div style={{ display: 'flex', fontSize: 76, lineHeight: 1.1, color: L.charcoal, maxWidth: 940 }}>
-              Tu boda, en una invitación que se siente tuya.
-            </div>
+            <div style={{ display: 'flex', fontSize: 28, color: accent, letterSpacing: 5, textTransform: 'uppercase' }}>{eyebrow}</div>
+            <div style={{ display: 'flex', fontSize: 82, lineHeight: 1.04, color: M.ink, maxWidth: 980 }}>{headline}</div>
           </div>
-          <div style={{ display: 'flex', fontSize: 28, color: L.muted }}>{SITE.url.replace('https://', '')}</div>
+          <div style={{ display: 'flex', fontSize: 30, color: M.muted }}>{SITE.url.replace('https://', '')}</div>
         </div>
       </div>
     ),
-    { ...OG_SIZE, fonts: await loadFonts() },
+    { ...OG_SIZE, fonts: await loadSiteFonts() },
   );
 }

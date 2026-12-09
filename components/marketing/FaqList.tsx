@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useId, useState } from 'react';
-import { fraunces } from '../../lib/brand';
+import { serif as fraunces } from '../../lib/brand';
 import type { FaqItem } from '../../lib/marketing-content';
 
 // Acordeón de preguntas con la misma animación (300 ms) que el FAQ de la landing.
@@ -29,7 +29,7 @@ export default function FaqList({ items, openFirst = false, soft = false }: { it
               onClick={() => setOpenIndex(isOpen ? null : index)}
               aria-expanded={isOpen}
               aria-controls={panelId}
-              className="flex w-full items-center justify-between gap-4 bg-transparent border-0 p-0 text-left text-[#211D19]"
+              className="flex w-full items-center justify-between gap-4 bg-transparent border-0 p-0 text-left text-[#1B1916]"
             >
               <span className="text-[17px] md:text-lg font-medium leading-snug" style={fraunces}>
                 {item.question}
@@ -39,7 +39,7 @@ export default function FaqList({ items, openFirst = false, soft = false }: { it
                 height="20"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#AE5730"
+                stroke="#56624A"
                 strokeWidth="2.4"
                 className={`flex-shrink-0 transition-transform ${soft ? 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]' : 'duration-200'}`}
                 style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}

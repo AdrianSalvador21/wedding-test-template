@@ -9,7 +9,7 @@ type NoProps = Record<string, never>;
 
 export interface AnalyticsEventMap {
   // Prospecto. `generate_lead` (antes `cta_click`) es el evento recomendado de GA4: clic a WhatsApp de Invyta.
-  generate_lead: { location: string; page: string; package?: 'basico' | 'personalizado' };
+  generate_lead: { location: string; page: string; package?: 'basico' | 'personalizado' | 'xv-esencial' | 'xv-album' | 'eventos' }; // spec 41
   demo_click: { demo_id: string; location: string };
   demo_opened: { demo_id: string };
   section_viewed: { section: string; page: string };

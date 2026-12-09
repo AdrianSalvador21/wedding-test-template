@@ -11,3 +11,14 @@ export function whatsappUrl(message?: string): string {
   const base = `https://wa.me/${WHATSAPP_NUMBER}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+// Spec 41 — mensaje de cotización por evento (botones de cada página y selector de la home).
+// El de bodas es el mismo QUOTE_WHATSAPP_MESSAGE para no cambiar la analítica de siempre.
+export const QUOTE_MESSAGES = {
+  bodas: QUOTE_WHATSAPP_MESSAGE,
+  xv: 'Hola! Quiero cotizar la invitación de mis XV años con Invyta.',
+  eventos: 'Hola! Quiero cotizar una invitación para un evento con Invyta.',
+} as const;
+
+// Mensaje del banner de planners (home, /bodas, /wedding-planners).
+export const PLANNER_MESSAGE = 'Hola, soy wedding planner y quiero saber cómo trabajan con Invyta.';

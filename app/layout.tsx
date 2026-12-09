@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Inter, Fraunces, Manrope } from 'next/font/google';
+import { Inter, Fraunces, Manrope, Cormorant_Garamond, Instrument_Sans } from 'next/font/google';
 import ReduxProvider from '../src/components/providers/ReduxProvider';
 import DataInitializer from '../src/components/providers/DataInitializer';
 import AnalyticsProvider from '../components/analytics/AnalyticsProvider';
@@ -22,6 +22,22 @@ const manrope = Manrope({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-manrope',
+});
+
+// Spec 41 — fuentes del sitio de marketing (home, páginas por evento y shell compartido).
+// El panel y las invitaciones siguen con las suyas. Peso máximo 600.
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-cormorant',
+});
+const instrument = Instrument_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-instrument',
 });
 
 export const metadata: Metadata = {
@@ -47,7 +63,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`${fraunces.variable} ${manrope.variable}`}>
+    <html lang="es" className={`${fraunces.variable} ${manrope.variable} ${cormorant.variable} ${instrument.variable}`}>
       <body className={inter.className}>
         <ReduxProvider>
           <DataInitializer>

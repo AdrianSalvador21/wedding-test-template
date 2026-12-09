@@ -8,9 +8,13 @@ import { motion, useReducedMotion, type Variants } from 'framer-motion';
 // Tailwind con estos mismos hex se escriben literales (no interpoladas) para
 // que el JIT las detecte. Los tokens viven en lib/brand.ts (spec 10) para que
 // también los usen los Server Components de las páginas de marketing.
-import { L, fraunces, manrope } from '../../lib/brand';
+import { L, serif, sans } from '../../lib/brand';
 
-export { L, fraunces, manrope };
+// Spec 41: el sitio de marketing usa Cormorant + Instrument Sans. Se exportan con los nombres de
+// siempre para que los componentes que aún las importan así tomen las fuentes nuevas.
+export const fraunces = serif;
+export const manrope = sans;
+export { L };
 
 export function LSection({
   id,
@@ -28,14 +32,14 @@ export function LSection({
   style?: React.CSSProperties;
 }) {
   const toneClass = {
-    ivory: 'bg-[#FBF7F1] text-[#2B2622]',
-    white: 'bg-white text-[#2B2622]',
-    charcoal: 'bg-[#211D19] text-[#FBF7F1]',
-    terracota: 'bg-[#C6663C] text-[#FBF7F1]',
-    // Contraste AA con texto marfil (4.68:1), a diferencia de #C6663C (3.67:1).
-    terracotaDark: 'bg-[#AE5730] text-[#FBF7F1]',
-    sand: 'bg-[#F6EFE4] text-[#2B2622]',
-    gradient: 'bg-gradient-to-b from-[#FBF7F1] to-[#F3E7D8] text-[#2B2622]',
+    ivory: 'bg-[#F6F2EB] text-[#1B1916]',
+    white: 'bg-white text-[#1B1916]',
+    charcoal: 'bg-[#1B1916] text-[#F6F2EB]',
+    terracota: 'bg-[#1B1916] text-[#F6F2EB]',
+    // Contraste AA con texto marfil (4.68:1), a diferencia de #56624A (3.67:1).
+    terracotaDark: 'bg-[#1B1916] text-[#F6F2EB]',
+    sand: 'bg-[#EFE9DF] text-[#1B1916]',
+    gradient: 'bg-gradient-to-b from-[#F6F2EB] to-[#EFE9DF] text-[#1B1916]',
   }[tone];
   const borderClass = border ? 'border-t border-[rgba(43,38,34,0.08)]' : '';
 
@@ -132,10 +136,10 @@ export function LCard({
   trackPackage?: 'basico' | 'personalizado';
 }) {
   const variantClass = {
-    default: 'bg-white border border-[rgba(43,38,34,0.1)] text-[#2B2622]',
-    dark: 'bg-[#211D19] text-[#FBF7F1]',
-    accent: 'bg-[#C6663C] text-[#FBF7F1]',
-    ivory: 'bg-[#FBF7F1] border border-[rgba(43,38,34,0.08)] text-[#2B2622]',
+    default: 'bg-white border border-[rgba(43,38,34,0.1)] text-[#1B1916]',
+    dark: 'bg-[#1B1916] text-[#F6F2EB]',
+    accent: 'bg-[#1B1916] text-[#F6F2EB]',
+    ivory: 'bg-[#F6F2EB] border border-[rgba(43,38,34,0.08)] text-[#1B1916]',
   }[variant];
 
   return (
@@ -161,11 +165,11 @@ export function LEyebrow({
   tone?: 'terracota' | 'ivory';
   className?: string;
 }) {
-  const textClass = tone === 'terracota' ? 'text-[#C6663C]' : 'text-[#FBF7F1]';
+  const textClass = tone === 'terracota' ? 'text-[#56624A]' : 'text-[#F6F2EB]';
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      {withRule && <span className="w-8 h-px bg-[#C6663C]" />}
-      <span className={`text-[13px] font-bold tracking-[3px] uppercase ${textClass}`}>{children}</span>
+      {withRule && <span className="w-8 h-px bg-[#1B1916]" />}
+      <span className={`text-[13px] font-semibold tracking-[3px] uppercase ${textClass}`}>{children}</span>
     </div>
   );
 }
@@ -186,12 +190,12 @@ export function LSolidButton({
   className?: string;
 }) {
   const variantClass = {
-    dark: 'bg-[#211D19] text-[#FBF7F1] hover:bg-[#171310]',
-    terracota: 'bg-[#C6663C] text-[#FBF7F1] hover:bg-[#AE5730] shadow-[0_12px_28px_rgba(198,102,60,0.3)]',
-    ivory: 'bg-[#FBF7F1] text-[#C6663C] hover:bg-[#F3E7D8]',
+    dark: 'bg-[#1B1916] text-[#F6F2EB] hover:bg-[#3A352F]',
+    terracota: 'bg-[#1B1916] text-[#F6F2EB] hover:bg-[#1B1916] shadow-[0_12px_28px_rgba(27,25,22,0.3)]',
+    ivory: 'bg-[#F6F2EB] text-[#56624A] hover:bg-[#EFE9DF]',
     // Variantes de las páginas de marketing (spec 10): contraste AA con texto pequeño.
-    terracotaDark: 'bg-[#AE5730] text-[#FBF7F1] hover:bg-[#8F4524] shadow-[0_12px_28px_rgba(198,102,60,0.3)]',
-    ivoryDark: 'bg-[#FBF7F1] text-[#AE5730] hover:bg-[#F3E7D8]',
+    terracotaDark: 'bg-[#1B1916] text-[#F6F2EB] hover:bg-[#3A352F] shadow-[0_12px_28px_rgba(27,25,22,0.3)]',
+    ivoryDark: 'bg-[#F6F2EB] text-[#56624A] hover:bg-[#EFE9DF]',
   }[variant];
   const classes = `inline-flex items-center justify-center rounded-full px-8 py-4 text-[15px] font-semibold transition-colors ${variantClass} ${className}`;
 
@@ -231,7 +235,7 @@ export function LTextLink({
       href={href}
       target={target}
       rel={target === '_blank' ? 'noopener noreferrer' : undefined}
-      className={`text-[15px] font-bold text-[#211D19] border-b border-[#211D19] pb-0.5 w-fit ${className}`}
+      className={`text-[15px] font-semibold text-[#1B1916] border-b border-[#1B1916] pb-0.5 w-fit ${className}`}
     >
       {children}
     </a>
@@ -242,7 +246,7 @@ export function LTextLink({
 
 // Contenedor y tipografía comunes de las secciones de la landing v4.
 export const L_WRAP = 'max-w-[1260px] mx-auto px-5 md:px-10';
-export const L_EYEBROW = 'text-[12.5px] font-extrabold tracking-[0.2em] uppercase text-[#AE5730]';
+export const L_EYEBROW = 'text-[12.5px] font-semibold tracking-[0.2em] uppercase text-[#56624A]';
 export const L_H2 = 'text-[31px] md:text-[42px] leading-[1.12] tracking-[-0.01em] [text-wrap:balance]';
 export const L_LEAD = 'text-base md:text-[17.5px] leading-[1.6] text-[#4A433C]';
 
@@ -250,10 +254,10 @@ type LButtonVariant = 'primary' | 'outline' | 'dark' | 'light';
 
 const lButtonVariant: Record<LButtonVariant, string> = {
   primary:
-    'border-transparent bg-[#AE5730] text-[#FBF7F1] shadow-[0_12px_26px_rgba(174,87,48,0.28)] hover:bg-[#9A4B28] hover:-translate-y-px',
-  outline: 'border-[#211D19] text-[#211D19] bg-transparent hover:bg-[#211D19] hover:text-[#FBF7F1]',
-  dark: 'border-transparent bg-[#211D19] text-[#FBF7F1] hover:bg-[#171310]',
-  light: 'border-transparent bg-[#FBF7F1] text-[#211D19] hover:bg-white',
+    'border-transparent bg-[#1B1916] text-[#F6F2EB] shadow-[0_12px_26px_rgba(27,25,22,0.28)] hover:bg-[#3A352F] hover:-translate-y-px',
+  outline: 'border-[#1B1916] text-[#1B1916] bg-transparent hover:bg-[#1B1916] hover:text-[#F6F2EB]',
+  dark: 'border-transparent bg-[#1B1916] text-[#F6F2EB] hover:bg-[#3A352F]',
+  light: 'border-transparent bg-[#F6F2EB] text-[#1B1916] hover:bg-white',
 };
 
 // Botón de la landing v4: un solo estilo (pastilla, extra-bold) en cuatro variantes.
@@ -278,7 +282,7 @@ export function LButton({
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
-      className={`inline-flex items-center justify-center gap-2.5 rounded-full border-[1.5px] font-extrabold leading-none whitespace-nowrap transition-[transform,background-color,color] duration-150 ${sizeClass} ${lButtonVariant[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2.5 rounded-full border-[1.5px] font-semibold leading-none whitespace-nowrap transition-[transform,background-color,color] duration-150 ${sizeClass} ${lButtonVariant[variant]} ${className}`}
     >
       {children}
     </a>
@@ -302,7 +306,7 @@ export function LChatIcon({ className = 'w-[22px] h-[22px]' }: { className?: str
   );
 }
 
-export function LCheckIcon({ className = '', color = '#C6663C' }: { className?: string; color?: string }) {
+export function LCheckIcon({ className = '', color = '#56624A' }: { className?: string; color?: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" className={className}>
       <path d="M20 6L9 17l-5-5" />
@@ -318,7 +322,7 @@ export function LXIcon({ className = '', color = '#B5453B' }: { className?: stri
   );
 }
 
-export function LClockIcon({ className = '', color = '#C6663C' }: { className?: string; color?: string }) {
+export function LClockIcon({ className = '', color = '#56624A' }: { className?: string; color?: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" className={className}>
       <circle cx="12" cy="12" r="9" />
@@ -327,7 +331,7 @@ export function LClockIcon({ className = '', color = '#C6663C' }: { className?: 
   );
 }
 
-export function LGlobeIcon({ className = '', color = '#C6663C' }: { className?: string; color?: string }) {
+export function LGlobeIcon({ className = '', color = '#56624A' }: { className?: string; color?: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" className={className}>
       <circle cx="12" cy="12" r="9" />
@@ -336,7 +340,7 @@ export function LGlobeIcon({ className = '', color = '#C6663C' }: { className?: 
   );
 }
 
-export function LHostingIcon({ className = '', color = '#C6663C' }: { className?: string; color?: string }) {
+export function LHostingIcon({ className = '', color = '#56624A' }: { className?: string; color?: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" className={className}>
       <rect x="3" y="4" width="18" height="16" rx="2" />

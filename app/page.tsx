@@ -1,10 +1,11 @@
-import LandingPage from '../components/LandingPage';
+import HomePage from '../components/home/HomePage';
 import { Metadata } from 'next';
 import { SITE } from '../lib/site';
 
-const title = 'Invitaciones digitales para boda | Invyta';
+// Spec 41 — la home es paraguas: keyword neutra. "para boda" vive en /bodas y "para XV años" en /xv-anos.
+const title = 'Invitaciones digitales para bodas, XV años y eventos | Invyta';
 const description =
-  'Invitaciones digitales para boda: tus invitados confirman desde WhatsApp y tú ves la lista en tiempo real. Lista en 7 días hábiles. Desde $1,100 MXN.';
+  'Invitaciones digitales que se sienten tuyas: tus invitados confirman desde WhatsApp y tú ves la lista en tiempo real. Bodas, XV años y eventos.';
 
 // La imagen para compartir sale de app/opengraph-image.tsx y app/twitter-image.tsx,
 // y los íconos de app/icon.tsx y app/apple-icon.tsx (convenciones de archivo).
@@ -50,6 +51,6 @@ export const metadata: Metadata = {
   manifest: '/site.webmanifest',
 };
 
-export default function HomePage() {
-  return <LandingPage />;
+export default function Page() {
+  return <HomePage />;
 }

@@ -70,13 +70,16 @@ const About = () => {
               transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
             >
               <div className="relative overflow-hidden group" style={{ border: '1px solid #d9c6a8' }}>
-                <Image
-                  src={coupleImage}
-                  alt={`${couple?.bride.name || 'Novia'} y ${couple?.groom.name || 'Novio'}`}
-                  width={800}
-                  height={1000}
-                  className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
-                />
+                {/* La foto llega de forma asíncrona: sin `src` todavía, no se pinta (next/image marca error). */}
+                {coupleImage && (
+                  <Image
+                    src={coupleImage}
+                    alt={`${couple?.bride.name || 'Novia'} y ${couple?.groom.name || 'Novio'}`}
+                    width={800}
+                    height={1000}
+                    className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
+                  />
+                )}
                 {/* Solo una sombra sutil interior para darle profundidad */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent"></div>
               </div>

@@ -69,13 +69,13 @@ function DashGlyph({ className }: { className: string }) {
 function TableCell({ row, id }: { row: ComparisonRow; id: PackageId }) {
   const dark = id === 'personalizado';
   if (row.text) {
-    return <span className={`text-sm font-bold ${dark ? 'text-[#E3A483]' : ''}`}>{row.text[id]}</span>;
+    return <span className={`text-sm font-semibold ${dark ? 'text-[#C9D2B8]' : ''}`}>{row.text[id]}</span>;
   }
   if (row[id]) {
     return (
       <span
         className={`inline-flex w-[26px] h-[26px] rounded-full items-center justify-center ${
-          dark ? 'bg-[rgba(227,164,131,0.16)] text-[#E3A483]' : 'bg-[#EEF1E6] text-[#5B6342]'
+          dark ? 'bg-[rgba(201,210,184,0.16)] text-[#C9D2B8]' : 'bg-[#EEF1E6] text-[#5B6342]'
         }`}
       >
         <CheckGlyph className="w-[15px] h-[15px]" />
@@ -93,7 +93,7 @@ function TableCell({ row, id }: { row: ComparisonRow; id: PackageId }) {
 
 const cell = 'px-[22px] py-[15px] border-b align-middle text-center';
 const lightBorder = 'border-[rgba(43,38,34,0.1)]';
-const darkCol = 'bg-[#211D19] text-[#FBF7F1] border-[rgba(251,247,241,0.1)]';
+const darkCol = 'bg-[#1B1916] text-[#F6F2EB] border-[rgba(251,247,241,0.1)]';
 
 function HeadCell({ id }: { id: PackageId }) {
   const { pkg, recommended } = PLAN[id];
@@ -105,7 +105,7 @@ function HeadCell({ id }: { id: PackageId }) {
       }`}
     >
       {recommended && (
-        <span className="inline-block bg-[#AE5730] text-[#FBF7F1] text-[11px] font-extrabold tracking-[0.08em] uppercase px-[11px] py-[5px] rounded-full mb-2.5">
+        <span className="inline-block bg-[#1B1916] text-[#F6F2EB] text-[11px] font-semibold tracking-[0.08em] uppercase px-[11px] py-[5px] rounded-full mb-2.5">
           Recomendado
         </span>
       )}
@@ -114,7 +114,7 @@ function HeadCell({ id }: { id: PackageId }) {
       </span>
       <span className="block mt-1.5 text-[46px] leading-[1.05]" style={fraunces}>
         {formatPrice(pkg.price)}
-        <small className={`text-sm font-extrabold ${recommended ? 'text-[#CFC6BA]' : 'text-[#6B6359]'}`} style={manrope}>
+        <small className={`text-sm font-semibold ${recommended ? 'text-[#CFC6BA]' : 'text-[#6B6359]'}`} style={manrope}>
           {' '}
           {pkg.currency}
         </small>
@@ -129,7 +129,7 @@ function HeadCell({ id }: { id: PackageId }) {
 function ComparisonTable() {
   return (
     <div className="hidden md:block bg-white border border-[rgba(43,38,34,0.1)] rounded-[28px] shadow-[0_30px_60px_rgba(43,38,34,0.08)] overflow-hidden">
-      <table className="w-full border-separate border-spacing-0 text-[15px] text-[#211D19]">
+      <table className="w-full border-separate border-spacing-0 text-[15px] text-[#1B1916]">
         <caption className="sr-only">Comparativa entre el Paquete Básico y el Paquete Personalizado</caption>
         <thead>
           <tr>
@@ -145,7 +145,7 @@ function ComparisonTable() {
                 <th
                   scope="colgroup"
                   colSpan={2}
-                  className={`px-[22px] py-2.5 border-b ${lightBorder} bg-[#FBF7F1] text-left text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#AE5730]`}
+                  className={`px-[22px] py-2.5 border-b ${lightBorder} bg-[#F6F2EB] text-left text-[11.5px] font-semibold tracking-[0.14em] uppercase text-[#56624A]`}
                 >
                   {group.title}
                 </th>
@@ -173,7 +173,7 @@ function ComparisonTable() {
               En línea hasta 15 días después de tu boda.
             </td>
             {(['basico', 'personalizado'] as const).map((id) => (
-              <td key={id} className={`px-[22px] pt-6 pb-7 text-center ${id === 'personalizado' ? 'bg-[#211D19]' : ''}`}>
+              <td key={id} className={`px-[22px] pt-6 pb-7 text-center ${id === 'personalizado' ? 'bg-[#1B1916]' : ''}`}>
                 <div data-track-package={id}>
                   <LButton
                     href={whatsappUrl(PLAN[id].message)}
@@ -203,8 +203,8 @@ function MobileCard({ id }: { id: PackageId }) {
       aria-live="polite"
       className={`mt-3.5 rounded-3xl px-5 py-6 flex flex-col gap-3.5 border ${
         dark
-          ? 'bg-[#211D19] text-[#FBF7F1] border-[#211D19] shadow-[0_26px_50px_rgba(33,29,25,0.28)]'
-          : 'bg-white text-[#211D19] border-[rgba(43,38,34,0.1)] shadow-[0_22px_44px_rgba(43,38,34,0.09)]'
+          ? 'bg-[#1B1916] text-[#F6F2EB] border-[#1B1916] shadow-[0_26px_50px_rgba(33,29,25,0.28)]'
+          : 'bg-white text-[#1B1916] border-[rgba(43,38,34,0.1)] shadow-[0_22px_44px_rgba(43,38,34,0.09)]'
       }`}
     >
       <div className="flex justify-between items-start gap-2.5">
@@ -212,14 +212,14 @@ function MobileCard({ id }: { id: PackageId }) {
           {shortName(pkg)}
         </span>
         {recommended && (
-          <span className="bg-[#AE5730] text-[#FBF7F1] text-[10.5px] font-extrabold tracking-[0.08em] uppercase px-2.5 py-[5px] rounded-full whitespace-nowrap">
+          <span className="bg-[#1B1916] text-[#F6F2EB] text-[10.5px] font-semibold tracking-[0.08em] uppercase px-2.5 py-[5px] rounded-full whitespace-nowrap">
             Recomendado
           </span>
         )}
       </div>
       <span className="text-[44px] leading-none" style={fraunces}>
         {formatPrice(pkg.price)}
-        <small className={`text-sm font-extrabold ${dark ? 'text-[#CFC6BA]' : 'text-[#6B6359]'}`} style={manrope}>
+        <small className={`text-sm font-semibold ${dark ? 'text-[#CFC6BA]' : 'text-[#6B6359]'}`} style={manrope}>
           {' '}
           {pkg.currency}
         </small>
@@ -228,8 +228,8 @@ function MobileCard({ id }: { id: PackageId }) {
       {PACKAGE_COMPARISON.map((group) => (
         <React.Fragment key={group.title}>
           <span
-            className={`pt-3 border-t text-[11px] font-extrabold tracking-[0.14em] uppercase ${
-              dark ? 'text-[#E3A483] border-[rgba(251,247,241,0.12)]' : 'text-[#AE5730] border-[rgba(43,38,34,0.1)]'
+            className={`pt-3 border-t text-[11px] font-semibold tracking-[0.14em] uppercase ${
+              dark ? 'text-[#C9D2B8] border-[rgba(251,247,241,0.12)]' : 'text-[#56624A] border-[rgba(43,38,34,0.1)]'
             }`}
           >
             {group.title}
@@ -249,7 +249,7 @@ function MobileCard({ id }: { id: PackageId }) {
                       !included
                         ? 'border-[1.5px] border-[#D8D0C4] text-[#C2B9AD]'
                         : dark
-                          ? 'bg-[rgba(227,164,131,0.16)] text-[#E3A483]'
+                          ? 'bg-[rgba(201,210,184,0.16)] text-[#C9D2B8]'
                           : 'bg-[#EEF1E6] text-[#5B6342]'
                     }`}
                   >
@@ -259,7 +259,7 @@ function MobileCard({ id }: { id: PackageId }) {
                     <span className={included ? '' : 'line-through decoration-[rgba(138,131,122,0.5)]'}>{row.label}</span>
                     {!included && <span className="sr-only"> (no incluido)</span>}
                     {row.text && (
-                      <span className={`block text-[12.5px] font-extrabold ${dark ? 'text-[#E3A483]' : 'text-[#AE5730]'}`}>
+                      <span className={`block text-[12.5px] font-semibold ${dark ? 'text-[#C9D2B8]' : 'text-[#56624A]'}`}>
                         {row.text[id]}
                       </span>
                     )}
@@ -300,11 +300,11 @@ function MobileSelector() {
               aria-pressed={pressed}
               onClick={() => setSelected(option.id)}
               className={`rounded-2xl px-2 py-2.5 flex flex-col items-center gap-px ${
-                pressed ? 'bg-[#211D19] text-[#FBF7F1]' : 'text-[#4A433C]'
+                pressed ? 'bg-[#1B1916] text-[#F6F2EB]' : 'text-[#4A433C]'
               }`}
             >
-              <b className="text-[14.5px] font-extrabold">{shortName(PLAN[option.id].pkg)}</b>
-              <span className={`text-[12.5px] font-bold ${pressed ? 'text-[#E3A483]' : 'text-[#6B6359]'}`}>{option.detail}</span>
+              <b className="text-[14.5px] font-semibold">{shortName(PLAN[option.id].pkg)}</b>
+              <span className={`text-[12.5px] font-semibold ${pressed ? 'text-[#C9D2B8]' : 'text-[#6B6359]'}`}>{option.detail}</span>
             </button>
           );
         })}
@@ -315,7 +315,7 @@ function MobileSelector() {
         <button
           type="button"
           onClick={() => setSelected(change.to)}
-          className="ml-1 font-extrabold text-sm text-[#AE5730] border-b-[1.5px] border-current"
+          className="ml-1 font-semibold text-sm text-[#56624A] border-b-[1.5px] border-current"
         >
           {change.button}
         </button>

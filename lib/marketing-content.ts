@@ -2,11 +2,31 @@
 // y los datos estructurados leen de aquí, así precios, textos y schema no divergen.
 // Voz y hechos: docs/BRAND-FOUNDATIONS.md. Solo se afirma lo que el producto hace hoy.
 
+// ---------- Eventos (spec 41) ----------
+
+// Los tres tipos de evento que vende el sitio. `bodas` es el de siempre; `eventos` agrupa los
+// eventos generales y corporativos (plantillas de empresa del spec 40).
+export type MarketingEvent = 'bodas' | 'xv' | 'eventos';
+
+export const EVENT_LABEL: Record<MarketingEvent, string> = {
+  bodas: 'Bodas',
+  xv: 'XV años',
+  eventos: 'Eventos',
+};
+
+// Página de venta de cada evento.
+export const EVENT_PATH: Record<MarketingEvent, string> = {
+  bodas: '/bodas',
+  xv: '/xv-anos',
+  eventos: '/eventos',
+};
+
 // ---------- Diseños ----------
 
 export interface DesignContent {
-  slug: 'clasico' | 'moderno' | 'botanica-editorial' | 'jardin-editorial';
-  templateId: 'template-01' | 'template-02' | 'template-03' | 'template-04';
+  slug: string; // 'moderno', 'maison', 'grabado'…
+  event: MarketingEvent;
+  templateId: string; // 'template-02', 'xv-maison', 'corporate-grabado'
   name: string;
   crumb: string; // texto de la miga de pan
   h1: string;
@@ -25,6 +45,7 @@ export interface DesignContent {
 export const DESIGNS: DesignContent[] = [
   {
     slug: 'clasico',
+    event: 'bodas',
     templateId: 'template-01',
     name: 'Clásico',
     crumb: 'Diseño clásico',
@@ -46,6 +67,7 @@ export const DESIGNS: DesignContent[] = [
   },
   {
     slug: 'moderno',
+    event: 'bodas',
     templateId: 'template-02',
     name: 'Moderno',
     crumb: 'Diseño moderno',
@@ -67,6 +89,7 @@ export const DESIGNS: DesignContent[] = [
   },
   {
     slug: 'botanica-editorial',
+    event: 'bodas',
     templateId: 'template-03',
     name: 'Botánica Editorial',
     crumb: 'Diseño botánica editorial',
@@ -88,6 +111,7 @@ export const DESIGNS: DesignContent[] = [
   },
   {
     slug: 'jardin-editorial',
+    event: 'bodas',
     templateId: 'template-04',
     name: 'Jardín Editorial',
     crumb: 'Diseño jardín editorial',
@@ -109,12 +133,176 @@ export const DESIGNS: DesignContent[] = [
   },
 ];
 
+// Spec 41 — diseños de XV (spec 37 y 38) y de eventos (spec 40). Capturas reales de cada demo,
+// en proporción de celular (640 × 1385). Descripciones de XV_TEMPLATE_OPTIONS y CORPORATE_TEMPLATE_OPTIONS.
+DESIGNS.push(
+  {
+    slug: 'maison',
+    event: 'xv',
+    templateId: 'xv-maison',
+    name: 'Maison',
+    crumb: 'Diseño Maison',
+    h1: 'Invitación digital de XV años Maison',
+    tagline: 'Blanco y negro editorial, Bodoni y foto a sangre.',
+    audience: 'Clásico y luminoso',
+    badge: 'Foto a sangre',
+    lead: 'Un diseño editorial en blanco y negro, con tipografía Bodoni y tus fotos a sangre. Tus invitados lo abren desde el celular y confirman ahí mismo.',
+    metaDescription:
+      'Invitación digital de XV años Maison: blanco y negro editorial, Bodoni y foto a sangre. Confirmación, pase con QR y aparta la fecha en el mismo link.',
+    signature: { title: 'Editorial en blanco y negro', text: 'Tipografía Bodoni y tus fotos a sangre, como la portada de una revista.' },
+    fit: 'El blanco y negro y la foto a sangre le dan un aire de revista. Es ideal si tu sesión de fotos es la protagonista.',
+    demoHref: '/xv/xv-maison-demo',
+    image: '/assets/landing/xv-maison.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación de XV años con el diseño Maison',
+  },
+  {
+    slug: 'gala',
+    event: 'xv',
+    templateId: 'xv-gala',
+    name: 'Gala',
+    crumb: 'Diseño Gala',
+    h1: 'Invitación digital de XV años Gala',
+    tagline: 'Esmeralda y oro, arcos y puertas que se abren.',
+    audience: 'Noche de gala',
+    badge: 'Esmeralda y oro',
+    lead: 'Un diseño de noche de gala en esmeralda y oro, con arcos y puertas que se abren. Cada invitado recibe un pase con los lugares de su familia.',
+    metaDescription:
+      'Invitación digital de XV años Gala: esmeralda y oro, arcos y puertas que se abren. Pase con QR por familia y confirmación en tiempo real.',
+    signature: { title: 'Arcos y puertas que se abren', text: 'Esmeralda y dorado mate en una composición simétrica, como una noche de gala.' },
+    fit: 'El esmeralda y el oro le dan un tono formal y de noche. Es una buena elección para XV en salón y con vals.',
+    demoHref: '/xv/xv-gala-demo',
+    image: '/assets/landing/xv-gala.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación de XV años con el diseño Gala',
+  },
+  {
+    slug: 'romance',
+    event: 'xv',
+    templateId: 'xv-romance',
+    name: 'Romance',
+    crumb: 'Diseño Romance',
+    h1: 'Invitación digital de XV años Romance',
+    tagline: 'Crema y vino, caligrafía y sello de lacre.',
+    audience: 'Romántico',
+    badge: 'Sello de lacre',
+    lead: 'Un diseño romántico en crema y vino, con letra caligráfica y un sello de lacre. Tus fotos acompañan cada sección.',
+    metaDescription:
+      'Invitación digital de XV años Romance: crema y vino, caligrafía y sello de lacre. Confirmación, pase con QR y aparta la fecha en el mismo link.',
+    signature: { title: 'Caligrafía y sello de lacre', text: 'Papelería crema, tonos vino y letra caligráfica, con un sello de lacre.' },
+    fit: 'La caligrafía y el sello de lacre le dan un tono romántico y delicado. Es ideal para XV de jardín o de tarde.',
+    demoHref: '/xv/xv-romance-demo',
+    image: '/assets/landing/xv-romance.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación de XV años con el diseño Romance',
+  },
+  {
+    slug: 'celestial',
+    event: 'xv',
+    templateId: 'xv-celestial',
+    name: 'Celestial',
+    crumb: 'Diseño Celestial',
+    h1: 'Invitación digital de XV años Celestial',
+    tagline: 'Medianoche y perla, estrellas y luna.',
+    audience: 'Noche de estrellas',
+    badge: 'Estrellas y luna',
+    lead: 'Un diseño en azul medianoche y perla, con campo de estrellas y fases de la luna. Tipografía monumental para una noche que se recuerda.',
+    metaDescription:
+      'Invitación digital de XV años Celestial: medianoche y perla, estrellas y luna. Confirmación, pase con QR y aparta la fecha en el mismo link.',
+    signature: { title: 'Estrellas y fases de la luna', text: 'Azul medianoche con campo de estrellas, tipografía monumental y la luna como guía.' },
+    fit: 'El azul medianoche y las estrellas le dan un aire de noche especial. Es ideal para XV de noche o con temática celestial.',
+    demoHref: '/xv/xv-celestial-demo',
+    image: '/assets/landing/xv-celestial.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación de XV años con el diseño Celestial',
+  },
+  {
+    slug: 'pase-de-acceso',
+    event: 'eventos',
+    templateId: 'corporate-pase',
+    name: 'Pase de acceso',
+    crumb: 'Diseño Pase de acceso',
+    h1: 'Invitación digital para eventos Pase de acceso',
+    tagline: 'Boleto con talón perforado, folio y sello.',
+    audience: 'Lanzamientos y convenciones',
+    badge: 'Boleto',
+    lead: 'Un diseño tipo boleto, con talón perforado, folio y sello. Un solo link para todos tus invitados y la lista de confirmados en Excel.',
+    metaDescription:
+      'Invitación digital para eventos Pase de acceso: boleto con talón perforado, folio y sello. Un link para todos y la lista en Excel.',
+    signature: { title: 'Boleto con talón perforado', text: 'La portada es un pase de acceso con folio y sello, listo para el registro en la puerta.' },
+    fit: 'El formato de boleto funciona muy bien en lanzamientos, convenciones y eventos con registro en la entrada.',
+    demoHref: '/evento/corporate-pase-demo',
+    image: '/assets/landing/eventos-pase-de-acceso.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación para eventos con el diseño Pase de acceso',
+  },
+  {
+    slug: 'grabado',
+    event: 'eventos',
+    templateId: 'corporate-grabado',
+    name: 'Grabado',
+    crumb: 'Diseño Grabado',
+    h1: 'Invitación digital para eventos Grabado',
+    tagline: 'Papelería fina, marco doble y la fecha como protagonista.',
+    audience: 'Cenas y aniversarios',
+    badge: 'Marco doble',
+    lead: 'Un diseño de papelería fina, con marco doble y la fecha como protagonista. Se adapta a tu logo y a los colores de tu marca.',
+    metaDescription:
+      'Invitación digital para eventos Grabado: papelería fina, marco doble y la fecha como protagonista. Confirmación con datos y lista en Excel.',
+    signature: { title: 'La fecha como protagonista', text: 'Papelería clara con marco doble y la fecha en grande, como una invitación grabada.' },
+    fit: 'Su tono sobrio y elegante va bien con cenas de fin de año, aniversarios y cenas de gala.',
+    demoHref: '/evento/corporate-grabado-demo',
+    image: '/assets/landing/eventos-grabado.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación para eventos con el diseño Grabado',
+  },
+  {
+    slug: 'editorial',
+    event: 'eventos',
+    templateId: 'corporate-editorial',
+    name: 'Editorial',
+    crumb: 'Diseño Editorial',
+    h1: 'Invitación digital para eventos Editorial',
+    tagline: 'Verde bosque, tipografía gigante, como informe anual.',
+    audience: 'Fin de año y reconocimientos',
+    badge: 'Informe anual',
+    lead: 'Un diseño editorial en verde bosque, con tipografía gigante, como un informe anual. Ideal para cerrar el año con tu equipo.',
+    metaDescription:
+      'Invitación digital para eventos Editorial: verde bosque y tipografía gigante, como informe anual. Un link para todos y la lista en Excel.',
+    signature: { title: 'Como un informe anual', text: 'Verde bosque, títulos gigantes y datos claros, con el tono de una publicación de empresa.' },
+    fit: 'Funciona muy bien en comidas de fin de año, reconocimientos e informes con tu equipo.',
+    demoHref: '/evento/corporate-editorial-demo',
+    image: '/assets/landing/eventos-editorial.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación para eventos con el diseño Editorial',
+  },
+  {
+    slug: 'escritura',
+    event: 'eventos',
+    templateId: 'corporate-escritura',
+    name: 'Escritura',
+    crumb: 'Diseño Escritura',
+    h1: 'Invitación digital para eventos Escritura',
+    tagline: 'Hoja clara con margen de protocolo, cláusulas y sello.',
+    audience: 'Despachos y notarías',
+    badge: 'Cláusulas y sello',
+    lead: 'Un diseño sobrio, como una escritura: hoja clara con margen de protocolo, cláusulas numeradas y sello con tu logo.',
+    metaDescription:
+      'Invitación digital para eventos Escritura: hoja clara con margen de protocolo, cláusulas y sello con tu logo. Confirmación y lista en Excel.',
+    signature: { title: 'Cláusulas y sello', text: 'Hoja clara con margen de protocolo, secciones como cláusulas y un sello con tu logo.' },
+    fit: 'Su formato de escritura encaja con despachos, notarías y eventos formales de empresa.',
+    demoHref: '/evento/corporate-escritura-demo',
+    image: '/assets/landing/eventos-escritura.jpg',
+    imageAlt: 'Vista previa en el celular de la invitación para eventos con el diseño Escritura',
+  },
+);
+
 export const getDesign = (slug: string) => DESIGNS.find((d) => d.slug === slug);
 
-// Orden en que la landing muestra los diseños (hero, galería y pie), spec 26.
-export const LANDING_DESIGNS: DesignContent[] = (
-  ['jardin-editorial', 'clasico', 'moderno', 'botanica-editorial'] as const
-).map((slug) => getDesign(slug)!);
+// Orden de los diseños en toda la UI (spec 41). Bodas: Moderno, Botánica Editorial, Jardín Editorial, Clásico.
+export const DESIGN_ORDER: Record<MarketingEvent, string[]> = {
+  bodas: ['moderno', 'botanica-editorial', 'jardin-editorial', 'clasico'],
+  xv: ['maison', 'gala', 'romance', 'celestial'],
+  eventos: ['pase-de-acceso', 'grabado', 'editorial', 'escritura'],
+};
+
+export const designsFor = (event: MarketingEvent): DesignContent[] => DESIGN_ORDER[event].map((slug) => getDesign(slug)!);
+
+// Diseños de boda en el orden de la UI (pie de página y selectores).
+export const LANDING_DESIGNS: DesignContent[] = designsFor('bodas');
 
 // ---------- Paquetes ----------
 
@@ -151,6 +339,120 @@ export const getPackage = (id: PackageContent['id']) => PACKAGES.find((p) => p.i
 
 // "$1,100" — sin depender de la configuración regional del servidor o del navegador.
 export const formatPrice = (price: number) => `$${String(price).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+
+// ---------- Paquetes por evento (spec 41) ----------
+
+// PACKAGES (bodas) se queda igual porque lo usan PACKAGE_COMPARISON, getPackage y el JSON-LD.
+// EVENT_PACKAGES suma los de XV y eventos y repite los de boda con su lista de lo que incluye.
+export type PackageId = 'basico' | 'personalizado' | 'xv-esencial' | 'xv-album' | 'eventos';
+
+export interface EventPackage {
+  id: PackageId;
+  event: MarketingEvent;
+  name: string; // 'Esencial', 'Con álbum', 'Invitación para eventos'
+  price: number;
+  currency: 'MXN';
+  tagline: string;
+  includes: string[];
+  forWho: string; // descripción del Offer en JSON-LD
+  recommended?: boolean;
+}
+
+export const EVENT_PACKAGES: EventPackage[] = [
+  {
+    id: 'basico',
+    event: 'bodas',
+    name: 'Básico',
+    price: PACKAGES[0].price,
+    currency: 'MXN',
+    tagline: 'Nosotros hacemos todo.',
+    includes: [
+      'Uno de los 4 diseños de boda',
+      'Historia, galería, cronograma y mapa',
+      'Regalos, hospedaje y vestimenta',
+      'Confirmación y lista de confirmados',
+      'Los cambios de datos los hacemos por ti',
+    ],
+    forWho: PACKAGES[0].forWho,
+  },
+  {
+    id: 'personalizado',
+    event: 'bodas',
+    name: 'Personalizado',
+    price: PACKAGES[1].price,
+    currency: 'MXN',
+    tagline: 'Tú tienes el control.',
+    includes: [
+      'Todo lo de Básico',
+      'Tu panel para editar los datos',
+      'Enlace con el nombre de cada invitado',
+      'Lugares por invitado, inglés y canción',
+      'Asistente con IA para textos',
+    ],
+    forWho: PACKAGES[1].forWho,
+    recommended: true,
+  },
+  {
+    id: 'xv-esencial',
+    event: 'xv',
+    name: 'Esencial',
+    price: 1100,
+    currency: 'MXN',
+    tagline: 'Todo lo de tus XV en un link.',
+    includes: [
+      'Todas las secciones: misa, recepción, padrinos, corte, itinerario y más',
+      'Link con el nombre de cada invitado',
+      'Confirmación dentro de la invitación',
+      'Panel con lista, mesas y Excel',
+      'Aparta la fecha en el mismo link',
+      'Pase con QR y check-in en la puerta',
+    ],
+    forWho: 'Invitación de XV años con todas las secciones, confirmación, panel con mesas, aparta la fecha y pase con QR.',
+  },
+  {
+    id: 'xv-album',
+    event: 'xv',
+    name: 'Con álbum',
+    price: 1400,
+    currency: 'MXN',
+    tagline: 'Y las fotos de tus invitados.',
+    includes: [
+      'Todo lo de Esencial',
+      'Álbum de fotos de la noche',
+      'Tus invitados suben sus fotos desde el celular',
+      'Descargas todas las fotos al terminar',
+    ],
+    forWho: 'Todo lo del paquete Esencial más el álbum de fotos de la noche, donde tus invitados suben sus fotos.',
+    recommended: true,
+  },
+  {
+    id: 'eventos',
+    event: 'eventos',
+    name: 'Invitación para eventos',
+    price: 950,
+    currency: 'MXN',
+    tagline: 'Para saber quién va, sin complicarse.',
+    includes: [
+      'Una de las 4 plantillas con tu logo y color',
+      'Un link para todos tus invitados',
+      'Confirmación con nombre, área y restricciones',
+      'Panel con dashboard, confirmaciones, lista y Excel',
+      'Acomodo de mesas',
+      'Pase con QR y check-in en la puerta',
+      'Programa, lugar y vestimenta',
+      'Versión en inglés',
+    ],
+    forWho: 'Invitación para eventos generales y de empresa con un link para todos, confirmación con datos, lista en Excel y pase con QR.',
+    recommended: true,
+  },
+];
+
+export const getEventPackage = (id: PackageId) => EVENT_PACKAGES.find((p) => p.id === id)!;
+
+export const packagesFor = (event: MarketingEvent): EventPackage[] => EVENT_PACKAGES.filter((p) => p.event === event);
+
+// Precio "desde" de cada evento: 1,100 (bodas), 1,100 (XV) y 950 (eventos).
+export const fromPrice = (event: MarketingEvent): number => Math.min(...packagesFor(event).map((p) => p.price));
 
 // ---------- Forma de pago y tiempo de respuesta (spec 26) ----------
 
@@ -217,6 +519,8 @@ export interface FaqItem {
   question: string;
   answer: string;
   group: string;
+  // Spec 41: a qué evento aplica. 'todos' = cualquier evento. Sin valor = bodas (las preguntas de siempre).
+  event?: MarketingEvent | 'todos';
 }
 
 export const FAQ_ITEMS: FaqItem[] = [
@@ -373,6 +677,82 @@ FAQ_ITEMS.push(
   },
 );
 
+// Spec 41 — preguntas que aplican a cualquier evento (pago, entrega, cómo la reciben los invitados).
+const FAQ_FOR_ALL = new Set([
+  '¿Tengo que diseñar mi invitación?',
+  '¿Mis invitados necesitan descargar una aplicación?',
+  '¿Cómo reciben la invitación mis invitados?',
+  '¿Puedo saber quién confirmó?',
+  '¿Cuánto tarda la entrega?',
+  '¿Cómo se paga?',
+  '¿Por qué no mandar un PDF o una imagen?',
+  '¿Cuántas invitaciones puedo enviar?',
+  '¿Mis invitados mayores sabrán usarla?',
+]);
+for (const item of FAQ_ITEMS) item.event = FAQ_FOR_ALL.has(item.question) ? 'todos' : 'bodas';
+
+// Spec 41 — preguntas de XV años y de eventos. Solo hechos del producto (specs 37–40).
+FAQ_ITEMS.push(
+  {
+    question: '¿Hacen invitaciones para bautizos o graduaciones?',
+    answer: 'Hoy diseñamos bodas, XV años y eventos generales y de empresa. Escríbenos con tu fecha y te decimos qué diseño podemos adaptar.',
+    group: 'Antes de empezar',
+    event: 'todos',
+  },
+  {
+    question: '¿Cuánto cuesta una invitación digital de XV años?',
+    answer: `El paquete Esencial cuesta ${formatPrice(getEventPackage('xv-esencial').price)} MXN e incluye todas las secciones, confirmación, panel con mesas, aparta la fecha y pase con QR. Con álbum de fotos de la noche son ${formatPrice(getEventPackage('xv-album').price)} MXN.`,
+    group: 'XV años',
+    event: 'xv',
+  },
+  {
+    question: '¿Puedo poner a todos mis padrinos?',
+    answer: 'Sí. Cada padrino aparece con su nombre y lo que apadrina, y la corte de honor tiene su propia sección.',
+    group: 'XV años',
+    event: 'xv',
+  },
+  {
+    question: '¿Puedo usar las fotos de mi sesión?',
+    answer: 'Sí. Nos las mandas por WhatsApp y las acomodamos en la portada, la galería y el cierre de tu invitación.',
+    group: 'XV años',
+    event: 'xv',
+  },
+  {
+    question: '¿Mis invitados reciben un pase para la entrada?',
+    answer: 'Sí. Quien confirma recibe un pase con QR y en la puerta se registra su llegada desde el celular.',
+    group: 'XV años',
+    event: 'xv',
+  },
+  {
+    question: '¿Cuánto cuesta una invitación para un evento?',
+    answer: `${formatPrice(getEventPackage('eventos').price)} MXN por evento, sin costo por invitado. Incluye la plantilla con tu logo, un link para todos, confirmación con datos, panel con la lista en Excel, mesas y pase con QR.`,
+    group: 'Eventos',
+    event: 'eventos',
+  },
+  {
+    question: '¿Cada invitado necesita su propio link?',
+    answer: 'No. Compartes un solo link con todos y cada persona confirma con su nombre, sus datos y sus restricciones alimenticias.',
+    group: 'Eventos',
+    event: 'eventos',
+  },
+  {
+    question: '¿Puedo descargar la lista de asistentes?',
+    answer: 'Sí. Ves las confirmaciones al momento en tu panel y las descargas en Excel cuando quieras.',
+    group: 'Eventos',
+    event: 'eventos',
+  },
+  {
+    question: '¿Puedo poner el logo y los colores de mi empresa?',
+    answer: 'Sí. Las cuatro plantillas toman tu logo y el color de tu marca.',
+    group: 'Eventos',
+    event: 'eventos',
+  },
+);
+
+// Preguntas de un evento: las suyas más las que aplican a todos.
+export const faqFor = (event: MarketingEvent): FaqItem[] =>
+  FAQ_ITEMS.filter((item) => item.event === event || item.event === 'todos');
+
 export const getFaq = (question: string) => FAQ_ITEMS.find((item) => item.question === question)!;
 
 // Preguntas de la landing, en el orden en que se muestran (spec 26). Son textos exactos de
@@ -407,9 +787,9 @@ export function groupFaq(items: FaqItem[]): { group: string; items: FaqItem[] }[
 // "¿Cuándo me conviene activarlo?".
 const ALBUM_GROUP = 'Álbum de fotos';
 
-// Spec 30 — precio del álbum de fotos. El público es `standalone` ($499); a una boda con invitación
-// de Invyta se le muestra tachado y se le cobra `withInvitation` ($399), solo dentro de su panel.
-export const ALBUM_PRICE = { withInvitation: 399, standalone: 499 } as const;
+// Spec 30 — precio del álbum de fotos. El público es `standalone` ($499); a un evento con invitación
+// de Invyta se le muestra tachado y se le cobra `withInvitation`. Spec 41: $300 con cualquier invitación.
+export const ALBUM_PRICE = { withInvitation: 300, standalone: 499 } as const;
 
 export const ALBUM_FAQ: FaqItem[] = [
   {

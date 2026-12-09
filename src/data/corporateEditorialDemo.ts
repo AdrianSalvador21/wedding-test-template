@@ -18,8 +18,8 @@ export const mockCorporateEditorialDemo: WeddingData = {
     message: {
       quote: { es: 'Este año lo construimos *entre todos*, y queremos cerrarlo igual.', en: 'We built this year *together*, and we want to close it the same way.' },
       paragraphs: {
-        es: 'Gracias por cada proyecto entregado, por las horas extra en el cierre de trimestre y por la forma en que se cuidaron como equipo. Los esperamos a la mesa para celebrar lo que logramos y brindar por lo que viene en 2027.',
-        en: 'Thank you for every project delivered, for the extra hours at quarter close and for the way you looked after each other as a team. Join us at the table to celebrate what we achieved and toast to what comes in 2027.',
+        es: 'Gracias por cada proyecto entregado, por las horas extra en el cierre de trimestre y por la forma en que se cuidaron como equipo. Los esperamos a la mesa para celebrar lo que logramos y brindar por lo que viene en 2028.',
+        en: 'Thank you for every project delivered, for the extra hours at quarter close and for the way you looked after each other as a team. Join us at the table to celebrate what we achieved and toast to what comes in 2028.',
       },
       signature: 'Mariana Ortiz',
       signatureRole: { es: 'Directora general', en: 'Chief Executive Officer' },
@@ -36,7 +36,7 @@ export const mockCorporateEditorialDemo: WeddingData = {
       enabled: true,
       categories: [
         { name: { es: 'Colaborador del año', en: 'Employee of the year' }, description: { es: 'Para quien hizo la diferencia en el día a día.', en: 'For the person who made a difference every day.' } },
-        { name: { es: 'Equipo del año', en: 'Team of the year' }, description: { es: 'El área que llevó más lejos sus metas de 2026.', en: 'The team that went furthest with its 2026 goals.' } },
+        { name: { es: 'Equipo del año', en: 'Team of the year' }, description: { es: 'El área que llevó más lejos sus metas de 2027.', en: 'The team that went furthest with its 2027 goals.' } },
         { name: { es: 'Trayectoria', en: 'Career' }, description: { es: 'Diez años o más construyendo Altavista.', en: 'Ten years or more building Altavista.' } },
       ],
       raffle: { es: 'Al final, una rifa entre todas las personas asistentes.', en: 'To close, a raffle among everyone who attends.' },
@@ -57,12 +57,12 @@ export const mockCorporateEditorialDemo: WeddingData = {
       ],
     },
     contact: { enabled: true, name: 'Lucía Méndez', role: { es: 'Recursos Humanos', en: 'Human Resources' }, phone: '55 4128 9037' },
-    rsvp: { deadline: '2026-12-11', askArea: true },
+    rsvp: { deadline: '2027-12-03', askArea: true },
   },
   event: {
     ...base.event,
     weddingId: 'corporate-editorial-demo',
-    date: '2026-12-16T20:00:00.000Z',
+    date: '2027-12-10T20:00:00.000Z',
     time: '14:00',
     receptionVenue: {
       name: { es: 'Casa Olmo', en: 'Casa Olmo' },

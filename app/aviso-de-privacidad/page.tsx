@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import PageShell from '../../components/marketing/PageShell';
 import { PageHero, Section } from '../../components/marketing/blocks';
-import { fraunces } from '../../lib/brand';
+import { serif as fraunces } from '../../lib/brand';
 import { pageMetadata } from '../../lib/page-metadata';
 import { SITE } from '../../lib/site';
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-2xl md:text-[28px] leading-[1.2] text-[#211D19]" style={fraunces}>
+      <h2 className="text-2xl md:text-[28px] leading-[1.2] text-[#1B1916]" style={fraunces}>
         {title}
       </h2>
       <div className="flex flex-col gap-3 text-base text-[#5A534B] leading-relaxed">{children}</div>
@@ -41,7 +41,7 @@ export default function PrivacyNoticePage() {
           <Block title="Quién es responsable">
             <p>
               Invyta ({SITE.url.replace('https://', '')}). Para cualquier duda sobre este aviso escribe a{' '}
-              <a href={`mailto:${SITE.email}`} className="font-bold text-[#AE5730] underline">
+              <a href={`mailto:${SITE.email}`} className="font-semibold text-[#56624A] underline">
                 {SITE.email}
               </a>
               .
@@ -65,7 +65,7 @@ export default function PrivacyNoticePage() {
             </ul>
             <p>
               Si nos escribes por WhatsApp desde un botón del sitio, el mensaje termina con una etiqueta corta, como{' '}
-              <span className="font-bold text-[#211D19]">(ref: paquetes-basico-ig-bio)</span>, que nos dice desde qué
+              <span className="font-semibold text-[#1B1916]">(ref: paquetes-basico-ig-bio)</span>, que nos dice desde qué
               página y canal llegaste. Puedes borrarla antes de enviar el mensaje.
             </p>
             <p>No grabamos tu visita.</p>
@@ -73,7 +73,7 @@ export default function PrivacyNoticePage() {
 
           <Block title="Qué medimos en las invitaciones">
             <p>
-              En las invitaciones que reciben los invitados de una boda, en su página de &quot;Aparta la fecha&quot; y en
+              En las invitaciones que reciben los invitados de un evento, en su página de &quot;Aparta la fecha&quot; y en
               su álbum de fotos, registramos:
             </p>
             <ul className="list-disc pl-6 flex flex-col gap-1.5">
@@ -87,7 +87,7 @@ export default function PrivacyNoticePage() {
             </ul>
             <p>
               Nunca enviamos a la herramienta de medición el nombre, el mensaje, el teléfono ni el correo de los
-              invitados, ni el nombre o el identificador de la boda: el enlace se registra sin ellos.
+              invitados, ni el nombre o el identificador del evento: el enlace se registra sin ellos.
             </p>
           </Block>
 
@@ -96,14 +96,14 @@ export default function PrivacyNoticePage() {
               Si tienes una cuenta para administrar tu invitación, registramos qué pasos del panel usas (iniciar sesión,
               guardar cambios, agregar invitados, copiar enlaces, usar el asistente con IA) ligados a un identificador
               interno de tu cuenta y a si es una cuenta de pareja o de wedding planner. No enviamos tu correo, tu nombre,
-              el nombre de tu boda ni datos de tus invitados a la herramienta de medición.
+              el nombre de tu evento ni datos de tus invitados a la herramienta de medición.
             </p>
           </Block>
 
           <Block title="Cookies">
             <p>
-              Usamos las cookies de Google Analytics (<span className="font-bold text-[#211D19]">_ga</span> y{' '}
-              <span className="font-bold text-[#211D19]">_ga_&lt;ID&gt;</span>) para distinguir una visita de otra y
+              Usamos las cookies de Google Analytics (<span className="font-semibold text-[#1B1916]">_ga</span> y{' '}
+              <span className="font-semibold text-[#1B1916]">_ga_&lt;ID&gt;</span>) para distinguir una visita de otra y
               reconocer cuando vuelves. Duran hasta 2 años, que es el valor por defecto de Google Analytics, y puedes
               borrarlas desde tu navegador en cualquier momento. Además guardamos en la pestaña que tienes abierta el
               origen de tu visita mientras dure.
@@ -122,18 +122,18 @@ export default function PrivacyNoticePage() {
           <Block title="Cómo desactivar la medición">
             <p>
               Abre{' '}
-              <a href="/?notrack=1" className="font-bold text-[#AE5730] underline">
+              <a href="/?notrack=1" className="font-semibold text-[#56624A] underline">
                 {SITE.url.replace('https://', '')}/?notrack=1
               </a>{' '}
               en el dispositivo y navegador que uses: a partir de ahí no se envía ningún dato de medición desde ahí.
-              Para volver a activarla, abre <span className="font-bold text-[#211D19]">/?notrack=0</span>.
+              Para volver a activarla, abre <span className="font-semibold text-[#1B1916]">/?notrack=0</span>.
             </p>
           </Block>
 
           <Block title="Tus derechos">
             <p>
               Puedes pedirnos acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiendo a{' '}
-              <a href={`mailto:${SITE.email}`} className="font-bold text-[#AE5730] underline">
+              <a href={`mailto:${SITE.email}`} className="font-semibold text-[#56624A] underline">
                 {SITE.email}
               </a>
               . Como no sabemos quién eres a partir de la medición, cuéntanos desde qué dispositivo y en qué fecha
