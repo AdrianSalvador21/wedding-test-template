@@ -60,7 +60,7 @@ export const mockXvMaisonDemo: WeddingData = {
   },
   event: {
     weddingId: 'xv-maison-demo',
-    date: '2027-03-13T23:00:00.000Z',
+    date: '2027-10-04T23:00:00.000Z',
     time: '17:00',
     ceremony: { time: '17:00', duration: 60 },
     reception: { time: '20:30', duration: 360 },
@@ -85,7 +85,7 @@ export const mockXvMaisonDemo: WeddingData = {
       recommendations: { ladies: [], gentlemen: [] },
       colors: { recommended: ['#1F4A40', '#5B1F2C', '#D9C7A7', '#111111'], avoid: [] },
     },
-    rsvpDeadline: '2027-02-13T23:59:59.000Z',
+    rsvpDeadline: '2027-09-04T23:59:59.000Z',
   },
   timeline: [
     { id: 'misa', time: '17:00', title: { es: 'Misa de acción de gracias', en: 'Thanksgiving mass' }, description: { es: 'Templo Expiatorio', en: 'Expiatorio Temple' }, icon: 'Church' },
@@ -161,7 +161,7 @@ export const mockXvMaisonDemo: WeddingData = {
     showControls: true,
     startTime: 0,
   },
-  rsvp: { enabled: true, deadline: '2027-02-13', maxGuests: 4, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 4, dietaryOptions: true, customQuestions: [] },
   theme: { id: 'elegant' },
   template: { id: 'xv-maison' },
   status: 'draft',
