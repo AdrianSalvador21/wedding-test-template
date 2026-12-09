@@ -63,7 +63,7 @@
 }
 
 /* ---------- Membrete ---------- */
-.cet .letterhead { padding-block: 16px; }
+.cet .letterhead { padding-block: 16px; border: none; margin-top: 22px; }
 .cet .lh-name { font: 500 15px/1.3 var(--sans); letter-spacing: 0; }
 .cet .lh-right .label { font: 400 15px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--gray); }
 .cet .lh-right .label.wine { color: var(--wine); font-weight: 500; }
@@ -82,6 +82,7 @@
 .cet .when .label { font-size: 11px; }
 /* Celular: fecha y hora como píldoras; el lugar debajo, con un filete. */
 @container inv (max-width: 899px) {
+  .cet .cover { padding-block: 30px 60px; }
   .cet .cover-main .host { margin-bottom: 0; }
   .cet .cover-main .host-line { margin-top: 36px; }
   .cet .cover-main > .title { margin-bottom: 0; }
@@ -115,14 +116,13 @@
   .cet .clause, .cet .clause:last-child { padding-block: 112px; }
 }
 
-/* Palabras: firma sin línea; la foto a lo ancho en celular. */
+/* Palabras: firma sin línea; la foto dentro de los márgenes, como el texto. */
 .cet .sign { margin-top: 28px; gap: 2px; }
 .cet .sign .line { display: none; }
 .cet .sign .who { font: italic 400 22px/1.25 var(--serif); }
 .cet .sign .label { font: 400 13px/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--gray); }
-.cet .cet-words-band { margin-top: 40px; margin-inline: calc(var(--gut) * -1); width: calc(100% + 2 * var(--gut)); max-width: none !important; aspect-ratio: 16 / 9; }
+.cet .cet-words-band { margin-top: 40px; width: 100%; aspect-ratio: 16 / 9; }
 @container inv (min-width: 760px) {
-  .cet .cet-words-band { margin-inline: 0; width: 100%; }
   .cet .sign .who { font-size: 26px; }
   .cet .sign .label { font-size: 14px; }
 }
