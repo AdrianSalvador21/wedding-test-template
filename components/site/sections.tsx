@@ -203,7 +203,7 @@ export function PackageCards({ event }: { event: MarketingEvent }) {
               {event === 'eventos' ? 'Pide tu cotización' : `Elegir ${p.name}`}
             </Btn>
             <span className="text-[13px] text-[#6A6259] text-center">
-              {depositLabel} de anticipo y el resto al recibirla
+              {depositLabel} MXN de anticipo y el resto al recibirla
             </span>
           </div>
         </div>

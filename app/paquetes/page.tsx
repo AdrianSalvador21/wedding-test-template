@@ -54,7 +54,7 @@ export default function PaquetesPage({ searchParams }: { searchParams?: { evento
           {[
             [`${depositLabel} MXN de anticipo`, 'Y el resto cuando recibes la invitación terminada. Por transferencia, en cualquier evento.'],
             ['Revisiones ilimitadas', 'Todas las que necesites antes de la entrega.'],
-            ['Respuesta en menos de 1 h', 'Por WhatsApp, durante todo el proceso.'],
+            ['Respuesta en menos de 1 h', 'Por WhatsApp, durante todo el proceso.'],
           ].map(([title, text]) => (
             <div key={title} className="flex flex-col gap-2">
               <span className="text-[32px] md:text-[36px] leading-[1.1]" style={serif}>

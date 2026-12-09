@@ -1,6 +1,6 @@
 # 41 — Landing multievento: home paraguas, páginas por evento y precios por evento
 
-**Estado:** Approved
+**Estado:** Implemented
 **Depende de:** SPEC 10 (SEO), SPEC 11 (analítica de embudo), SPEC 16 (cuenta gratis y mesas), SPEC 26 (landing v4 y paquetes), SPEC 29 y 30 (álbum de fotos), SPEC 34 (motor multievento), SPEC 35 (links por tipo), SPEC 37 y 38 (templates de XV), SPEC 40 (evento de empresa)
 **Fecha:** 2026-12-08
 
@@ -37,9 +37,9 @@ Convertir el sitio de marketing, que hoy es solo de bodas, en un sitio multieven
     - Los nombres y descripciones viven en `XV_TEMPLATE_OPTIONS` y `CORPORATE_TEMPLATE_OPTIONS` (`lib/admin-validation.ts`).
   - **No hay blog, guías ni MDX.**
 
-## Avance de implementación (2026-12-08)
+## Avance de implementación (2026-12-09)
 
-Rama `spec-41-landing-multievento-y-precios-por-evento` (sale de `spec-40-notaria-estado-de-mexico`, PR #116).
+Rama `spec-41-landing-multievento-y-precios-por-evento` (sale de `spec-40-notaria-estado-de-mexico`, PR #116). El 2026-12-09 se actualizó con `main` (PR #117 a #119: plantilla Temporada, sus ajustes y su imagen al compartir), sin conflictos.
 
 | Paso | Estado | Notas |
 |---|---|---|
@@ -55,17 +55,16 @@ Rama `spec-41-landing-multievento-y-precios-por-evento` (sale de `spec-40-notari
 | 10. Preguntas y textos por evento | Hecho | Las respuestas de `ALBUM_FAQ` no se tocaron porque también las muestra el panel; varias dicen "tu boda". |
 | 11. Guías de XV | Hecho | `lib/guides.ts` y `app/guias/[slug]/page.tsx`. |
 | 12. SEO | Hecho | Metadatos, `packagesSchema(event)`, sitemap e imágenes OG por página (Cormorant en `app/_fonts`). |
-| 13. Documentación | Pendiente | `docs/BRAND-FOUNDATIONS.md`. |
+| 13. Documentación | Hecho | `docs/BRAND-FOUNDATIONS.md`: promesa multievento, arquitectura de la landing, públicos y mensajes por evento, precios por evento, álbum a $300, anticipo en todos los eventos y sistema visual (sección 4 bis). |
 
-**Verificado:**
-- `tsc` y `lint` sin errores en lo tocado.
-- Las 16 rutas de marketing responden 200 en local.
-- Home revisada en escritorio.
+**Verificado (2026-12-09):**
+- `npm run build` termina sin errores de tipos ni de lint (41 páginas generadas), con el servidor local detenido.
+- Las 24 páginas de marketing, a 390 px y a 1024 px en Chrome sin interfaz: sin desplazamiento horizontal, solo Cormorant Garamond e Instrument Sans, sin pesos mayores a 600, `h1` y JSON-LD esperados.
+- Revisión visual de `/bodas`, `/xv-anos`, `/eventos` y `/paquetes` en escritorio y celular.
+- Selector de la home, barra fija en celular, pestañas de `/paquetes` (`?evento=xv`) y `data-track-package` por paquete, probados en el navegador.
+- Ajustes de la revisión: "Respuesta en menos de 1 h" sin la "h" sola en otra línea; las tarjetas de paquete dicen "$500 MXN de anticipo y el resto al recibirla" (faltaba "MXN").
 
-**Pendiente de verificar:**
-- Revisión visual de `/bodas`, `/xv-anos`, `/eventos` y `/paquetes` en escritorio, y de todas las páginas en celular.
-- `npm run build`, con el servidor local detenido porque comparte `.next`.
-- Los criterios de aceptación, uno por uno.
+**Observación, fuera de alcance:** las preguntas de `/paquetes` usan el acordeón de `components/marketing/FaqList` (tarjetas blancas), distinto del de `/bodas` y `/xv-anos`. Funciona y respeta tipografía y colores; unificarlo queda para otra iteración.
 
 ## Precios y paquetes (decididos por el usuario el 2026-12-08)
 
@@ -282,46 +281,46 @@ Cada paso deja el sitio compilando y navegable.
 ## Criterios de aceptación
 
 **Diseño y sistema visual:**
-- [ ] `/bodas` está diseñada y aprobada en el canvas antes de programarla.
-- [ ] Ninguna página de marketing usa Fraunces, Manrope ni terracota. Todas usan Cormorant Garamond e Instrument Sans, con peso máximo 600.
-- [ ] El panel y las invitaciones se ven igual que antes.
-- [ ] En toda la UI, los diseños de boda aparecen en el orden Moderno, Botánica Editorial, Jardín Editorial, Clásico.
-- [ ] Todos los celulares de las maquetas muestran la portada completa de la invitación, con proporción 640:1385 y sin recortar el recuadro del hero.
+- [x] `/bodas` está diseñada y aprobada en el canvas antes de programarla.
+- [x] Ninguna página de marketing usa Fraunces, Manrope ni terracota. Todas usan Cormorant Garamond e Instrument Sans, con peso máximo 600.
+- [x] El panel y las invitaciones se ven igual que antes.
+- [x] En toda la UI, los diseños de boda aparecen en el orden Moderno, Botánica Editorial, Jardín Editorial, Clásico.
+- [x] Todos los celulares de las maquetas muestran la portada completa de la invitación, con proporción 640:1385 y sin recortar el recuadro del hero.
 
 **Home:**
-- [ ] El `<h1>` de `/` es "Invitaciones digitales que se sienten tuyas. Y tú sabes quién viene."
-- [ ] El selector cambia entre Boda y XV años la foto del hero, la captura del celular, el texto, el precio y el mensaje de WhatsApp.
-- [ ] "Otro evento" lleva a `/eventos`.
-- [ ] La home tiene las secciones con estos ids, en este orden: `inicio`, `experiencia-invitado`, `bodas`, `xv`, `panel`, `proceso`, `eventos`, `precios`, `cuenta-gratis`, `faq`, `planners`, `contacto`.
-- [ ] El banner de wedding planners está en la home y su botón usa el mensaje de planners.
-- [ ] La franja de cuenta gratis lleva a `/login?mode=signup`.
-- [ ] Por debajo de 768 px, la barra fija aparece al pasar el hero y su botón usa el mensaje del evento elegido.
+- [x] El `<h1>` de `/` es "Invitaciones digitales que se sienten tuyas. Y tú sabes quién viene."
+- [x] El selector cambia entre Boda y XV años la foto del hero, la captura del celular, el texto, el precio y el mensaje de WhatsApp.
+- [x] "Otro evento" lleva a `/eventos`.
+- [x] La home tiene las secciones con estos ids, en este orden: `inicio`, `experiencia-invitado`, `bodas`, `xv`, `panel`, `proceso`, `eventos`, `precios`, `cuenta-gratis`, `faq`, `planners`, `contacto`.
+- [x] El banner de wedding planners está en la home y su botón usa el mensaje de planners.
+- [x] La franja de cuenta gratis lleva a `/login?mode=signup`.
+- [x] Por debajo de 768 px, la barra fija aparece al pasar el hero y su botón usa el mensaje del evento elegido.
 
 **Páginas por evento:**
-- [ ] `/bodas` tiene en su `<h1>` "Invitaciones digitales para boda" y muestra Básico $1,100 y Personalizado $1,400.
-- [ ] `/xv-anos` tiene en su `<h1>` "Invitaciones digitales para XV años", su selector cambia entre los 4 diseños y muestra Esencial $1,100 y Con álbum $1,400.
-- [ ] `/eventos` muestra las 4 plantillas, el paquete de $950 y el botón "Pide tu cotización".
-- [ ] `/evento/corporate-grabado-demo` sigue abriendo la invitación.
-- [ ] `/bodas` y `/xv-anos` tienen la sección de mesas con enlace a la cuenta gratis.
-- [ ] `/xv-anos` enlaza a las 3 guías, y cada guía carga en `/guias/{slug}` con su JSON-LD `Article`.
+- [x] `/bodas` tiene en su `<h1>` "Invitaciones digitales para boda" y muestra Básico $1,100 y Personalizado $1,400.
+- [x] `/xv-anos` tiene en su `<h1>` "Invitaciones digitales para XV años", su selector cambia entre los 4 diseños y muestra Esencial $1,100 y Con álbum $1,400.
+- [x] `/eventos` muestra las 4 plantillas, el paquete de $950 y el botón "Pide tu cotización".
+- [x] `/evento/corporate-grabado-demo` sigue abriendo la invitación.
+- [x] `/bodas` y `/xv-anos` tienen la sección de mesas con enlace a la cuenta gratis.
+- [x] `/xv-anos` enlaza a las 3 guías, y cada guía carga en `/guias/{slug}` con su JSON-LD `Article`.
 
 **Precios:**
-- [ ] `/paquetes` tiene pestañas Bodas, XV años y Eventos, y `?evento=xv` abre la de XV.
-- [ ] En las tres pestañas aparece "$500 MXN de anticipo y el resto al recibirla".
-- [ ] El álbum de fotos dice $300 MXN con invitación en `/paquetes` y `/album-de-fotos`, y $499 sin invitación.
-- [ ] Los precios solo están escritos en `EVENT_PACKAGES`, `PACKAGES` y `ALBUM_PRICE`.
-- [ ] El JSON-LD de `/paquetes` expone las ofertas de los tres eventos.
-- [ ] Los clics en los botones de cada paquete se etiquetan con su `PackageId` en `generate_lead`.
+- [x] `/paquetes` tiene pestañas Bodas, XV años y Eventos, y `?evento=xv` abre la de XV.
+- [x] En las tres pestañas aparece "$500 MXN de anticipo y el resto al recibirla".
+- [x] El álbum de fotos dice $300 MXN con invitación en `/paquetes` y `/album-de-fotos`, y $499 sin invitación.
+- [x] Los precios solo están escritos en `EVENT_PACKAGES`, `PACKAGES` y `ALBUM_PRICE`.
+- [x] El JSON-LD de `/paquetes` expone las ofertas de los tres eventos.
+- [x] Los clics en los botones de cada paquete se etiquetan con su `PackageId` en `generate_lead`.
 
 **Navegación, SEO y analítica:**
-- [ ] El Nav muestra Bodas, XV años, Diseños, Precios, Planners, Preguntas, Eventos (separado), Entrar y "Cotiza por WhatsApp", y cabe en una línea desde 1024 px.
-- [ ] `/disenos/maison`, `/disenos/grabado` y las demás páginas de diseño nuevas cargan con su demo y "otros diseños" del mismo evento.
-- [ ] `/preguntas-frecuentes` muestra grupos Bodas, XV años y Eventos.
-- [ ] `/album-de-fotos` y `/wedding-planners` ya no dicen solo "boda" en su `<h1>` y textos generales.
-- [ ] `/bodas`, `/xv-anos`, `/eventos`, `/guias/*` y las páginas de diseño nuevas están en `sitemap.xml` y generan `section_viewed` y `generate_lead`.
-- [ ] `/`, `/bodas`, `/xv-anos` y `/eventos` tienen title, description e imagen OG propios.
-- [ ] `npm run build` termina sin errores de tipos ni de lint nuevos.
-- [ ] A 390 px ninguna página de marketing tiene desplazamiento horizontal.
+- [x] El Nav muestra Bodas, XV años, Diseños, Precios, Planners, Preguntas, Eventos (separado), Entrar y "Cotiza por WhatsApp", y cabe en una línea desde 1024 px.
+- [x] `/disenos/maison`, `/disenos/grabado` y las demás páginas de diseño nuevas cargan con su demo y "otros diseños" del mismo evento.
+- [x] `/preguntas-frecuentes` muestra grupos Bodas, XV años y Eventos.
+- [x] `/album-de-fotos` y `/wedding-planners` ya no dicen solo "boda" en su `<h1>` y textos generales.
+- [x] `/bodas`, `/xv-anos`, `/eventos`, `/guias/*` y las páginas de diseño nuevas están en `sitemap.xml` y generan `section_viewed` y `generate_lead`.
+- [x] `/`, `/bodas`, `/xv-anos` y `/eventos` tienen title, description e imagen OG propios.
+- [x] `npm run build` termina sin errores de tipos ni de lint nuevos.
+- [x] A 390 px ninguna página de marketing tiene desplazamiento horizontal.
 
 ## Decisiones tomadas y descartadas
 
