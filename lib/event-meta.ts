@@ -18,6 +18,15 @@ export interface EventSummary {
   spanishOnly?: boolean; // Spec 40 — evento de empresa sin inglés: /en/ redirige a /es/
   eventName?: string; // Spec 40 — evento de empresa: "Comida de fin de año" (para el título al compartir)
   loader?: BrandLoader; // Spec 40 — carga con los anillos del sello de la plantilla Escritura
+  card?: BrandCard; // Imagen para compartir propia (plantilla Temporada)
+}
+
+/** Datos para la imagen al compartir de la plantilla Temporada: logo, nombre y color de marca. */
+export interface BrandCard {
+  templateId: 'corporate-temporada';
+  company: string;
+  logoUrl: string | null;
+  accent: string | null;
 }
 
 /** Datos para pintar la carga propia antes de tener el evento completo (plantilla Escritura). */
@@ -57,6 +66,7 @@ export function summaryFromDoc(doc: Partial<WeddingData> | null | undefined, isD
   const spanishOnly = eventType === 'corporate' && doc.hasEnglish !== true;
   const eventName = eventType === 'corporate' ? localized(doc.corporate?.eventName, l) : '';
   const loader = eventType === 'corporate' && doc.template?.id === 'corporate-escritura' ? brandLoader(doc) : null;
+  const card = eventType === 'corporate' && doc.template?.id === 'corporate-temporada' ? brandCard(doc) : null;
   return {
     exists: true,
     eventType,
@@ -68,6 +78,19 @@ export function summaryFromDoc(doc: Partial<WeddingData> | null | undefined, isD
     ...(spanishOnly ? { spanishOnly } : {}),
     ...(eventName ? { eventName } : {}),
     ...(loader ? { loader } : {}),
+    ...(card ? { card } : {}),
+  };
+}
+
+function brandCard(doc: Partial<WeddingData>): BrandCard {
+  const c = doc.corporate;
+  const accent = c?.accent;
+  const logo = typeof c?.logoUrl === 'string' ? c.logoUrl.trim() : '';
+  return {
+    templateId: 'corporate-temporada',
+    company: (doc.honorees?.[0]?.name || '').trim() || getEventIdentity(doc).title, // la empresa va en honorees[0]
+    logoUrl: logo || null,
+    accent: typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent.trim()) ? accent.trim() : null,
   };
 }
 
