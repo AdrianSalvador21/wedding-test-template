@@ -2107,7 +2107,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
       facebook: 'mateo.cardenas'
     },
     coupleEmail: 'valentina.mateo@email.com',
-    hashtag: '#ValentinaYMateo2026',
+    hashtag: '#ValentinaYMateo2027',
     story: {
       es: 'Nos conocimos una tarde de otoño en la que ninguno de los dos esperaba encontrar nada especial. Entre amigos en común y coincidencias que hoy parecen destino, empezamos una historia que no ha dejado de crecer desde entonces. Hoy, después de tantos caminos recorridos juntos, queremos compartir contigo el día en que decidimos decir que sí para siempre.',
       en: 'We met one autumn afternoon when neither of us expected to find anything special. Between mutual friends and coincidences that now feel like destiny, we began a story that has kept growing ever since. Today, after so many roads traveled together, we want to share with you the day we decided to say yes forever.'
@@ -2119,7 +2119,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
   },
   event: {
     weddingId: 'valentina-mateo-2026',
-    date: '2026-12-12T16:00:00.000Z',
+    date: '2027-10-04T16:00:00.000Z',
     time: '16:00',
     ceremony: {
       time: '16:00',
@@ -2189,7 +2189,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
         avoid: ['#ffffff', '#f8f8ff']
       }
     },
-    rsvpDeadline: '2026-11-01T23:59:59.000Z'
+    rsvpDeadline: '2027-09-04T23:59:59.000Z'
   },
   timeline: [
     {
@@ -2349,7 +2349,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
   },
   rsvp: {
     enabled: true,
-    deadline: '2026-11-01',
+    deadline: '2027-09-04',
     maxGuests: 2,
     dietaryOptions: true,
     customQuestions: []
@@ -2393,7 +2393,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
       facebook: 'diego.fuentes'
     },
     coupleEmail: 'sofia.diego@email.com',
-    hashtag: '#SofiaYDiego2026',
+    hashtag: '#SofiaYDiego2027',
     story: {
       es: 'Nos conocimos en un viaje con amigos y desde ese momento no nos volvimos a separar. Después de varios años construyendo una vida juntos, llegó el momento de dar el siguiente paso y decir que sí para siempre.',
       en: 'We met on a trip with friends and never parted ways since. After several years building a life together, the time has come to take the next step and say yes forever.'
@@ -2405,7 +2405,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
   },
   event: {
     weddingId: 'template-01-demo',
-    date: '2026-10-17T17:00:00.000Z',
+    date: '2027-10-04T17:00:00.000Z',
     time: '17:00',
     ceremony: { time: '17:00', duration: 45 },
     reception: { time: '19:30', duration: 300 },
@@ -2431,7 +2431,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
       },
       colors: { recommended: ['#8b7355', '#a67c5a', '#d4af8c'], avoid: ['#ffffff', '#f8f8ff'] }
     },
-    rsvpDeadline: '2026-09-17T23:59:59.000Z'
+    rsvpDeadline: '2027-09-04T23:59:59.000Z'
   },
   timeline: [
     { id: 'ceremony', time: '17:00', title: { es: 'Ceremonia religiosa', en: 'Religious ceremony' }, description: { es: 'Parroquia de San Miguel', en: 'San Miguel Parish' }, icon: 'Heart', isHighlight: true },
@@ -2478,7 +2478,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
     startTime: 0,
     useRealSpotify: false
   },
-  rsvp: { enabled: true, deadline: '2026-09-17', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
   theme: { id: 'classic' },
   template: { id: 'template-01' },
   status: 'draft',
@@ -2510,7 +2510,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
       facebook: 'andres.molina'
     },
     coupleEmail: 'camila.andres@email.com',
-    hashtag: '#CamilaYAndres2026',
+    hashtag: '#CamilaYAndres2027',
     story: {
       es: 'Lo nuestro empezó como una amistad que poco a poco se transformó en algo más grande. Hoy, después de compartir tantos momentos juntos, queremos celebrar el inicio de esta nueva etapa rodeados de las personas que más queremos.',
       en: 'Ours started as a friendship that slowly grew into something bigger. Today, after sharing so many moments together, we want to celebrate the start of this new chapter surrounded by the people we love most.'
@@ -2522,7 +2522,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
   },
   event: {
     weddingId: 'template-02-demo',
-    date: '2026-11-07T18:00:00.000Z',
+    date: '2027-10-04T18:00:00.000Z',
     time: '18:00',
     ceremony: { time: '18:00', duration: 45 },
     reception: { time: '20:00', duration: 300 },
@@ -2547,7 +2547,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
       recommendations: { ladies: [], gentlemen: [] },
       colors: { recommended: [], avoid: [] }
     },
-    rsvpDeadline: '2026-10-07T23:59:59.000Z'
+    rsvpDeadline: '2027-09-04T23:59:59.000Z'
   },
   timeline: [
     { id: 'ceremony', time: '18:00', title: { es: 'Ceremonia civil', en: 'Civil ceremony' }, description: { es: 'Capilla de cristal', en: 'Glass chapel' }, icon: 'Heart', isHighlight: true },
@@ -2630,7 +2630,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
     startTime: 0,
     useRealSpotify: false
   },
-  rsvp: { enabled: true, deadline: '2026-10-07', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
   theme: { id: 'modern' },
   template: { id: 'template-02' },
   status: 'draft',
@@ -2662,7 +2662,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
       facebook: 'joaquin.medina'
     },
     coupleEmail: 'renata.joaquin@email.com',
-    hashtag: '#RenataYJoaquin2026',
+    hashtag: '#RenataYJoaquin2027',
     story: {
       es: 'Un nuevo comienzo, lejos de prisas pero cerca de quienes amamos. Nos conocimos una tarde de octubre y desde entonces no hemos dejado de construir juntos, hasta llegar a este día que soñamos celebrar rodeados de ustedes.',
       en: 'A new beginning, far from rushing but close to those we love. We met one October afternoon and have kept building together ever since, until reaching this day we dreamed of celebrating surrounded by you.'
@@ -2674,7 +2674,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
   },
   event: {
     weddingId: 'template-04-demo',
-    date: '2026-11-14T17:00:00.000Z',
+    date: '2027-10-04T17:00:00.000Z',
     time: '17:00',
     ceremony: { time: '17:00', duration: 45 },
     reception: { time: '19:30', duration: 300 },
@@ -2700,7 +2700,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
       recommendations: { ladies: [], gentlemen: [] },
       colors: { recommended: [], avoid: [] }
     },
-    rsvpDeadline: '2026-10-01T23:59:59.000Z'
+    rsvpDeadline: '2027-09-04T23:59:59.000Z'
   },
   timeline: [
     { id: 'ceremony', time: '17:00', title: { es: 'Ceremonia', en: 'Ceremony' }, description: { es: 'Intercambio de votos en el jardín de rosas', en: 'Exchange of vows in the rose garden' }, icon: 'Heart', isHighlight: true },
@@ -2781,7 +2781,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
       { id: 'taxis-valle', name: 'Taxis Valle de Bravo', category: 'transporte', description: 'Servicio de taxi disponible en el pueblo', mapsUrl: 'https://maps.google.com/maps?q=Valle%20de%20Bravo' }
     ]
   },
-  rsvp: { enabled: true, deadline: '2026-10-01', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
   selectedGuestTickets: true,
   hasDiet: true,
   showConfirmCta: true,
@@ -2797,12 +2797,12 @@ export const mockWeddingTemplate04Demo: WeddingData = {
 };
 
 // Spec 27 — demos de "Aparta la fecha": la demo de cada diseño con fecha futura y el save the date
-// activo. Sábado 13 de noviembre de 2027, 5:00 p. m. en el centro de México.
-const SAVE_THE_DATE_DEMO_DATE = '2027-11-13T23:00:00.000Z';
+// activo. Lunes 4 de octubre de 2027, 5:00 p. m. en el centro de México (la misma fecha de todas las demos).
+const SAVE_THE_DATE_DEMO_DATE = '2027-10-04T23:00:00.000Z';
 const saveTheDateDemo = (base: WeddingData, id: string): WeddingData => ({
   ...base,
   id,
-  event: { ...base.event, weddingId: id, date: SAVE_THE_DATE_DEMO_DATE, rsvpDeadline: '2027-10-13T23:00:00.000Z' },
+  event: { ...base.event, weddingId: id, date: SAVE_THE_DATE_DEMO_DATE, rsvpDeadline: '2027-09-04T23:00:00.000Z' },
   saveTheDate: {
     enabled: true,
     place: 'San Miguel de Allende, Guanajuato',
