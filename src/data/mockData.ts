@@ -2119,7 +2119,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
   },
   event: {
     weddingId: 'valentina-mateo-2026',
-    date: '2027-10-04T16:00:00.000Z',
+    date: '2027-10-09T16:00:00.000Z',
     time: '16:00',
     ceremony: {
       time: '16:00',
@@ -2189,7 +2189,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
         avoid: ['#ffffff', '#f8f8ff']
       }
     },
-    rsvpDeadline: '2027-09-04T23:59:59.000Z'
+    rsvpDeadline: '2027-09-09T23:59:59.000Z'
   },
   timeline: [
     {
@@ -2349,7 +2349,7 @@ export const mockWeddingValentinaMateo: WeddingData = {
   },
   rsvp: {
     enabled: true,
-    deadline: '2027-09-04',
+    deadline: '2027-09-09',
     maxGuests: 2,
     dietaryOptions: true,
     customQuestions: []
@@ -2405,7 +2405,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
   },
   event: {
     weddingId: 'template-01-demo',
-    date: '2027-10-04T17:00:00.000Z',
+    date: '2027-10-09T17:00:00.000Z',
     time: '17:00',
     ceremony: { time: '17:00', duration: 45 },
     reception: { time: '19:30', duration: 300 },
@@ -2431,7 +2431,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
       },
       colors: { recommended: ['#8b7355', '#a67c5a', '#d4af8c'], avoid: ['#ffffff', '#f8f8ff'] }
     },
-    rsvpDeadline: '2027-09-04T23:59:59.000Z'
+    rsvpDeadline: '2027-09-09T23:59:59.000Z'
   },
   timeline: [
     { id: 'ceremony', time: '17:00', title: { es: 'Ceremonia religiosa', en: 'Religious ceremony' }, description: { es: 'Parroquia de San Miguel', en: 'San Miguel Parish' }, icon: 'Heart', isHighlight: true },
@@ -2478,7 +2478,7 @@ export const mockWeddingTemplate01Demo: WeddingData = {
     startTime: 0,
     useRealSpotify: false
   },
-  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-09', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
   theme: { id: 'classic' },
   template: { id: 'template-01' },
   status: 'draft',
@@ -2522,7 +2522,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
   },
   event: {
     weddingId: 'template-02-demo',
-    date: '2027-10-04T18:00:00.000Z',
+    date: '2027-10-09T18:00:00.000Z',
     time: '18:00',
     ceremony: { time: '18:00', duration: 45 },
     reception: { time: '20:00', duration: 300 },
@@ -2547,7 +2547,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
       recommendations: { ladies: [], gentlemen: [] },
       colors: { recommended: [], avoid: [] }
     },
-    rsvpDeadline: '2027-09-04T23:59:59.000Z'
+    rsvpDeadline: '2027-09-09T23:59:59.000Z'
   },
   timeline: [
     { id: 'ceremony', time: '18:00', title: { es: 'Ceremonia civil', en: 'Civil ceremony' }, description: { es: 'Capilla de cristal', en: 'Glass chapel' }, icon: 'Heart', isHighlight: true },
@@ -2630,7 +2630,7 @@ export const mockWeddingTemplate02Demo: WeddingData = {
     startTime: 0,
     useRealSpotify: false
   },
-  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-09', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
   theme: { id: 'modern' },
   template: { id: 'template-02' },
   status: 'draft',
@@ -2674,7 +2674,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
   },
   event: {
     weddingId: 'template-04-demo',
-    date: '2027-10-04T17:00:00.000Z',
+    date: '2027-10-09T17:00:00.000Z',
     time: '17:00',
     ceremony: { time: '17:00', duration: 45 },
     reception: { time: '19:30', duration: 300 },
@@ -2700,7 +2700,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
       recommendations: { ladies: [], gentlemen: [] },
       colors: { recommended: [], avoid: [] }
     },
-    rsvpDeadline: '2027-09-04T23:59:59.000Z'
+    rsvpDeadline: '2027-09-09T23:59:59.000Z'
   },
   timeline: [
     { id: 'ceremony', time: '17:00', title: { es: 'Ceremonia', en: 'Ceremony' }, description: { es: 'Intercambio de votos en el jardín de rosas', en: 'Exchange of vows in the rose garden' }, icon: 'Heart', isHighlight: true },
@@ -2781,7 +2781,7 @@ export const mockWeddingTemplate04Demo: WeddingData = {
       { id: 'taxis-valle', name: 'Taxis Valle de Bravo', category: 'transporte', description: 'Servicio de taxi disponible en el pueblo', mapsUrl: 'https://maps.google.com/maps?q=Valle%20de%20Bravo' }
     ]
   },
-  rsvp: { enabled: true, deadline: '2027-09-04', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
+  rsvp: { enabled: true, deadline: '2027-09-09', maxGuests: 2, dietaryOptions: true, customQuestions: [] },
   selectedGuestTickets: true,
   hasDiet: true,
   showConfirmCta: true,
@@ -2797,12 +2797,12 @@ export const mockWeddingTemplate04Demo: WeddingData = {
 };
 
 // Spec 27 — demos de "Aparta la fecha": la demo de cada diseño con fecha futura y el save the date
-// activo. Lunes 4 de octubre de 2027, 5:00 p. m. en el centro de México (la misma fecha de todas las demos).
-const SAVE_THE_DATE_DEMO_DATE = '2027-10-04T23:00:00.000Z';
+// activo. Sábado 9 de octubre de 2027, 5:00 p. m. en el centro de México (la misma fecha de las demos de boda y XV).
+const SAVE_THE_DATE_DEMO_DATE = '2027-10-09T23:00:00.000Z';
 const saveTheDateDemo = (base: WeddingData, id: string): WeddingData => ({
   ...base,
   id,
-  event: { ...base.event, weddingId: id, date: SAVE_THE_DATE_DEMO_DATE, rsvpDeadline: '2027-09-04T23:00:00.000Z' },
+  event: { ...base.event, weddingId: id, date: SAVE_THE_DATE_DEMO_DATE, rsvpDeadline: '2027-09-09T23:00:00.000Z' },
   saveTheDate: {
     enabled: true,
     place: 'San Miguel de Allende, Guanajuato',

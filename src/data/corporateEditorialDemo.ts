@@ -57,12 +57,12 @@ export const mockCorporateEditorialDemo: WeddingData = {
       ],
     },
     contact: { enabled: true, name: 'Lucía Méndez', role: { es: 'Recursos Humanos', en: 'Human Resources' }, phone: '55 4128 9037' },
-    rsvp: { deadline: '2027-09-29', askArea: true },
+    rsvp: { deadline: '2027-12-03', askArea: true },
   },
   event: {
     ...base.event,
     weddingId: 'corporate-editorial-demo',
-    date: '2027-10-04T20:00:00.000Z',
+    date: '2027-12-10T20:00:00.000Z',
     time: '14:00',
     receptionVenue: {
       name: { es: 'Casa Olmo', en: 'Casa Olmo' },
