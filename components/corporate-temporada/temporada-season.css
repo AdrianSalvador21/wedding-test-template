@@ -1,0 +1,272 @@
+/* Temporada — capa propia sobre temporada.css y temporada-extra.css (heredadas de Escritura). Diseño
+   aprobado en el canvas https://claude.ai/artifact/TvvbNL5JpakYjFANPMmSyK: sin hoja ni margen de protocolo,
+   secciones a todo lo ancho (fecha y lugar y confirmación en verde pino con letras blancas), Fraunces para
+   títulos y cifras, DM Sans para lectura, etiquetas con filete corto, botones redondeados y el logo con el
+   nombre en lugar del sello. Este archivo va al final: sus reglas ganan a las heredadas. */
+
+.cet {
+  --pine: #16302A;
+  --pine-2: #1D3B33;
+  --sage: #A9B5AE;
+  --on-pine-line: rgba(255, 255, 255, .2);
+  --on-pine-wine: #E9C9CE;
+  --serif: var(--cet-serif), "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: var(--cet-sans), "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --gut: 24px;
+}
+.cet .inv, .cet .sheet { --gut: max(24px, calc((100cqi - 1120px) / 2)); }
+
+/* ---------- Sin hoja: la invitación ocupa todo el ancho ---------- */
+.cet .inv { font-family: var(--sans); }
+.cet .desk { padding: 0 !important; background: var(--paper); }
+.cet .sheet { max-width: none; margin: 0; box-shadow: none; background: var(--paper); }
+.cet .sheet::before, .cet .sheet::after { display: none; }
+.cet .pad { padding: 0 !important; }
+.cet .letterhead, .cet .cover, .cet .clause, .cet .close { padding-inline: var(--gut); }
+
+/* ---------- Tipografía base ---------- */
+.cet .label { font: 600 12px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gray); }
+.cet .label.wine { color: var(--wine); }
+.cet .c-head { display: flex; align-items: center; margin-bottom: var(--s3); padding-bottom: 0; border-bottom: 0; }
+.cet .c-head .label.wine { display: inline-flex; align-items: center; gap: 12px; }
+.cet .c-head .label.wine::before { content: ""; width: 22px; height: 2px; background: currentColor; flex: none; }
+.cet .h2 { font: 400 40px/1.04 var(--serif); letter-spacing: -.015em; margin-bottom: var(--s3); }
+.cet .h2 em { font-style: italic; color: var(--wine); }
+.cet .prose { gap: 14px; max-width: 60ch; }
+.cet .prose p { font: 400 17px/1.65 var(--sans); color: #3A424B; }
+@container inv (min-width: 900px) {
+  .cet .h2 { font-size: 60px; line-height: 1.02; letter-spacing: -.02em; }
+  .cet .prose p { font-size: 19px; }
+}
+
+/* ---------- Botones redondeados ---------- */
+.cet .btn, .cet .w-in .btn {
+  min-height: 50px; padding-inline: 26px; border-radius: 999px;
+  font: 600 15px/1 var(--sans); letter-spacing: .01em; text-transform: none;
+  border: 1px solid var(--wine); background: var(--wine); color: #fff;
+  transition: background-color .2s, border-color .2s, color .2s, transform .15s;
+}
+.cet .btn:hover { background: color-mix(in srgb, var(--wine) 82%, #000); border-color: color-mix(in srgb, var(--wine) 82%, #000); color: #fff; transform: translateY(-1px); }
+.cet .btn:active { transform: translateY(1px); }
+.cet .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.cet .btn.ghost:hover { background: rgba(30, 39, 49, .06); color: var(--ink); }
+@media (min-width: 900px) { .cet .btn, .cet .w-in .btn { font-size: 16px; min-height: 56px; padding-inline: 32px; } }
+
+/* ---------- Logo con nombre (en lugar del sello) ---------- */
+.cet .cet-lockup { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cet .cet-lockup-name { display: grid; justify-items: center; gap: 3px; margin: 0; text-align: center; color: var(--ink); }
+.cet .cet-lockup-name span { font: 600 13px/1.25 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
+.cet .cet-lockup-name .sub { font-weight: 500; font-size: 11px; letter-spacing: .2em; }
+@media (min-width: 900px) {
+  .cet .cet-lockup-name span { font-size: 15px; }
+  .cet .cet-lockup-name .sub { font-size: 12.5px; }
+}
+
+/* ---------- Membrete ---------- */
+.cet .letterhead { padding-block: 16px; }
+.cet .lh-name { font: 500 15px/1.3 var(--sans); letter-spacing: 0; }
+.cet .lh-right .label { font: 400 15px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--gray); }
+.cet .lh-right .label.wine { color: var(--wine); font-weight: 500; }
+@media (min-width: 900px) { .cet .lh-name { font-size: 18px; } }
+
+/* ---------- Portada (clara) ---------- */
+.cet .cover { border-bottom: 1px solid var(--hair); padding-block: 52px 60px; }
+.cet .host { gap: 4px; }
+.cet .host-name { font: 500 16px/1.35 var(--sans); font-style: normal; letter-spacing: 0; color: var(--ink); }
+.cet .host-role { font: 400 13px/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--gray); }
+.cet .host-line { font: italic 400 22px/1.25 var(--serif); color: var(--wine); }
+.cet .title { font: 400 60px/.98 var(--serif); letter-spacing: -.02em; margin-top: 12px; }
+.cet .title .soft { font-style: italic; color: var(--wine); }
+.cet .when .v { font: 400 24px/1.2 var(--serif); }
+.cet .when .v small { font: 400 14px/1.5 var(--sans); color: var(--gray); letter-spacing: 0; }
+.cet .when .label { font-size: 11px; }
+/* Celular: fecha y hora como píldoras; el lugar debajo, con un filete. */
+@container inv (max-width: 899px) {
+  .cet .cover-main .host { margin-bottom: 0; }
+  .cet .cover-main .host-line { margin-top: 36px; }
+  .cet .cover-main > .title { margin-bottom: 0; }
+  .cet .when { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; border: 0; }
+  .cet .when > div { padding: 0; gap: 4px; border: 0 !important; }
+  .cet .when > .cet-w-date, .cet .when > .cet-w-time { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--ink) !important; }
+  .cet .when > .cet-w-date { background: var(--wine); border-color: var(--wine) !important; color: #fff; }
+  .cet .when > :is(.cet-w-date, .cet-w-time) .label, .cet .when > :is(.cet-w-date, .cet-w-time) small { display: none; }
+  .cet .when > :is(.cet-w-date, .cet-w-time) .v { font: 500 14px/1.2 var(--sans); }
+  .cet .when > .cet-w-place { flex-basis: 100%; margin-top: 20px; padding-top: 22px; border-top: 1px solid var(--hair) !important; }
+  .cet .when > .cet-w-place .label { display: none; }
+  .cet .cover .actions { flex-direction: column; margin-top: 32px; }
+  .cet .cover .actions .btn { width: 100%; }
+}
+@container inv (min-width: 900px) {
+  .cet .cover { padding-block: 96px 100px; }
+  .cet .host-name { font-size: 18px; }
+  .cet .host-role { font-size: 15px; }
+  .cet .host-line { font-size: 28px; }
+  .cet .cover-main > .title { font-size: clamp(80px, 7.8cqi, 112px); line-height: .94; letter-spacing: -.03em; margin-top: 14px; }
+  .cet .cover > .when { border-top: 1px solid var(--hair); }
+  .cet .when .v { font-size: 30px; }
+  .cet .when .v small { font-size: 15px; }
+}
+
+/* ---------- Secciones ---------- */
+.cet .clause { padding-block: 64px; border-top: 0; }
+.cet .clause:last-child { padding-bottom: 64px; }
+.cet .clause:not(.cet-pine) + .clause:not(.cet-pine) { border-top: 1px solid var(--hair); }
+@container inv (min-width: 900px) {
+  .cet .clause, .cet .clause:last-child { padding-block: 112px; }
+}
+
+/* Palabras: firma sin línea; la foto a lo ancho en celular. */
+.cet .sign { margin-top: 28px; gap: 2px; }
+.cet .sign .line { display: none; }
+.cet .sign .who { font: italic 400 22px/1.25 var(--serif); }
+.cet .sign .label { font: 400 13px/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--gray); }
+.cet .cet-words-band { margin-top: 40px; margin-inline: calc(var(--gut) * -1); width: calc(100% + 2 * var(--gut)); max-width: none !important; aspect-ratio: 16 / 9; }
+@container inv (min-width: 760px) {
+  .cet .cet-words-band { margin-inline: 0; width: 100%; }
+  .cet .sign .who { font-size: 26px; }
+  .cet .sign .label { font-size: 14px; }
+}
+@container inv (min-width: 900px) {
+  .cet .words.cet-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; align-items: center; }
+  .cet .words.cet-side .cet-words-side { min-height: 0; height: 600px; }
+}
+
+/* Secciones en verde pino con letras blancas (fecha y lugar, confirmación). */
+.cet .clause.cet-pine { background: var(--pine); color: #fff; }
+.cet .clause.cet-rsvp { background: var(--pine-2); }
+.cet .cet-pine + .cet-pine { border-top: 0; }
+.cet .cet-pine .label { color: var(--sage); }
+.cet .cet-pine .c-head .label.wine { color: var(--on-pine-wine); }
+.cet .cet-pine .c-head .label.wine::before { background: color-mix(in srgb, var(--wine) 55%, #fff 15%); }
+.cet .cet-pine .h2 em { color: #fff; }
+.cet .cet-pine .prose p { color: var(--sage); }
+.cet .cet-pine .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .55); }
+.cet .cet-pine .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+
+/* Fecha y lugar */
+.cet .place { gap: 34px; }
+.cet .datebig { gap: 16px; }
+.cet .datebig .d { font: 400 132px/.8 var(--serif); letter-spacing: -.04em; }
+.cet .datebig .m { gap: 6px; padding-bottom: 6px; }
+.cet .datebig .m span:first-child { font: italic 400 26px/1 var(--serif); color: #fff; }
+.cet .cet-small { font: 400 14px/1.3 var(--sans); color: var(--sage); }
+.cet .cet-venue { font: 400 26px/1.15 var(--serif); margin: 0; }
+.cet .cet-address { margin-top: 8px; font: 400 15px/1.55 var(--sans); color: var(--sage); max-width: 46ch; }
+.cet .cet-facts { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--on-pine-line); border-bottom: 1px solid var(--on-pine-line); }
+.cet .cet-facts li { display: grid; gap: 4px; padding: 18px 14px 18px 0; }
+.cet .cet-facts li + li { border-left: 1px solid var(--on-pine-line); padding-left: 16px; }
+.cet .cet-facts .label { font-size: 11px; }
+.cet .cet-facts .v { font: 400 24px/1.2 var(--serif); }
+.cet .place .actions { margin-top: 28px !important; }
+@container inv (max-width: 759px) {
+  .cet .place .actions { flex-direction: column; }
+  .cet .place .actions .btn { width: 100%; }
+}
+@container inv (min-width: 900px) {
+  .cet .place { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; align-items: center; }
+  .cet .datebig { gap: 24px; }
+  .cet .datebig .d { font-size: 220px; line-height: .78; letter-spacing: -.05em; }
+  .cet .datebig .m span:first-child { font-size: 40px; }
+  .cet .cet-small { font-size: 16px; }
+  .cet .cet-venue { font-size: 34px; line-height: 1.1; }
+  .cet .cet-address { font-size: 17px; margin-top: 10px; }
+  .cet .cet-facts { margin-top: 30px; }
+  .cet .cet-facts li { padding-block: 20px; }
+  .cet .cet-facts li + li { padding-left: 24px; }
+  .cet .cet-facts .v { font-size: 28px; }
+}
+
+/* Listas (cronograma, transporte, cómo llegar, menú, reconocimientos) */
+.cet .facts { border-top: 0; border-bottom: 1px solid var(--hair); }
+.cet .facts li { border-bottom: 0; border-top: 1px solid var(--hair); padding-block: 16px; }
+.cet .facts .v { font: 400 17px/1.45 var(--sans); }
+.cet .facts .v small { font-size: 14px; color: var(--gray); }
+.cet .cet-time { font: 400 24px/1.2 var(--serif); color: var(--wine); }
+.cet .cet-program li { grid-template-columns: 74px 1fr; }
+@container inv (min-width: 900px) {
+  .cet .facts li { padding-block: 22px; }
+  .cet .facts .v { font-size: 19px; }
+  .cet .cet-time { font-size: 30px; }
+  .cet .cet-program li { grid-template-columns: 120px 1fr; }
+  /* Cronograma y transporte: título a la izquierda, lista a la derecha. */
+  .cet .clause:has(> .cet-program) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 80px; align-content: start; }
+  .cet .clause:has(> .cet-program) > .c-head, .cet .clause:has(> .cet-program) > .h2 { grid-column: 1; }
+  .cet .clause:has(> .cet-program) > .cet-program { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+  .cet .clause:has(> .cet-program) > .h2 { font-size: 64px; }
+}
+
+/* Vestimenta y contacto */
+.cet .tag { font: 400 19px/1.2 var(--serif); border-radius: 999px; }
+.cet .card { border-radius: 0; }
+.cet .card .who { font: 400 clamp(30px, 8cqi, 40px)/1.1 var(--serif); }
+.cet .tel-row span { font: 400 21px/1 var(--serif); }
+.cet .tel-row .copy { font: 600 13px/1 var(--sans); letter-spacing: 0; text-transform: none; border-radius: 999px; padding: 10px 16px; }
+
+/* Confirmación en verde */
+.cet .cet-rsvp .h2 { font-size: 44px; }
+.cet .cet-rsvp .form { background: transparent; border: 0; padding: 0; gap: 26px; margin-top: 8px; }
+.cet .cet-rsvp .field .label { font-size: 11px; color: var(--sage); }
+.cet .cet-rsvp .cet-opt { color: var(--sage); }
+.cet .cet-rsvp .field input, .cet .cet-rsvp .field textarea { color: #fff; border-bottom-color: rgba(255, 255, 255, .4); font: 400 17px/1.4 var(--sans); }
+.cet .cet-rsvp .field input::placeholder, .cet .cet-rsvp .field textarea::placeholder { color: rgba(255, 255, 255, .42); font-style: normal; }
+.cet .cet-rsvp .field input:focus, .cet .cet-rsvp .field textarea:focus { border-bottom-color: #fff; }
+.cet .cet-rsvp .choice { gap: 8px; }
+.cet .cet-rsvp .choice label { min-height: 48px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .4); background: transparent; color: #fff; font: 500 15px/1.15 var(--sans); }
+.cet .cet-rsvp .choice input:checked + label { background: #fff; border-color: #fff; color: var(--pine); font-weight: 600; }
+.cet .cet-rsvp .choice input:focus-visible + label { outline-color: #fff; }
+.cet .cet-rsvp .err { color: #F3C4CB; }
+.cet .cet-rsvp .cet-sample { color: var(--sage); }
+.cet .cet-rsvp .done { background: rgba(255, 255, 255, .06); border: 1px solid var(--on-pine-line); }
+.cet .cet-rsvp .stamp { width: auto; height: auto; justify-self: start; padding: 8px 16px; border: 0; border-radius: 999px; transform: none; box-shadow: none; background: var(--wine); color: #fff; font: 600 12px/1.2 var(--sans); letter-spacing: .12em; }
+.cet .cet-rsvp .done h3 { font: 400 32px/1.1 var(--serif); }
+.cet .cet-rsvp .done h3 em { color: var(--on-pine-wine); }
+.cet .cet-rsvp .summary { color: var(--sage); border-top-color: var(--on-pine-line); font-family: var(--sans); }
+.cet .cet-rsvp .summary b { color: #fff; }
+.cet .cet-rsvp .link { color: #fff; font: 600 14px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+@container inv (max-width: 759px) {
+  .cet .cet-rsvp .form > .btn { width: 100%; }
+}
+@container inv (min-width: 900px) {
+  .cet .cet-rsvp .h2 { font-size: 72px; line-height: 1; }
+  .cet .cet-rsvp .form { padding: 0; column-gap: 24px; }
+}
+
+/* ---------- Cierre ---------- */
+.cet .close { padding-block: 72px 80px !important; gap: 0; }
+.cet .close .h { font: 400 36px/1.08 var(--serif); letter-spacing: -.01em; margin-top: 40px; }
+.cet .close .h em { font-style: italic; color: var(--wine); }
+.cet .cet-season { margin-top: 24px; font: italic 400 30px/1.1 var(--serif); color: var(--wine); }
+@container inv (min-width: 900px) {
+  .cet .close { padding-block: 112px !important; }
+  .cet .close .h { font-size: 56px; margin-top: 48px; }
+  .cet .cet-season { font-size: 40px; margin-top: 26px; }
+}
+
+/* ---------- Bienvenida ---------- */
+.cet .welcome { font-family: var(--sans); }
+.cet .welcome::before, .cet .welcome::after { display: none; }
+.cet .w-in { gap: 16px; }
+.cet .w-in .w-lockup { margin-bottom: 36px; }
+.cet .w-in .kicker { font: 600 12px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--wine); }
+.cet .w-in h1 { font: 400 46px/1.02 var(--serif); letter-spacing: -.015em; }
+.cet .w-in h1 em { font-style: italic; color: var(--wine); }
+.cet .w-in p { font: 400 16px/1.4 var(--sans); font-style: normal; color: var(--gray); }
+.cet .w-in .btn { margin-top: 24px; min-width: 220px; }
+@container inv (min-width: 760px) {
+  .cet .w-in .w-lockup { margin-bottom: min(56px, 5vh); }
+  .cet .w-in .kicker { font-size: 13px; letter-spacing: .14em; }
+  .cet .w-in h1 { font-size: min(76px, 8.4vh); line-height: 1; letter-spacing: -.02em; }
+  .cet .w-in p { font-size: 18px; }
+  .cet .w-in .btn { min-width: 240px; }
+}
+
+/* ---------- Pase ---------- */
+.cet .cet-pass-screen { background: var(--pine); }
+.cet .cet-pass.sheet { background: var(--paper); border-top: 6px solid var(--wine); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .45); }
+.cet .cet-pass-in { padding: 28px 24px 26px; }
+.cet .cet-pass-lockup { margin-block: 8px 6px; }
+.cet .cet-pass-name { font: 400 30px/1.1 var(--serif); }
+.cet .cet-pass-facts li { font: 400 18px/1.3 var(--serif); }
+.cet .cet-pass-screen .cet-sample { font-family: var(--sans); }
+.cet .cet-pass-actions .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .55); }
+.cet .cet-pass-actions .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }

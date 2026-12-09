@@ -1,0 +1,260 @@
+/* Spec 40 — ajustes de Temporada sobre temporada.css (portado del diseño): fotos reales, listas de
+   cláusulas opcionales, formulario como fieldset, pase personal, álbum y bienvenida a pantalla completa. */
+
+.cet { --wine: #7A2533; --wine-tint: #F6EEEF; --wine-line: rgba(122, 37, 51, .32); --wine-deep: #3A0F18; }
+.cet-scr { background: var(--paper); }
+
+/* Bienvenida: dentro de su capa fija; la hoja sube al abrir. */
+.cet .welcome { position: absolute; }
+.cet .welcome .w-in > div { display: grid; justify-items: center; }
+
+/* Membrete con el logo real */
+.cet .lh-logo { flex: none; margin-right: 5px; }
+@media (min-width: 900px) { .cet img.lh-logo { height: 80px !important; } } /* el logo pesa más en escritorio */
+/* Sello del cierre más grande, para que el logo del centro se note. */
+.cet .close .seal { width: 172px; height: 172px; }
+@media (min-width: 900px) { .cet .close .seal { width: 208px; height: 208px; } }
+.cet .cet-initials { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--wine); color: var(--wine); font-family: var(--serif); }
+
+/* Portada: con 2 datos, dos columnas en escritorio */
+@container inv (min-width: 760px) {
+  .cet .when.cet-when-2 { grid-template-columns: 1fr 1fr; }
+  .cet .when.cet-when-1 { grid-template-columns: 1fr; }
+}
+
+/* Fotos reales (slots band, message, closing y galería) */
+.cet .cet-photo { margin: 0; overflow: hidden; background: var(--stone); }
+.cet .cet-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cet .cet-photo.band { aspect-ratio: 16 / 7; max-width: 100%; }
+.cet .cet-photo.portrait { aspect-ratio: 4 / 5; max-width: 100%; }
+.cet .cet-photo.team { width: 100%; aspect-ratio: 16 / 7; max-width: 100%; margin-bottom: var(--s5); }
+.cet .words.cet-nophoto { grid-template-columns: 1fr; }
+.cet .cet-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.cet .cet-gallery .cet-photo { aspect-ratio: 4 / 5; }
+@container inv (min-width: 760px) { .cet .cet-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); } }
+
+/* Listas de las cláusulas opcionales (cómo llegar, programa, reconocimientos, menú, transporte) */
+.cet .facts.cet-list { margin-top: 0; }
+.cet .facts .cet-text { font-size: var(--fs-body); line-height: 1.6; }
+.cet .cet-program li { grid-template-columns: 104px 1fr; align-items: baseline; }
+.cet .cet-time { font: 500 var(--fs-lead)/1.2 var(--serif); color: var(--wine); font-variant-numeric: lining-nums tabular-nums; }
+.cet .cet-gap { margin-top: var(--s4); }
+.cet .cet-note { display: grid; gap: var(--s1); margin-top: var(--s4); max-width: 62ch; }
+.cet .cet-note p { font-size: var(--fs-lead); font-style: italic; }
+.cet .cet-note em { color: var(--wine); }
+
+/* Vestimenta: muestras de color sin texto */
+.cet .cet-swatch { padding: var(--s1); }
+.cet .cet-swatch i { width: 28px; height: 28px; border: 1px solid var(--hair); }
+.cet .cet-hex { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Formulario: fieldset sin marco y textos auxiliares */
+.cet fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cet fieldset.field legend { padding: 0; margin-bottom: var(--s2); }
+.cet .cet-opt { text-transform: none; letter-spacing: 0; }
+.cet .cet-sample { font: 400 var(--fs-small)/1.5 var(--sans); color: var(--gray); }
+.cet .btn:disabled { opacity: .6; cursor: default; }
+.cet .done .actions { align-items: center; gap: var(--s3); }
+.cet .done h3 em { font-style: italic; }
+.cet .tel-row .copy { font: 500 10.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; background: transparent; border: 1px solid var(--ink); padding: 10px 12px; cursor: pointer; }
+.cet .card { display: grid; gap: var(--s3); border: 1px solid var(--hair); background: var(--paper); padding: var(--s4) var(--s3); max-width: 460px; }
+.cet .card .who { font: 500 clamp(32px, 8cqi, 44px)/1.1 var(--serif); }
+.cet .tel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--hair); padding-top: var(--s3); }
+.cet .tel-row span { font: 500 21px/1 var(--serif); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; user-select: all; }
+.cet .card .btn { justify-self: start; }
+
+/* Pase personal con QR */
+.cet .cet-pass-screen { min-height: 100%; display: grid; justify-items: center; align-content: center; gap: var(--s4); padding: var(--s5) 16px; background: var(--stone); }
+.cet .cet-pass { width: min(100%, 460px); }
+.cet .cet-pass-in { display: grid; justify-items: center; text-align: center; gap: var(--s2); padding: var(--s4) var(--s3) var(--s4) var(--s5); }
+.cet .cet-pass-top { width: 100%; display: flex; justify-content: space-between; gap: var(--s2); }
+.cet .cet-pass-seal { width: 96px; height: 96px; }
+.cet .cet-pass-name { font: 500 34px/1.1 var(--serif); }
+.cet .cet-qr { width: 220px; height: 220px; display: block; margin-block: var(--s2); }
+.cet .cet-pass-facts { width: 100%; display: grid; gap: var(--s1); padding: var(--s2) 0 0; margin: 0; list-style: none; border-top: 1px solid var(--hair); text-align: left; }
+.cet .cet-pass-facts li { display: grid; grid-template-columns: 90px 1fr; gap: var(--s2); font: 500 19px/1.3 var(--serif); }
+.cet .cet-pass-actions { justify-content: center; }
+
+/* Álbum */
+.cet .cet-album-head .title { margin-block: var(--s3) var(--s4); }
+.cet .cet-upload { margin-bottom: var(--s5); max-width: 620px; }
+.cet .cet-lead { font-size: var(--fs-lead); }
+.cet .cet-album-grid { padding-bottom: var(--sec); }
+.cet .cet-shot-btn { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.cet .cet-photo figcaption { padding: var(--s1) 0; }
+.cet .cet-empty { padding-bottom: var(--sec); }
+
+/* Botón flotante de música: arriba de la barra inferior en celular */
+.cet-music { bottom: 88px; }
+
+/* Escritorio amplio: no es una hoja carta. La hoja crece a ~1240 px útiles con márgenes proporcionales,
+   menos marco de documento y composiciones a dos columnas (portada, fecha y lugar, confirmación). */
+@container inv (min-width: 1100px) {
+  .cet .desk { padding: var(--s5) clamp(24px, 3cqi, 56px) var(--s6); }
+  .cet .sheet { max-width: 1320px; box-shadow: 0 1px 0 var(--hair); }
+  .cet .pad { padding: 0 clamp(64px, 6cqi, 112px) 0 clamp(112px, 9cqi, 168px); }
+  .cet .cover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--s6); align-items: end; }
+  .cet .cover > .host { grid-column: 1 / -1; }
+  .cet .cover > .title { grid-column: 1; margin-bottom: 0; font-size: clamp(76px, 6.6cqi, 116px); }
+  .cet .cover > .when { grid-column: 2; grid-row: span 1; grid-template-columns: 1fr; border-top: 1px solid var(--ink); }
+  .cet .cover > .when > div { padding: var(--s3) 0; }
+  .cet .cover > .when > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--hair); }
+  .cet .cover > .actions { grid-column: 1 / -1; margin-top: var(--s5); }
+  .cet .place { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .cet .rsvp { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s6); align-items: start; }
+  .cet .words { grid-template-columns: minmax(0, 1fr) 340px; }
+}
+
+/* Bienvenida: el sello y el título se ajustan a la altura de la pantalla para que el botón siempre se vea. */
+.cet .welcome { overflow-y: auto; place-items: safe center; }
+@container inv (min-width: 760px) {
+  .cet .w-in .seal { width: min(clamp(240px, 26cqi, 320px), 34vh); height: min(clamp(240px, 26cqi, 320px), 34vh); margin-bottom: min(var(--s4), 3vh); }
+  .cet .w-in h1 { font-size: min(clamp(64px, 7.2cqi, 96px), 9vh); }
+  .cet .w-in { gap: min(var(--s3), 2.4vh); }
+  .cet .w-in .btn { margin-top: min(var(--s4), 3vh); }
+}
+
+/* Sin foto entre portada y cláusulas, el espacio no se duplica (portada + cláusula). */
+.cet .cover { padding-bottom: var(--s5); }
+
+/* Formulario en dos columnas (escritorio): todo a lo ancho salvo Área y Restricciones, que van en pareja. */
+@container inv (min-width: 760px) {
+  .cet .form > * { grid-column: 1 / -1; }
+  .cet .form > .field.cet-half { grid-column: auto; align-self: end; }
+  .cet .form > .btn { justify-self: start; }
+}
+
+/* Tokens de escala y ritmo también en la raíz: el pase y las demás pantallas se abren fuera de .inv. */
+.cet {
+  --fs-label: 11px; --fs-small: 14px; --fs-body: 19px; --fs-lead: 22px; --fs-h3: 28px;
+  --fs-h2: clamp(40px, 11vw, 64px); --fs-display: clamp(60px, 17vw, 128px);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px; --s7: 128px;
+  --sec: 80px;
+}
+.cet .cet-pass-screen { container: inv / inline-size; }
+.cet .cet-pass .label { font-size: var(--fs-label); }
+.cet .cet-pass-facts li { align-items: baseline; }
+.cet .cet-pass.sheet::before { left: 24px; }
+.cet .cet-pass.sheet::after { left: 29px; }
+.cet .cet-pass.sheet { max-width: 460px; box-shadow: 0 1px 0 var(--hair), 0 30px 60px -40px rgba(30, 39, 49, .35); }
+
+/* Listas con etiqueta (cómo llegar, reconocimientos, menú): en celular la etiqueta va arriba del texto. */
+.cet .facts.cet-list:not(.cet-program) li { grid-template-columns: 1fr; gap: var(--s1); }
+@container inv (min-width: 760px) {
+  .cet .facts.cet-list:not(.cet-program) li { grid-template-columns: 180px 1fr; gap: var(--s3); }
+}
+
+/* Botones de asistencia: texto centrado con aire aunque baje a dos líneas en celular. */
+.cet .choice label { padding: 10px 14px; text-align: center; line-height: 1.15; }
+@container inv (max-width: 480px) {
+  .cet .choice label { font-size: 17px; }
+}
+.cet .cet-photo.band img { object-position: 26% 50%; } /* el logo del banner queda a la vista en celular */
+/* La confirmación ya cierra con su propio espacio: el cierre no suma otro bloque igual arriba. */
+.cet .close { padding-top: var(--s4); }
+@container inv (min-width: 900px) {
+  .cet .close { padding-top: var(--s5); }
+}
+
+/* Escala tipográfica consolidada (revisión de ruido visual). Tamaños permitidos:
+   fecha 168 · título de portada 100 · h2 64 · h3 32 · lead 24 · cuerpo 20 · pequeño 14 · botón 12 · etiqueta 11.
+   - "Formal" deja de competir con los títulos de sección: toma el h2.
+   - El nombre de quien invita usa el mismo tamaño que su firma (h3), y la línea de la portada el del lead.
+   - El membrete, los botones de asistencia y el cargo se alinean a la escala (24 / 20 / 11). */
+.cet .datebig .d { font-size: clamp(120px, 32cqi, 168px); }
+.cet .dress .h2 { font-size: var(--fs-h2); }
+.cet .host-name { font-size: var(--fs-h3); }
+.cet .lh-name { font: 500 var(--fs-lead)/1.1 var(--serif); letter-spacing: 0; text-wrap: balance; }
+.cet .choice label { font-size: var(--fs-body); }
+/* Cargo de quien invita y texto de botones: legibles en celular (auditoría de tipografía, 2026-12-08). */
+.cet .host-role { font: 500 13px/1.5 var(--sans); letter-spacing: .18em; color: #4B525A; }
+.cet .btn, .cet .w-in .btn { font-size: 13px; letter-spacing: .16em; }
+@media (min-width: 900px) { .cet .btn, .cet .w-in .btn { font-size: 14px; } }
+.cet .h2 { letter-spacing: -.015em; }
+@container inv (max-width: 480px) {
+  .cet .choice label { font-size: 18px; }
+}
+
+/* Portada en escritorio: todo lo principal (quién invita, título, datos y botones) cabe en la primera
+   pantalla. Izquierda: un bloque con quién invita y el título, y debajo los botones; derecha: los datos,
+   centrados respecto a la columna izquierda. */
+@container inv (min-width: 900px) {
+  .cet .cover {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--s6);
+    row-gap: 0;
+    align-items: start;
+    padding-block: var(--s4) var(--s5);
+  }
+  .cet .cover > .cover-main { grid-column: 1; grid-row: 1; }
+  .cet .cover-main .host-line { margin-top: var(--s2); }
+  .cet .cover-main > .title { margin: var(--s4) 0 0; font-size: clamp(64px, 5.4cqi, 92px); }
+  .cet .cover > .actions { grid-column: 1; grid-row: 2; margin-top: var(--s4); }
+  .cet .cover > .when { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .cet .cover > .when > div { padding: var(--s2) 0; }
+}
+/* Foto dentro de Palabras, debajo de la firma. */
+.cet .cet-words-band { margin-top: var(--s5); }
+/* Celular: "Se complace en invitarlos a su" se lee con el título ("… a su Comida de fin de año"), así que
+   se separa del cargo del licenciado y se acerca al título. */
+@container inv (max-width: 899px) {
+  .cet .cover-main .host { margin-bottom: var(--s2); }
+  .cet .cover-main .host-line { margin-top: var(--s4); }
+}
+
+/* Bienvenida dividida (prueba): con foto de bienvenida, en escritorio la foto ocupa la mitad izquierda a
+   sangre y el contenido queda centrado a la derecha. En celular la foto no se muestra. La bienvenida es
+   su propio contenedor, así que aquí se usa el ancho de la pantalla. */
+.cet .welcome .w-photo { display: none; }
+@media (min-width: 900px) {
+  .cet .welcome.w-split { display: grid; grid-template-columns: 1fr 1fr; padding: 0; place-items: stretch; }
+  .cet .welcome.w-split::before, .cet .welcome.w-split::after { display: none; }
+  .cet .welcome.w-split .w-photo { display: block; position: relative; overflow: hidden; }
+  .cet .welcome.w-split .w-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 60%; animation: cet-photo-settle 1.6s cubic-bezier(.19,1,.22,1) both; }
+  .cet .welcome.w-split .w-in { align-self: center; justify-self: center; padding: var(--s6) var(--s5); }
+}
+@keyframes cet-photo-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .cet .welcome.w-split .w-photo img { animation: none; }
+}
+
+/* Vestimenta: colores sugeridos como círculos con su nombre debajo. */
+.cet .dress-tags:has(.cet-dot) { gap: 12px; margin-top: 0; }
+.cet .cet-dot { position: relative; display: inline-flex; }
+.cet .cet-dot i { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--hair); box-shadow: inset 0 0 0 3px var(--sheet); }
+.cet .cet-dot-name { font: 500 11px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gray); }
+
+/* Bienvenida: salida al revés de las entradas de la invitación. El contenido sube unos píxeles y se
+   desvanece en cascada; después el fondo y la foto se disuelven. La pantalla no se desplaza. */
+.cet .welcome { transition: opacity .65s cubic-bezier(.33,0,.2,1), visibility 0s linear .65s; }
+.cet .welcome.gone { transform: none; opacity: 0; visibility: hidden; }
+.cet .welcome .w-in > * { transition: opacity .55s cubic-bezier(.33,0,.2,1), transform .7s cubic-bezier(.19,1,.22,1); }
+.cet .welcome.opening .w-in > *, .cet .welcome.gone .w-in > * { opacity: 0 !important; transform: translateY(-14px) !important; }
+.cet .welcome .w-in > *:nth-child(2) { transition-delay: .06s; }
+.cet .welcome .w-in > *:nth-child(3) { transition-delay: .12s; }
+.cet .welcome .w-in > *:nth-child(4) { transition-delay: .18s; }
+.cet .welcome .w-in > *:nth-child(5) { transition-delay: .24s; }
+.cet .welcome.opening .seal { transform: none; opacity: 1; }
+.cet .welcome .w-photo img { transition: transform 1.1s cubic-bezier(.19,1,.22,1); }
+.cet .welcome.opening .w-photo img, .cet .welcome.gone .w-photo img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) {
+  .cet .welcome, .cet .welcome .w-in > * { transition: opacity .3s; }
+  .cet .welcome.opening .w-in > *, .cet .welcome.gone .w-in > * { transform: none !important; }
+}
+
+/* Palabras con la foto a lo ancho y sin retrato: en escritorio la foto va a la derecha del texto, a la
+   altura de la cláusula (recortada en vertical para que se vean la pluma y el sello); en celular sigue
+   debajo de la firma. */
+.cet .cet-words-side { display: none; }
+@container inv (min-width: 760px) {
+  .cet .words.cet-side { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: var(--s6); align-items: stretch; }
+  .cet .words.cet-side .cet-words-band { display: none; }
+  .cet .words.cet-side .cet-words-side { display: block; min-height: 520px; }
+  .cet .cet-words-side img { object-position: 17% 50%; }
+}
+
+/* Portada en celular: el nombre de quien invita a 26 px (28 px de la escala se sentía grande). */
+@container inv (max-width: 759px) {
+  .cet .host-name { font-size: 26px; }
+}
