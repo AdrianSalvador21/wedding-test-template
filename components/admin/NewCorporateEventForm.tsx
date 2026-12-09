@@ -19,6 +19,7 @@ export const CORPORATE_TEMPLATE_IMAGES: Record<CorporateTemplateId, string> = {
   'corporate-grabado': '/assets/wedding-images/corporate-grabado-demo/thumb.jpg',
   'corporate-editorial': '/assets/wedding-images/corporate-editorial-demo/thumb.jpg',
   'corporate-escritura': '/assets/wedding-images/corporate-escritura-demo/thumb.jpg',
+  'corporate-temporada': '/assets/wedding-images/corporate-escritura-demo/thumb.jpg', // sin demo propia todavía
 };
 
 export function CorporateTemplatePicker({ value, onChange, name }: { value: CorporateTemplateId; onChange: (id: CorporateTemplateId) => void; name: string }) {

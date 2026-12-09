@@ -31,6 +31,7 @@ export const CORPORATE_TEMPLATE_OPTIONS = [
   { id: 'corporate-grabado', name: 'Grabado', description: 'Papelería fina, marco doble y la fecha como protagonista.' },
   { id: 'corporate-editorial', name: 'Editorial', description: 'Verde bosque, tipografía gigante, como informe anual.' },
   { id: 'corporate-escritura', name: 'Escritura', description: 'Hoja clara con margen de protocolo, cláusulas y sello.' },
+  { id: 'corporate-temporada', name: 'Temporada', description: 'Escritura para fin de año: verde pino y vino, más cálida y sin sello.' },
 ] as const satisfies readonly { id: CorporateTemplateId; name: string; description: string }[];
 
 // Spec 39 — un template es válido según el tipo de evento: boda → template-01…04; XV → los de XV.
