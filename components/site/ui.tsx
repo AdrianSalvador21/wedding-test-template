@@ -124,16 +124,20 @@ export function Phone({
   );
 }
 
+// Con "reducir movimiento" se sigue usando el mismo motion.div: el HTML del servidor ya trae
+// opacity 0 y React no corrige estilos al hidratar, así que un <div> normal se quedaría invisible
+// (pasaba en iPhone con esa opción activa). En ese caso solo se quita la duración.
+const INSTANT = { duration: 0 };
+
 // Entrada del hero: sube y aparece en cascada al cargar (respeta "reducir movimiento").
 export function Enter({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1], delay }}
+      transition={reduce ? INSTANT : { duration: 0.9, ease: [0.2, 0.7, 0.2, 1], delay }}
     >
       {children}
     </motion.div>
@@ -143,14 +147,14 @@ export function Enter({ children, delay = 0, className = '' }: { children: React
 // Aparición de un bloque al entrar en pantalla (una vez).
 export function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const shown = { opacity: 1, y: 0 };
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      {...(reduce ? { animate: shown } : { whileInView: shown })}
       viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1], delay }}
+      transition={reduce ? INSTANT : { duration: 0.8, ease: [0.2, 0.7, 0.2, 1], delay }}
     >
       {children}
     </motion.div>
