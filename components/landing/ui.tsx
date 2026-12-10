@@ -75,18 +75,17 @@ export function LReveal({
   className?: string;
   delay?: number;
 }) {
+  // Con "reducir movimiento" se mantiene el motion.div (el HTML del servidor ya trae opacity 0 y
+  // React no corrige estilos al hidratar); solo aparece de inmediato.
   const shouldReduceMotion = useReducedMotion();
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
   return (
     <motion.div
       className={className}
       variants={revealVariants}
       initial="hidden"
-      whileInView="show"
+      {...(shouldReduceMotion ? { animate: 'show' } : { whileInView: 'show' })}
       viewport={{ once: true, margin: '-100px' }}
-      transition={{ duration: 0.6, ease: 'easeOut', delay }}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.6, ease: 'easeOut', delay }}
     >
       {children}
     </motion.div>
@@ -95,15 +94,12 @@ export function LReveal({
 
 export function LStagger({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const shouldReduceMotion = useReducedMotion();
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
   return (
     <motion.div
       className={className}
       variants={staggerVariants}
       initial="hidden"
-      whileInView="show"
+      {...(shouldReduceMotion ? { animate: 'show' } : { whileInView: 'show' })}
       viewport={{ once: true, margin: '-100px' }}
     >
       {children}
@@ -113,11 +109,8 @@ export function LStagger({ children, className = '' }: { children: React.ReactNo
 
 export function LStaggerItem({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const shouldReduceMotion = useReducedMotion();
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
   return (
-    <motion.div className={className} variants={revealVariants} transition={{ duration: 0.6, ease: 'easeOut' }}>
+    <motion.div className={className} variants={revealVariants} transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.6, ease: 'easeOut' }}>
       {children}
     </motion.div>
   );
